@@ -5,7 +5,7 @@ Requires at least: 6.3
 Tested up to: 6.3
 WC tested up to: 8.4.0
 Requires PHP: 5.6
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -29,10 +29,11 @@ The WooCommerce Blacklist Manager plugin is an essential tool for WooCommerce st
 
 ## Usage
 
-- **Accessing the Blacklist Manager**: After activation, find the 'Blacklist' option in your WordPress admin menu.
+- **Accessing the Blacklist Manager**: After activation, find the 'Blacklist Manager' option in your WordPress admin menu.
 - **Adding to Blacklist**: Use the provided form to add phone numbers or email addresses. You can add either or both.
 - **Searching the Blacklist**: Utilize the search feature above the blacklist table to filter entries.
 - **Navigating the List**: The pagination controls allow you to navigate through multiple pages if your blacklist grows.
+- **Blocklist Management**: Have the same functions with the Blacklist, but more further as auto cancelled order.
 
 ## Frequently Asked Questions
 
@@ -43,6 +44,10 @@ A: No additional configuration is needed. Once installed and activated, the plug
 A: There is no set limit within the plugin, but practical limitations depend on your server and database performance.
 
 ## Changelog
+
+### 1.0.1
+- JavaScript file is specifically enqueued only on the plugin.
+- Small bugs fixed.
 
 ### 1.0.0
 - Initial release.

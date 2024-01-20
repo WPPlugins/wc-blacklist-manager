@@ -1,8 +1,9 @@
 <?php
 /**
  * Plugin Name: WooCommerce Blacklist Manager
- * Description: A Blacklist management for WooCommerce. Simply phone & email on Blacklist manager.
- * Version: 1.0.0
+ * Plugin URI: https://wordpress.org/plugins/wc-blacklist-manager
+ * Description: A Blacklist management for WooCommerce. Simply phone & email on Blacklist Manager.
+ * Version: 1.0.1
  * Author: Yo Ohw
  * Author URI: https://yoohw.co
  * License: GPL v2 or later
@@ -23,16 +24,29 @@ function load_blacklist_manager_textdomain() {
 }
 
 // Enqueue Assets
-function wc_blacklist_enqueue_assets() {
+function wc_blacklist_enqueue_assets($hook_suffix) {
+    // Always enqueue the CSS file for all admin pages
     wp_enqueue_style('wc-blacklist-style', plugin_dir_url(__FILE__) . 'css/style.css');
-    wp_enqueue_script('wc-blacklist-script', plugin_dir_url(__FILE__) . 'js/wc-blacklist-manager.js', array('jquery'), null, true);
 
-    // Inline script to pass the timeout duration from PHP to JS
-    $inline_script = 'var messageTimeout = 3000;';
-    wp_add_inline_script('wc-blacklist-script', $inline_script);
+    // List of plugin page slugs where the JavaScript should be loaded
+    $plugin_pages = [
+        'toplevel_page_wc-blacklist-manager',
+        'wc-blacklist-manager_page_wc-blacklist-manager-email',
+        'wc-blacklist-manager_page_wc-blacklist-manager-settings'
+    ];
+
+    // Only enqueue the JavaScript file on the specific admin pages of your plugin
+    if (in_array($hook_suffix, $plugin_pages)) {
+        wp_enqueue_script('wc-blacklist-script', plugin_dir_url(__FILE__) . 'js/wc-blacklist-manager.js', array('jquery'), null, true);
+
+        // Inline script to pass the timeout duration from PHP to JS
+        $inline_script = 'var messageTimeout = 3000;';
+        wp_add_inline_script('wc-blacklist-script', $inline_script);
+    }
 }
 
 add_action('admin_enqueue_scripts', 'wc_blacklist_enqueue_assets');
+
 
 
 // Check if WooCommerce is active
@@ -55,8 +69,8 @@ include_once plugin_dir_path(__FILE__) . 'inc/block-button.php';
 include_once plugin_dir_path(__FILE__) . 'admin/email-notification.php';
 include_once plugin_dir_path(__FILE__) . 'admin/settings.php';
 
- // Blacklist Management Page (Menu added)
- function wc_blacklist_manager_menu() {
+// Blacklist Management Page (Menu added)
+function wc_blacklist_manager_menu() {
     if (current_user_can('manage_woocommerce')) {
         add_menu_page(
             __( 'Blacklist Management', 'wc-blacklist-manager' ),
@@ -170,7 +184,7 @@ function wc_blacklist_manager_page_content() {
                     }
                 } elseif ($phone_exists || $email_exists) {
                     // One of them exists in a row that has both fields
-                    if (($phone_exists && $phone_exists->email_address) || ($email_exists && $email_exists->phone_number)) {
+                    if (($phone_exists && isset($phone_exists->email_address)) || ($email_exists && isset($email_exists->phone_number))) {
                         $wpdb->insert($table_name, ['phone_number' => $new_phone_number, 'email_address' => $new_email_address, 'date_added' => current_time('mysql')]);
                         $message = __("Phone/Email has added into a new row in Blacklist.", "wc-blacklist-manager");
                     } else {
