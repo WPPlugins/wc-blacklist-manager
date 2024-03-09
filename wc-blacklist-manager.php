@@ -3,7 +3,7 @@
  * Plugin Name: WooCommerce Blacklist Manager
  * Plugin URI: https://wordpress.org/plugins/wc-blacklist-manager
  * Description: A Blacklist management for WooCommerce. Simply phone & email on Blacklist Manager.
- * Version: 1.0.1
+ * Version: 1.1.0
  * Author: Yo Ohw
  * Author URI: https://yoohw.co
  * License: GPL v2 or later

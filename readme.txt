@@ -5,13 +5,13 @@ Requires at least: 6.3
 Tested up to: 6.3
 WC tested up to: 8.4.0
 Requires PHP: 5.6
-Stable tag: 1.0.1
-License: GPLv3
-License URI: https://www.gnu.org/licenses/gpl-3.0.html
+Stable tag: 1.1.0
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 ## Description
 
-The WooCommerce Blacklist Manager plugin is an essential tool for WooCommerce store owners, providing the ability to blacklist specific phone numbers and email addresses. This plugin helps in preventing orders or interactions from unwanted or problematic sources. With an easy-to-use interface integrated into the WordPress dashboard, managing your blacklist is both straightforward and efficient.
+The WooCommerce Blacklist Manager plugin is an essential tool for WooCommerce store owners, providing the ability to blacklist specific phone numbers and email addresses. This plugin helps in preventing orders or cancellations from unwanted or problematic sources. With an easy-to-use interface integrated into the WordPress dashboard, managing your blacklist is both straightforward and efficient.
 
 ## Features
 
@@ -20,6 +20,8 @@ The WooCommerce Blacklist Manager plugin is an essential tool for WooCommerce st
 - **Search Functionality**: Easily search through your blacklist to find specific entries.
 - **Pagination**: View your blacklist entries in an organized, paginated table.
 - **Date Tracking**: Each entry records the date and time it was added for better tracking.
+- **Email Notifications**: Sending notifications via email when the Customer in Blacklist has placed an order.
+- **Action on Blocked List**: Cancels the order when the Customer in the Blocked List has placed an order with a delay of time. Or Prevents to place an order with an alert message to the Customer while checking out.
 
 ## Installation
 
@@ -34,6 +36,7 @@ The WooCommerce Blacklist Manager plugin is an essential tool for WooCommerce st
 - **Searching the Blacklist**: Utilize the search feature above the blacklist table to filter entries.
 - **Navigating the List**: The pagination controls allow you to navigate through multiple pages if your blacklist grows.
 - **Blocklist Management**: Have the same functions with the Blacklist, but more further as auto cancelled order.
+- **Settings**: Selects the options to cancel or prevent an order.
 
 ## Frequently Asked Questions
 
@@ -44,6 +47,10 @@ A: No additional configuration is needed. Once installed and activated, the plug
 A: There is no set limit within the plugin, but practical limitations depend on your server and database performance.
 
 ## Changelog
+
+### 1.1.0
+- Settings: Prevent Order selection added.
+- Language updated.
 
 ### 1.0.1
 - JavaScript file is specifically enqueued only on the plugin.

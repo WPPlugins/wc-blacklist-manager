@@ -1,339 +1,362 @@
-# Copyright (C) 2023 Yo Ohw
-# This file is distributed under the same license as the WooCommerce Blacklist Handler plugin.
+# Copyright (C) 2024 Yo Ohw
+# This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Blacklist Handler 1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-blacklist-handler\n"
+"Project-Id-Version: WooCommerce Blacklist Manager 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wc-blacklist-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2023-12-12T05:35:11+00:00\n"
+"POT-Creation-Date: 2024-03-04T08:03:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
-"X-Domain: woocommerce-blacklist-handler\n"
+"X-Domain: wc-blacklist-manager\n"
 
 #. Plugin Name of the plugin
-msgid "WooCommerce Blacklist Handler"
+msgid "WooCommerce Blacklist Manager"
 msgstr ""
 
 #. Plugin URI of the plugin
-#. Author URI of the plugin
-msgid "https://yoohw.co"
+msgid "https://wordpress.org/plugins/wc-blacklist-manager"
 msgstr ""
 
 #. Description of the plugin
-msgid "A Blacklist management for WooCommerce. Simply phone & email on Blacklist Handler."
+msgid "A Blacklist management for WooCommerce. Simply phone & email on Blacklist Manager."
 msgstr ""
 
 #. Author of the plugin
 msgid "Yo Ohw"
 msgstr ""
 
-#: admin/email-notification.php:14
+#. Author URI of the plugin
+msgid "https://yoohw.co"
+msgstr ""
+
+#: admin/email-notification.php:26
 msgid "Changes saved."
 msgstr ""
 
-#: admin/email-notification.php:19
+#: admin/email-notification.php:31
 msgid "WARNING: Order #{order_id} from blacklisted customer!"
 msgstr ""
 
-#: admin/email-notification.php:20
+#: admin/email-notification.php:32
 msgid "A customer ({first_name} {last_name}) has placed order #{order_id}. Review it carefully. Edit Order: {order_edit_url}"
 msgstr ""
 
-#: admin/email-notification.php:25
+#: admin/email-notification.php:37
 msgid "Email Notification Settings"
 msgstr ""
 
-#: admin/email-notification.php:33
+#: admin/email-notification.php:45
 msgid "Blacklisted Email"
 msgstr ""
 
-#: admin/email-notification.php:38
+#: admin/email-notification.php:51
 msgid "Enable:"
 msgstr ""
 
-#: admin/email-notification.php:41
+#: admin/email-notification.php:54
 msgid "Send email notification to admin when an order is placed with a blacklisted email or phone number"
 msgstr ""
 
-#: admin/email-notification.php:45
+#: admin/email-notification.php:58
 msgid "Subject:"
 msgstr ""
 
-#: admin/email-notification.php:51
+#: admin/email-notification.php:64
 msgid "Message:"
 msgstr ""
 
-#: admin/email-notification.php:54
+#: admin/email-notification.php:67
 msgid "You can use {first_name}, {last_name}, {phone}, {email}, {order_id} and {order_edit_url} in message and subject. HTML allowed."
 msgstr ""
 
-#: admin/email-notification.php:58
+#: admin/email-notification.php:71
 msgid "Additional Email(s):"
 msgstr ""
 
-#: admin/email-notification.php:61
+#: admin/email-notification.php:74
 msgid "Enter additional email addresses separated by commas."
 msgstr ""
 
-#: admin/email-notification.php:67
+#: admin/email-notification.php:80
 msgid "Save Changes"
 msgstr ""
 
-#: admin/email-notification.php:92
+#: admin/email-notification.php:125
 msgid "WARNING: Order {order_id} from blacklisted customer!"
 msgstr ""
 
-#: admin/email-notification.php:93
+#: admin/email-notification.php:126
 msgid "A customer ({first_name} {last_name}) has placed order {order_id}. Review it carefully. Edit Order: {order_edit_url}"
 msgstr ""
 
-#: admin/settings.php:11
+#: admin/settings.php:17
 msgid "Settings saved."
 msgstr ""
 
-#: admin/settings.php:20
-msgid "Blacklist Handler Settings"
-msgstr ""
-
-#: admin/settings.php:22
-msgid "Auto Cancellation"
-msgstr ""
-
-#: admin/settings.php:28
-msgid "Cancel Order on Blocked List:"
-msgstr ""
-
-#: admin/settings.php:32
-msgid "Time Delay:"
+#: admin/settings.php:26
+msgid "Blacklist Manager Settings"
 msgstr ""
 
 #: admin/settings.php:33
-msgid "minute(s)"
+msgid "Action on Blocked List:"
+msgstr ""
+
+#: admin/settings.php:36
+msgid "None"
+msgstr ""
+
+#: admin/settings.php:37
+msgid "Cancel Order"
 msgstr ""
 
 #: admin/settings.php:38
+msgid "Prevent Order"
+msgstr ""
+
+#: admin/settings.php:43
+msgid "Time Delay:"
+msgstr ""
+
+#: admin/settings.php:44
+msgid "minute(s)"
+msgstr ""
+
+#: admin/settings.php:67
 msgid "Save Settings"
 msgstr ""
 
-#: admin/settings.php:71
-#: admin/settings.php:83
+#: admin/settings.php:107
+#: admin/settings.php:120
 msgid "Order cancelled due to blacklist match."
 msgstr ""
 
-#: inc/add-to-blacklist-button.php:36
-#: woocommerce-blacklist-handler.php:262
+#: admin/settings.php:110
+msgid "Sorry! You are no longer allowed to shop with us. If you think it's a mistake, please contact support."
+msgstr ""
+
+#: inc/add-to-blacklist-button.php:61
+#: wc-blacklist-manager.php:310
 msgid "Add to Blacklist"
 msgstr ""
 
-#: inc/add-to-blacklist-button.php:49
-#: inc/block-button.php:42
+#: inc/add-to-blacklist-button.php:77
+#: inc/block-button.php:92
 msgid "You do not have sufficient permissions"
 msgstr ""
 
-#: inc/add-to-blacklist-button.php:65
-#: woocommerce-blacklist-handler.php:149
-msgid "Phone and Email are already in Blacklist."
-msgstr ""
-
-#: inc/add-to-blacklist-button.php:69
-#: woocommerce-blacklist-handler.php:154
-msgid "Phone and Email have merged into one row in Blacklist."
-msgstr ""
-
-#: inc/add-to-blacklist-button.php:74
-msgid "Phone/Email has added into a new row in Blacklist."
-msgstr ""
-
-#: inc/add-to-blacklist-button.php:77
-#: woocommerce-blacklist-handler.php:164
-msgid "Phone and Email have merged into an existed row in Blacklist."
-msgstr ""
-
-#: inc/add-to-blacklist-button.php:81
-#: woocommerce-blacklist-handler.php:169
-msgid "Phone and Email have added into Blacklist."
-msgstr ""
-
-#: inc/add-to-blacklist-button.php:91
-msgid "%s has been added to the Blacklist."
-msgstr ""
-
-#: inc/add-to-blacklist-button.php:93
-#: woocommerce-blacklist-handler.php:184
-msgid "%s is already exist in Blacklist."
-msgstr ""
-
-#: inc/add-to-blacklist-button.php:96
-msgid "There is nothing to add."
-msgstr ""
-
-#: inc/add-to-blacklist-button.php:99
-#: inc/block-button.php:61
+#: inc/add-to-blacklist-button.php:82
+#: inc/block-button.php:98
 msgid "Invalid order ID."
 msgstr ""
 
-#: inc/block-button.php:29
+#: inc/add-to-blacklist-button.php:102
+#: wc-blacklist-manager.php:178
+msgid "Phone and Email are already in Blacklist."
+msgstr ""
+
+#: inc/add-to-blacklist-button.php:106
+#: wc-blacklist-manager.php:183
+msgid "Phone and Email have merged into one row in Blacklist."
+msgstr ""
+
+#: inc/add-to-blacklist-button.php:111
+#: wc-blacklist-manager.php:189
+msgid "Phone/Email has added into a new row in Blacklist."
+msgstr ""
+
+#: inc/add-to-blacklist-button.php:114
+#: wc-blacklist-manager.php:193
+msgid "Phone and Email have merged into an existed row in Blacklist."
+msgstr ""
+
+#: inc/add-to-blacklist-button.php:118
+#: wc-blacklist-manager.php:198
+msgid "Phone and Email have added into Blacklist."
+msgstr ""
+
+#: inc/add-to-blacklist-button.php:128
+msgid "%s has been added to the Blacklist."
+msgstr ""
+
+#: inc/add-to-blacklist-button.php:130
+msgid "%s is already exist in Blacklist."
+msgstr ""
+
+#: inc/add-to-blacklist-button.php:133
+#: wc-blacklist-manager.php:217
+msgid "There is nothing to add."
+msgstr ""
+
+#: inc/block-button.php:74
 msgid "Block Customer"
 msgstr ""
 
-#: inc/block-button.php:56
+#: inc/block-button.php:112
+msgid "No customer information provided."
+msgstr ""
+
+#: inc/block-button.php:119
 msgid "Customer has been moved to the blocked list."
 msgstr ""
 
-#: inc/block-button.php:58
+#: inc/block-button.php:121
 msgid "Customer is not in the blacklist."
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:38
-msgid "WooCommerce Blacklist Handler requires WooCommerce to be installed and activated."
+#: wc-blacklist-manager.php:61
+msgid "WooCommerce Blacklist Manager requires WooCommerce to be installed and activated."
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:53
-#: woocommerce-blacklist-handler.php:246
+#: wc-blacklist-manager.php:76
+#: wc-blacklist-manager.php:293
 msgid "Blacklist Management"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:54
-#: woocommerce-blacklist-handler.php:65
-#: woocommerce-blacklist-handler.php:66
+#: wc-blacklist-manager.php:77
+msgid "Blacklist Manager"
+msgstr ""
+
+#: wc-blacklist-manager.php:88
+#: wc-blacklist-manager.php:89
 msgid "Blacklist"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:75
-#: woocommerce-blacklist-handler.php:76
+#: wc-blacklist-manager.php:98
+#: wc-blacklist-manager.php:99
 msgid "Email Notification"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:85
-#: woocommerce-blacklist-handler.php:86
+#: wc-blacklist-manager.php:108
+#: wc-blacklist-manager.php:109
 msgid "Settings"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:181
-msgid "%s has added into Blacklist."
+#: wc-blacklist-manager.php:210
+msgid " %s has added into Blacklist."
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:188
-msgid "There is nothing to add!"
+#: wc-blacklist-manager.php:213
+msgid " %s is already exist in Blacklist."
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:196
+#: wc-blacklist-manager.php:230
+#: wc-blacklist-manager.php:242
+msgid "Security check failed. Please try again."
+msgstr ""
+
+#: wc-blacklist-manager.php:234
 msgid "Entry moved to blocked list successfully."
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:203
+#: wc-blacklist-manager.php:246
 msgid "Entry removed successfully."
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:248
+#: wc-blacklist-manager.php:295
 msgid "Add New to Blacklist"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:249
-msgid "You can add only a phone number or an email address or niether both."
+#: wc-blacklist-manager.php:296
+msgid "You can add only a phone number or an email address or neither both."
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:254
+#: wc-blacklist-manager.php:301
 msgid "Phone Number:"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:255
+#: wc-blacklist-manager.php:302
 msgid "Enter phone number"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:255
+#: wc-blacklist-manager.php:302
 msgid "Phone number format: 0123456789"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:258
+#: wc-blacklist-manager.php:305
 msgid "Email Address:"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:259
+#: wc-blacklist-manager.php:306
 msgid "Enter email address"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:271
+#: wc-blacklist-manager.php:319
 msgid "Search Blacklist"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:272
+#: wc-blacklist-manager.php:320
 msgid "Enter phone or email"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:273
+#: wc-blacklist-manager.php:321
 msgid "Search"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:280
-#: woocommerce-blacklist-handler.php:288
+#: wc-blacklist-manager.php:328
+#: wc-blacklist-manager.php:336
 msgid "Blacklisted Entries"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:281
-#: woocommerce-blacklist-handler.php:335
+#: wc-blacklist-manager.php:329
+#: wc-blacklist-manager.php:382
 msgid "Blocked Entries"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:292
-#: woocommerce-blacklist-handler.php:339
+#: wc-blacklist-manager.php:340
+#: wc-blacklist-manager.php:386
 msgid "Phone Number"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:293
-#: woocommerce-blacklist-handler.php:340
+#: wc-blacklist-manager.php:341
+#: wc-blacklist-manager.php:387
 msgid "Email Address"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:294
-#: woocommerce-blacklist-handler.php:341
+#: wc-blacklist-manager.php:342
+#: wc-blacklist-manager.php:388
 msgid "Date Added"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:295
-#: woocommerce-blacklist-handler.php:342
+#: wc-blacklist-manager.php:343
+#: wc-blacklist-manager.php:389
 msgid "Actions"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:306
+#: wc-blacklist-manager.php:354
 msgid "Block"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:307
-#: woocommerce-blacklist-handler.php:353
+#: wc-blacklist-manager.php:355
+#: wc-blacklist-manager.php:400
 msgid "Remove"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:313
-#: woocommerce-blacklist-handler.php:359
+#: wc-blacklist-manager.php:361
+#: wc-blacklist-manager.php:406
 msgid "No matching results found."
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:324
-#: woocommerce-blacklist-handler.php:370
+#: wc-blacklist-manager.php:370
+#: wc-blacklist-manager.php:416
 msgid "Go to the first page"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:325
-#: woocommerce-blacklist-handler.php:371
+#: wc-blacklist-manager.php:371
+#: wc-blacklist-manager.php:417
 msgid "Go to the previous page"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:326
-#: woocommerce-blacklist-handler.php:372
-msgid "%s of %s"
-msgstr ""
-
-#: woocommerce-blacklist-handler.php:327
-#: woocommerce-blacklist-handler.php:373
+#: wc-blacklist-manager.php:373
+#: wc-blacklist-manager.php:419
 msgid "Go to the next page"
 msgstr ""
 
-#: woocommerce-blacklist-handler.php:328
-#: woocommerce-blacklist-handler.php:374
+#: wc-blacklist-manager.php:374
+#: wc-blacklist-manager.php:420
 msgid "Go to the last page"
 msgstr ""
