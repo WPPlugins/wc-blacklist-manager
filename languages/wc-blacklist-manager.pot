@@ -1,0 +1,1313 @@
+# Copyright (C) 2024 YoOhw.com
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: WooCommerce Blacklist Manager 1.3.14.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wc-blacklist-manager\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2024-09-27T12:27:03+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.9.0\n"
+"X-Domain: wc-blacklist-manager\n"
+
+#. Plugin Name of the plugin
+msgid "WooCommerce Blacklist Manager"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://wordpress.org/plugins/wc-blacklist-manager"
+msgstr ""
+
+#. Description of the plugin
+msgid "A Blacklist management for WooCommerce. Easily helps store owners to avoid unwanted customers."
+msgstr ""
+
+#. Author of the plugin
+msgid "YoOhw.com"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://yoohw.com"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-notificaitions-blacklisted-email.php:86
+msgid "WARNING: Order {order_id} from blacklisted customer!"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:24
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:19
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:126
+msgid "Sorry! You are no longer allowed to shop with us. If you think it is a mistake, please contact support."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:64
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:93
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-ip-blacklisted.php:94
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:21
+msgid "You have been blocked from registering. Think it is a mistake? Contact the administrator."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:107
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:116
+msgid "Order cancelled due to blacklist match."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:123
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:105
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-ip-blacklisted.php:106
+msgid "Blocked User Attempt Notification"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:134
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:116
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-ip-blacklisted.php:117
+msgid "A blocked user attempted to place an order."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:135
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:150
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:117
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:129
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-ip-blacklisted.php:118
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-ip-blacklisted.php:130
+msgid "Prevention details:"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:137
+msgid "Phone:"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:140
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:152
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:119
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:131
+msgid "Email:"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-blocklisted.php:149
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:128
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-ip-blacklisted.php:129
+msgid "A blocked user attempted to register an account."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:32
+msgid "Invalid email address provided."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:38
+msgid "Invalid email domain."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:72
+msgid "Invalid email address."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-domain-blocking.php:78
+msgid "Invalid email domain provided."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-ip-blacklisted.php:78
+msgid "Error retrieving IP address."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-ip-blacklisted.php:120
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-ip-blacklisted.php:132
+msgid "IP:"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-user-blocking.php:59
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:23
+msgid "Your account has been blocked. Think it is a mistake? Contact the administrator."
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-user-blocking.php:73
+msgid "User Blocking Management"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-user-blocking.php:76
+msgid "User blocked"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-user-blocking.php:79
+msgid "Unblock this user"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-user-blocking.php:82
+msgid "Block this user"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-user-blocking.php:84
+msgid "No"
+msgstr ""
+
+#: inc/backend/actions/yobm-wc-blacklist-manager-settings-user-blocking.php:99
+msgid "Cannot block the administrator %s."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:13
+msgid "Blacklist management"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:26
+msgid "Add new"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:32
+msgid "You can add only a phone number or an email address or either both."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:35
+msgid "You can add only customer name, phone number or email address or either all."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:43
+msgid "Customer name:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:45
+msgid "Enter first name"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:46
+msgid "Enter last name"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:51
+msgid "Phone number:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:52
+msgid "Enter phone number"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:52
+msgid "Phone number format: 0123456789 or +19876543210"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:55
+msgid "Email address:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:56
+msgid "Enter email address"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:59
+msgid "Status:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:62
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:368
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:567
+msgid "Suspect"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:63
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:368
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:567
+msgid "Blocked"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:69
+msgid "Add to blacklist"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:78
+msgid "Search Blacklist"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:79
+msgid "Enter to search"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:81
+msgid "Search"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:97
+msgid "Suspects"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:98
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:33
+msgid "Blocklist"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:100
+msgid "IP blocking"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:103
+msgid "Address blocking"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:106
+msgid "Domain blocking"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:112
+msgid "Suspect entries"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:119
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:216
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:322
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:521
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:638
+msgid "Bulk Actions"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:120
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:217
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:323
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:522
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:639
+msgid "Delete"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:122
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:219
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:325
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:524
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:641
+msgid "Apply"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:122
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:219
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:325
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:524
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:641
+msgid "Are you sure you want to delete the entries?"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:130
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:227
+msgid "Customer name"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:132
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:229
+msgid "Phone number"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:133
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:230
+msgid "Email address"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:134
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:231
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:333
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:532
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:649
+msgid "Date added"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:135
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:232
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:334
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:533
+msgid "Source"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:136
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:233
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:336
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:535
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:650
+msgid "Actions"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:160
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:257
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:349
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:548
+msgid "Unknown"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:164
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:261
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:353
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:552
+msgid "Manual form"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:180
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:371
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:570
+msgid "Are you sure you want to block this entry?"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:183
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:277
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:375
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:574
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:659
+msgid "Are you sure you want to remove this entry?"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:189
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:283
+msgid "No matching results found."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:198
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:292
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:390
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:589
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:671
+msgid "Go to the first page"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:199
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:293
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:391
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:590
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:672
+msgid "Go to the previous page"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:201
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:295
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:393
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:592
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:674
+msgid "Go to the next page"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:202
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:296
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:394
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:593
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:675
+msgid "Go to the last page"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:209
+msgid "Blocked entries"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:304
+msgid "IP entries"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:309
+msgid "Add IP address(es)"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:311
+msgid "Enter IP address(es) here... (One per line, max 50 lines)"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:312
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:469
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:627
+msgid "Submit"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:332
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:81
+msgid "IP address"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:335
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:534
+msgid "Status"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:381
+msgid "No IP banned entries found."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:418
+msgid "Address entries"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:421
+msgid "Add address"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:434
+msgid "You have to enter the correct format of the address on your site."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:438
+msgid "Select a country..."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:452
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:480
+msgid "Select a state..."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:456
+msgid "State"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:460
+msgid "Address 1"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:461
+msgid "Address 2"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:465
+msgid "City"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:466
+msgid "Postcode / ZIP"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:531
+msgid "Customer address"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:580
+msgid "No address blocking entries found."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:617
+msgid "Domain entries"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:618
+msgid "This is the blocklist of email domains."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:621
+msgid "Add domain(s)"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:626
+msgid "Enter domain(s) here... (One per line, max 50 lines)"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:648
+msgid "Domain"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-dashboard-form.php:663
+msgid "No domain entries found."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:12
+msgid "Notification Settings"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:28
+msgid "Suspect email"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:32
+msgid "Enable:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:35
+msgid "Send email notification to admin when an order is placed by a suspect"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:39
+msgid "Subject:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:45
+msgid "Message:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:48
+msgid "You can use {first_name}, {last_name}, {phone}, {email}, {user_ip}, {address} and {order_id} in message and subject. HTML allowed."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:52
+msgid "Additional email(s):"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:55
+msgid "Enter additional email addresses separated by commas."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:60
+msgid "Alert notices"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:64
+msgid "Checkout notice:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:67
+msgid "Enter the notice message to display when an order is blocked at checkout."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:70
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:74
+msgid "Enter the notice message to display when a payment method is not available for a suspected customer."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:79
+msgid "Registration notice:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:82
+msgid "Enter the notice message to display when a blocked visitor tries to register an account."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:85
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:89
+msgid "Enter the notice message to display when a visitor uses Proxy or VPN to register an account."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:94
+msgid "Blocked user notice:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:97
+msgid "Enter the notice message to display when a blocked user tries to login or force out."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-notifications-form.php:103
+msgid "Save Changes"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:13
+msgid "Blacklist Manager Settings"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:21
+msgid "General"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:22
+msgid "Automation"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:23
+msgid "Scoring"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:24
+msgid "Integrations"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:25
+msgid "Payments"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:26
+msgid "Permission"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:37
+msgid "Order action:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:40
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:98
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:180
+msgid "None"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:41
+msgid "Cancel order"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:42
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:99
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:181
+msgid "Prevent order"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:47
+msgid "Time delay:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:50
+msgid "minute(s)"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:55
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:105
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:187
+msgid "Registration action:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:59
+msgid "Prevent visitors from registering if their email is on the blocklist."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:64
+msgid "Customer name blocking:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:68
+msgid "Enable the customer first and last name on the blocklist."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:73
+msgid "Browser blocking:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:85
+msgid "1 - Enable IP blocking:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:89
+msgid "Enable IP address blocking."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:94
+msgid "IP blocking action:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:110
+msgid "Prevent visitors from registering if their ip address is on the blocklist."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:114
+msgid "Prevent visitors from registering if they use Proxy server or VPN."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:122
+msgid "2 - Enable access prevention:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:126
+msgid "Enable preventing visitors from accessing your site."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:131
+msgid "Select countries:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:139
+msgid "Access action:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:143
+msgid "Prevent this list"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:149
+msgid "Address"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:154
+msgid "Enable address blocking:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:158
+msgid "Enable customer address blocking."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:163
+msgid "Email domain"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:167
+msgid "Enable domain blocking:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:171
+msgid "Enable email domain blocking."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:176
+msgid "Domain blocking action:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:191
+msgid "Prevent visitors from registering if their email domain is on the blocklist."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:196
+msgid "User"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:201
+msgid "Enable user blocking:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:205
+msgid "Block user when add to blocklist the order placed by that user."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:249
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:418
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:650
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:745
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:814
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:875
+msgid "Save Settings"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:260
+msgid "Orders"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:266
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:463
+msgid "Phone/Email vs Address:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:270
+msgid "Action if the same phone or email, but different address."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:277
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:475
+msgid "Phone/Email vs IP:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:281
+msgid "Action if the same phone or email, but different IP address."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:288
+msgid "Check orders in:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:292
+msgid "day(s). Maximum is 90 days."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:299
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:487
+msgid "Billing vs Shipping:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:303
+msgid "Action if the billing address and shipping address are not the same."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:310
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:499
+msgid "Order value:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:314
+msgid "Action if the order value is higher X times than the average."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:321
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:511
+msgid "Order attempts:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:325
+msgid "Action if a customer placed too many orders within the time period."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:330
+msgid "IP addresses"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:336
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:523
+msgid "Using proxy or VPN:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:340
+msgid "Action if the order placed through proxy server or VPN."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:347
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:535
+msgid "IP vs Country:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:351
+msgid "Action if the IP does not match the billing country."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:358
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:547
+msgid "IP vs Address:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:362
+msgid "Action if the IP coordinates radius does not match address coordinates radius about X mile/km."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:367
+msgid "Payment gateways"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:373
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:559
+msgid "Card vs Billing country:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:377
+msgid "Action if the card country does not match the billing country."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:384
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:571
+msgid "AVS checks:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:388
+msgid "Action if the Address Verification Service checks are not pass."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:388
+msgid "Know more about AVS?"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:395
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:583
+msgid "High risk country:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:399
+msgid "Action if the payment using the card from High risk countries."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:404
+msgid "Additional options"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:409
+msgid "Automate cancel delay timer:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:430
+msgid "Risk order scoring"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:435
+msgid "Enable order risk:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:439
+msgid "Enable scoring the risk for the orders."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:444
+msgid "Score rule"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:451
+msgid "First time order:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:455
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:467
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:479
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:491
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:503
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:515
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:527
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:539
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:551
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:563
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:575
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:587
+msgid "5"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:595
+msgid "Total score:"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:603
+msgid "Risk score thresholds"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:612
+msgid "Email to admin"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:626
+msgid "Add to suspect"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:640
+msgid "Block & Cancel order"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:662
+msgid "Google API Settings"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:667
+msgid "Google Maps Geocoding"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:671
+msgid "Enable to coordinates conversion using Google Maps Geocoding API."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:676
+msgid "Google Maps API key"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:680
+msgid "Enter your Google Maps Geocoding API key."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:680
+msgid "How to get the API?"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:681
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:715
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:739
+#: inc/backend/yobm-wc-blacklist-manager-premium.php:81
+msgid "Free"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:681
+msgid "28,500 maploads per month for no charge."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:681
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:715
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:739
+msgid "Click here for more info."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:686
+msgid "Address autocomplete"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:690
+msgid "Enable address autocomplete using Google Maps API in checkout page."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:691
+msgid "We are highly recommended to use this to ensure accuracy and clarity."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:696
+msgid "IPinfo.io Settings"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:701
+msgid "IPinfo Geolocation"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:705
+msgid "Enable to get the coordinates from IP using IPinfo.io"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:710
+msgid "IPinfo Access Token"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:714
+msgid "Enter your IPinfo.io access token."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:715
+msgid "50,000 requests per month for no charge. Better service to get the IP information, not required."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:720
+msgid "NumCheckr Settings"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:725
+msgid "NumCheckr"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:729
+msgid "Enable blocking disposable phone numbers using numcheckr.com."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:734
+msgid "NumCheckr API Token"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:738
+msgid "Enter your numcheckr.com API token."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:739
+msgid "100 requests per month for no charge."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:757
+msgid "Payment Methods"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:762
+msgid "Disable for Suspects"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:785
+msgid "Stripe Gateway"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:790
+msgid "Stripe Detection"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:794
+msgid "Enable to check customer card info through Stripe payment gateway."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:799
+msgid "Country Settings"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:804
+msgid "High Risk Countries"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:808
+msgid "Choose high risk payment countries."
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:826
+msgid "Blacklist Manager Permission"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:831
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:63
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:64
+msgid "Dashboard"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:847
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:48
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:49
+msgid "Notifications"
+msgstr ""
+
+#: inc/backend/views/yobm-wc-blacklist-manager-settings-form.php:861
+#: inc/backend/yobm-wc-blacklist-manager-settings.php:18
+#: inc/backend/yobm-wc-blacklist-manager-settings.php:19
+msgid "Settings"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blacklist.php:50
+msgid "Are you sure you want to add this to the suspected list?"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blacklist.php:176
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blocklist.php:281
+msgid "Invalid order ID."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blacklist.php:194
+msgid "Order ID: %d"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blacklist.php:267
+msgid "Customer has been added to the Suspects list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blacklist.php:269
+msgid "No new information to add to the Suspects list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blocklist.php:49
+msgid "Are you sure you want to add this to the blocked list?"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blocklist.php:276
+msgid "You do not have sufficient permissions"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blocklist.php:296
+msgid "Cannot block the administrators."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blocklist.php:305
+msgid "Customer has been moved to the blocked list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blocklist.php:327
+msgid "Address has been moved to the blocked list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-button-add-to-blocklist.php:332
+msgid "Customer is not in the blacklist."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:52
+msgid "Blacklist Management"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:53
+msgid "Blacklist Manager"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:86
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:190
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:506
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:544
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:595
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:643
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:713
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:214
+msgid "Customer name has been added to the suspected list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:217
+msgid "Customer name already exists in the suspected list. Status updated."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:232
+msgid "Phone number has been added to the suspected list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:235
+msgid "Phone number already exists in the suspected list. Status updated."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:250
+msgid "Email address has been added to the suspected list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:253
+msgid "Email address already exists in the suspected list. Status updated."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:275
+msgid "Phone number and email address already exist in the suspected list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:279
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:283
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:293
+msgid "Phone number and email address have been merged into one row in the suspected list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:305
+msgid "Phone number and email address have been added to the suspected list."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:308
+msgid "Both First name and Last name are required."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:310
+msgid "There is nothing to add."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:337
+msgid "Both Phone and Email already exist in blacklist."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:339
+msgid "Either Phone or Email exists in the blacklist."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:341
+msgid "New Phone or Email added to the blacklist."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:349
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:380
+msgid "Security check failed. Please try again."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:369
+msgid "Entry moved to blocked list successfully."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:383
+msgid "Entry removed successfully."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:551
+msgid "No IP addresses were added. Please provide valid IP addresses."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:556
+msgid "Submission failed: You can only add up to 50 IP addresses at a time."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:576
+msgid "One IP address added."
+msgid_plural "%s IP addresses added."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:612
+msgid "No address provided. Please fill in at least one field."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:624
+msgid "Address added successfully."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:647
+msgid "Sorry, your nonce did not verify."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:654
+msgid "No domains were provided."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:659
+msgid "Submission failed: You can only add up to 50 domains at a time."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:685
+msgid "One domain added."
+msgid_plural "%s domains added."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:688
+msgid "One domain was not added because it is not in the right format."
+msgid_plural "%s domains were not added because they are not in the right format."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/backend/yobm-wc-blacklist-manager-dashboard.php:692
+msgid "No new domains were added."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:17
+msgid "WARNING: Order #{order_id} from blacklisted customer!"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:18
+msgid "A customer ({first_name} {last_name}) has placed order #{order_id}. Review it carefully."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:20
+msgid "Payment method you have chosen is not available, please select another and try again."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:22
+msgid "Registrations from VPNs or Proxies are not allowed. Please disable your VPN or Proxy and try again."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-notifications.php:75
+msgid "Changes saved."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-premium.php:27
+#: inc/backend/yobm-wc-blacklist-manager-premium.php:28
+msgid "Upgrade Premium"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-premium.php:40
+msgid "Failed to retrieve main product data."
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-premium.php:63
+msgid "Price:"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-premium.php:96
+msgid "View details"
+msgstr ""
+
+#: inc/backend/yobm-wc-blacklist-manager-settings.php:87
+msgid "Settings saved."
+msgstr ""
