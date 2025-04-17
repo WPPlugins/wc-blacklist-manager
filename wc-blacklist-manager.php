@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: WooCommerce Blacklist Manager
+ * Plugin Name: Blacklist Manager
  * Plugin URI: https://wordpress.org/plugins/wc-blacklist-manager
- * Description: A Blacklist management for WooCommerce. Easily helps store owners to avoid unwanted customers.
- * Version: 1.4.0
+ * Description: Easily helps site owners to avoid unwanted customers and users.
+ * Version: 2.0
  * Author: YoOhw.com
  * Author URI: https://yoohw.com
  * License: GPL v2 or later
@@ -11,7 +11,6 @@
  * Requires at least: 5.2
  * Requires PHP: 7.0
  * Text Domain: wc-blacklist-manager
- * Requires Plugins: woocommerce
  */
 
 if (!defined('ABSPATH')) {
@@ -29,7 +28,7 @@ class WC_Blacklist_Manager {
 		define('WC_BLACKLIST_MANAGER_PLUGIN_DIR', plugin_dir_path(__FILE__));
 		define('WC_BLACKLIST_MANAGER_PLUGIN_BASENAME', plugin_basename(__FILE__));
 
-		add_action('plugins_loaded', [$this, 'load_textdomain']);
+		add_action('init', [$this, 'load_textdomain']);
 		add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
 
 		add_filter('plugin_action_links_' . plugin_basename(__FILE__), [$this, 'add_action_links']);
@@ -42,7 +41,7 @@ class WC_Blacklist_Manager {
 	}
 
 	public function enqueue_assets($hook_suffix) {
-		$style_ver = '1.0.7';
+		$style_ver = '1.2.0';
 		$script_ver = '1.0.4';
 
 		wp_enqueue_style(

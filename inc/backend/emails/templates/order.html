@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detection Alert - Blacklist Management System by Yo Ohw Studio</title>
+    <title>Blacklist Management System by Yo Ohw Studio</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -19,19 +19,22 @@
             background-color: #f9f9f9;
         }
         .header {
-            text-align: center;
-            padding: 10px 0;
+            text-align: left;
+            padding: 10px 30px;
             background-color: #000000;
             color: #fff;
             border-radius: 10px 10px 0 0;
         }
         .content {
-            padding: 20px;
+            padding: 20px 30px;
+            text-align: left;
+        }
+        .actions {
             text-align: center;
         }
         .button {
             display: inline-block;
-            margin: 20px auto;
+            margin: 0 20px 20px auto;
             padding: 15px 40px;
             color: #ffffff !important;
             background-color: #000000;
@@ -48,20 +51,24 @@
             color: #fff;
             border-radius: 0 0 10px 10px;
         }
+        .footer a {
+            color: #fff;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>Detection Alert!</h1>
+            <h1>{{heading}}</h1>
         </div>
         <div class="content">
-            <p>{{registration_message}}</p>
-            <p>{{registration_detection_content}}</p>
+            <p>{{content}}</p>
+        </div>
+        <div class="actions">
+            <a href="{{edit_order_url}}" class="button">{{view_button_text}}</a>
         </div>
         <div class="footer">
-            <p style="font-size: 11px;">This is an automated message. Please do not reply.<br>
-            Blacklist Manager by <a href="https://yoohw.com" style="color:#ffffff;">YoOhw Studio</a></p>
+            <p style="font-size: 11px;">{{footer}}</p>
         </div>
     </div>
 </body>

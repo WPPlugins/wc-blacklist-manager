@@ -1,7 +1,3 @@
-/* 
-** WooCommerce Blacklist Manager CSS 
-*/
-
 /* Icons */
 .icon-button {
     display: inline-flex !important;
@@ -72,6 +68,89 @@
     content: ''; /* Prevent adding icon to row actions */
 }
 
+/* Dashboard */
+.wc-blacklist-container, .summary-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px; /* Adjust the spacing between columns as needed */
+    align-items: flex-start; /* Align items at the top */
+}
+
+.wc-blacklist-container > div {
+    flex: 1;
+    min-width: 300px;
+    padding: 0 1.5em 1.5em;
+}
+
+.summary-column {
+    background-color: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.summary-column hr {
+    margin-bottom: 10px;
+}
+
+.summary-column label {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.summary-column table {
+    margin-top: 5px;
+}
+
+.summary-column th, .summary-column td {
+    padding: 6px 14px 0;
+    text-align: left;
+    font-weight: 400;
+}
+
+.summary-column a {
+    text-decoration: none;
+}
+
+.summary-column .bm-notice {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+}
+
+.bm-notice img {
+    margin-right: 5px;
+}
+
+.bm-actions {
+    float: right;
+}
+
+.summary-child > div {
+    flex: 1;
+}
+
+.sum-premium {
+    font-size: 10px;
+    color: #ffffff;
+    background-color: #00a32a;
+    padding: 3px 5px;
+    border-radius: 3px;
+}
+
+.sum-disabled {
+    font-size: 10px;
+    color: #ffffff;
+    background-color: #c3c4c7;
+    padding: 3px 5px;
+    border-radius: 3px;
+}
+
 /* Address addition form */
 .country-state-container {
     display: flex;
@@ -87,4 +166,74 @@
 /* Search box */
 .wcbm-search-box {
     margin: 7px 0 !important;
+}
+
+/* Table */
+#blacklisted .check-column, #blocked .check-column, #ip-banned .check-column, #customer-address .check-column, #domain-blocking .check-column {
+    padding: 20px 10px;
+    vertical-align: middle;
+}
+#blacklisted td, #blocked td, #ip-banned td, #customer-address td, #domain-blocking td {
+    vertical-align: middle;
+}
+
+/* Activity logs */
+.activity-log th, .activity-log td {
+    vertical-align: middle;
+}
+
+.activity-log-source {
+    display: flex;
+}
+
+.activity-log-source img {
+    margin-right: 5px;
+}
+
+.activity-log-demo th {
+    color: #aaaaaa !important;
+}
+
+.activity-log-demo td {
+    color: #aaaaaa !important;
+}
+
+/* Settings */
+.label_child {
+    padding-left: 20px;
+}
+
+/* Upload form */
+.yobm-upload-form {
+    background: #f6f7f7;
+    border: 1px solid #c3c4c7;
+    padding: 20px;
+}
+
+/* Connection */
+.subsite-list-demo {
+    width: auto;
+    max-width: 800px;
+}
+
+.subsite-list-demo th {
+    padding: 10px;
+    font-weight: 400;
+    color: #aaaaaa !important;
+}
+
+.subsite-list-demo td {
+    color: #aaaaaa !important;
+}
+
+.subsite-list-demo .column-id {
+    width: 4ch !important;
+}
+
+.subsite-list-demo .column-status {
+    width: 12ch;
+}
+
+.subsite-list-demo .column-actions {
+    width: 8ch;
 }

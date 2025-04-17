@@ -1,18 +1,15 @@
 jQuery(document).ready(function($) {
-	var resendCooldown = wc_blacklist_manager_verification_data.resendCooldown;  // Use data from localized script
+	var resendCooldown = wc_blacklist_manager_verification_data.resendCooldown;
 	var resendButtonEnabled = false;
 
-	// Function to disable the "Place order" button
 	function disablePlaceOrderButton() {
 		$('form.checkout #place_order').prop('disabled', true).addClass('disabled');
 	}
 
-	// Function to enable the "Place order" button
 	function enablePlaceOrderButton() {
 		$('form.checkout #place_order').prop('disabled', false).removeClass('disabled');
 	}
 
-	// Function to start the countdown for resend
 	function startCountdown() {
 		$('#resend_timer').show();
 		$('#resend_button').hide();
@@ -30,34 +27,42 @@ jQuery(document).ready(function($) {
 		}, 1000);
 	}
 
-	// Function to handle the phone verification process
 	function handlePhoneVerification() {
-		if ($('.woocommerce-error li .phone-verification-error').length > 0) {
-			disablePlaceOrderButton(); // Disable the "Place order" button
-
-			// Append the input field and button for the verification code and resend timer/button
-			$('.woocommerce-error li .phone-verification-error').append(`
-				<div>
-					<input type="text" id="verification_code" name="verification_code" placeholder="${wc_blacklist_manager_verification_data.enter_code_placeholder}" style="max-width: 120px; margin-top: 10px;" />
-					<button type="button" id="submit_verification_code" class="button">${wc_blacklist_manager_verification_data.verify_button_label}</button>
+		if ($('.yobm-phone-verification-error').length > 0) {
+	
+			disablePlaceOrderButton();
+			setInterval(checkForFailedSMSVerification, 3000);
+	
+			var $errorContainer = $('.yobm-phone-verification-error');
+			var $verifyForm = $errorContainer.find('.yobm-verify-form');
+	
+			// If the form doesn't exist, append it.
+			if ($verifyForm.length === 0) {
+				$errorContainer.append(`
+					<div class="yobm-verify-form">
+						<input type="text" id="verification_code" name="verification_code" placeholder="${wc_blacklist_manager_verification_data.enter_code_placeholder}" style="max-width: 120px; margin-top: 10px;" />
+						<button type="button" id="resend_button" class="button" style="display:none;">${wc_blacklist_manager_verification_data.resend_button_label}</button>
+						<button type="button" id="submit_verification_code" class="button">${wc_blacklist_manager_verification_data.verify_button_label}</button>
+						<div id="resend_timer">${wc_blacklist_manager_verification_data.resend_in_label}</div>
+					</div>
 					<div id="verification_message" style="display:none;"></div>
-					<div id="resend_timer">${wc_blacklist_manager_verification_data.resend_in_label}</div>
-					<button type="button" id="resend_button" class="button" style="display:none;">${wc_blacklist_manager_verification_data.resend_button_label}</button>
-				</div>
-			`);
-
-			// Start the countdown timer
-			startCountdown();
-
-			// Handle the verification code submission
-			$('#submit_verification_code').on('click', function() {
-				var verificationCode = $('#verification_code').val().trim();  // Trim any spaces
+				`);
+				startCountdown();
+			} else {
+				// Otherwise, ensure the existing form is visible.
+				$verifyForm.show();
+				$('#verification_message').hide();
+			}
+	
+			$('#submit_verification_code').off('click').on('click', function () {
+				var verificationCode = $('#verification_code').val().trim();
 				if (verificationCode === '') {
 					alert(wc_blacklist_manager_verification_data.enter_code_alert);
 					return;
 				}
-
-				// Ensure billing fields are pulled from the form when verification is submitted
+	
+				var billingDialCode = $('#billing_dial_code').val() || '';
+	
 				var billingDetails = {
 					billing_first_name: $('input[name="billing_first_name"]').val() || '',
 					billing_last_name: $('input[name="billing_last_name"]').val() || '',
@@ -68,73 +73,126 @@ jQuery(document).ready(function($) {
 					billing_postcode: $('input[name="billing_postcode"]').val() || '',
 					billing_country: $('select[name="billing_country"]').val() || '',
 					billing_email: $('input[name="billing_email"]').val() || '',
-					billing_phone: $('input[name="billing_phone"]').val() || ''
+					billing_phone: $('input[name="billing_phone"]').val() || '',
+					billing_dial_code: billingDialCode
 				};
-
+	
 				$.ajax({
-					url: wc_blacklist_manager_verification_data.ajax_url,  // Use localized AJAX URL
+					url: wc_blacklist_manager_verification_data.ajax_url,
 					type: 'POST',
 					data: {
 						action: 'verify_phone_code',
 						code: verificationCode,
-						...billingDetails // Pass all billing details to the AJAX request
+						security: wc_blacklist_manager_verification_data.nonce,
+						...billingDetails
 					},
-					success: function(response) {
+					success: function (response) {
 						if (response.success) {
 							$('#verification_message').text(response.data.message).show();
-							$('.woocommerce-error').hide(); // Hide the error notice after success
-							$('<div class="woocommerce-message">' + response.data.message + '</div>').insertBefore('.woocommerce');
-							enablePlaceOrderButton(); // Re-enable the "Place order" button after success
+	
+							if ($('.woocommerce-error').length > 0) {
+								$('<div class="woocommerce-message alert alert_success">' + response.data.message + '</div>').insertAfter('.woocommerce-error');
+								$('.woocommerce-error').hide();
+	
+								$('html, body').animate({
+									scrollTop: $('.woocommerce-message').offset().top - 150
+								}, 500);
+							} else {
+								$('.yobm-verify-form').hide();
+							}
+							enablePlaceOrderButton();
+							setTimeout(function () {
+								$('#place_order').trigger('click');
+							}, 1000);
 						} else {
 							$('#verification_message').text(response.data.message).show();
 						}
-					},
-					error: function(xhr, status, error) {
-						// Handle the error
 					}
 				});
 			});
-
-			// Handle resend button click
+	
 			$('#resend_button').on('click', function() {
 				if (!resendButtonEnabled) return;
-
-				var billingPhone = $('input[name="billing_phone"]').val();
-
+			
+				var billingDetails = {
+					billing_phone: $('input[name="billing_phone"]').val() || '',
+					billing_country: $('select[name="billing_country"]').val() || '',
+				};
+			
 				$.ajax({
 					url: wc_blacklist_manager_verification_data.ajax_url,
 					type: 'POST',
 					data: {
 						action: 'resend_phone_verification_code',
-						billing_phone: billingPhone
+						security: wc_blacklist_manager_verification_data.nonce,
+						...billingDetails
 					},
 					success: function(response) {
 						if (response.success) {
 							$('#verification_message').text(wc_blacklist_manager_verification_data.code_resent_message).show();
-							startCountdown(); // Restart the countdown timer
+							startCountdown();
 						} else {
 							if (response.data && response.data.message === wc_blacklist_manager_verification_data.resend_limit_reached_message) {
 								$('#verification_message').text(response.data.message).show();
-								$('#resend_timer').hide();  // Hide the resend timer
-								$('#resend_button').hide();  // Hide the resend button
+								$('#resend_timer').hide();
+								$('#resend_button').hide();
 							} else {
 								$('#verification_message').text(wc_blacklist_manager_verification_data.code_resend_failed_message).show();
 							}
 						}
-					},
-					error: function(xhr, status, error) {
-						// Handle the error
 					}
 				});
 			});
+		} else {    
+			// Observe changes in the DOM
+			observeForPhoneVerificationError();
 		}
 	}
-
-	// Listen for checkout validation errors with updated_checkout event
-	$(document.body).on('checkout_error', function() {
-		handlePhoneVerification();
+	
+	function observeForPhoneVerificationError() {
+		const targetNode = document.body; // Monitor the entire body
+		const config = { childList: true, subtree: true };
+	
+		const callback = function (mutationsList, observer) {
+			for (const mutation of mutationsList) {
+				if ($('.yobm-phone-verification-error').length > 0) {
+					observer.disconnect(); // Stop observing
+					handlePhoneVerification(); // Retry the verification logic
+					break;
+				}
+			}
+		};
+	
+		const observer = new MutationObserver(callback);
+		observer.observe(targetNode, config);
+	}
+	
+	// Attach the event listener
+	$(document).ready(function () {
+		$(document.body).on('checkout_error', function () {
+			handlePhoneVerification();
+		});
 	});
 
-	// Initial check when the page loads
-	handlePhoneVerification();
+	// Failed SMS Verification
+    function checkForFailedSMSVerification() {
+        $.ajax({
+            url: wc_blacklist_manager_verification_data.ajax_url,
+            type: 'POST',
+            data: {
+                action: 'check_sms_verification_status',
+                security: wc_blacklist_manager_verification_data.nonce,
+            },
+            success: function(response) {
+                // Accessing nested 'failed' property correctly
+                if (response.success && response.data && response.data.failed === true) {
+                    alert(wc_blacklist_manager_verification_data.verification_failed_message);
+                    window.location.reload(); // Refresh checkout page after clicking OK
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("SMS Verification AJAX Error:", status, error, xhr.responseText);
+            }
+        });
+    }
 });

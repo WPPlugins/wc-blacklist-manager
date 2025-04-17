@@ -1,19 +1,21 @@
-=== Blacklist Manager - Anti Fraud & Fake Orders for WooCommerce ===
+=== Blacklist Manager - Anti-Fraud / Verification for WooCommerce, Contact Form 7, Gravity, WPForms ===
 Contributors: yoohw, baonguyen0310
 Tags: blacklist customers, block ip, fraud prevention, woocommerce anti fraud, Prevent fake orders
 Requires at least: 6.3
-Tested up to: 6.6.2
-WC tested up to: 9.3.3
+Tested up to: 6.8
+WC tested up to: 9.8
 Requires PHP: 5.6
-Stable tag: 1.4.0
+Stable tag: 2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Easily helps store owners to avoid unwanted customers.
+Easily helps site owners to avoid unwanted customers and users.
 
 == Description ==
 
-The WooCommerce Blacklist Manager plugin is an essential tool for WooCommerce store owners. Providing the ability to blacklist specific phone numbers, email addresses, ip addresses, email domains and block user. This plugin helps in preventing orders or cancellations from unwanted or problematic sources, also refused the visitor to create an account. With an easy-to-use interface integrated into the WordPress dashboard, managing your blacklist is both straightforward and efficient.
+Blacklist Manager is a powerful security tool for WordPress that helps protect your site from fraudulent activity and spam submissions. Originally built for WooCommerce, it now extends its protection to popular form plugins including Contact Form 7, Gravity Forms, and WPForms.
+
+Easily blacklist phone numbers, email addresses, IP addresses, and email domains to block unwanted users from placing orders, submitting forms, canceling transactions, or registering accounts. Whether you're running an online store or collecting leads through forms, Blacklist Manager adds a critical layer of defense to your site.
 
 [Premium version](https://yoohw.com/product/woocommerce-blacklist-manager-premium/) | [Documentation](https://yoohw.com/docs/category/woocommerce-blacklist-manager/) | [Support](https://yoohw.com/support/)  | [Demo](https://sandbox.yoohw.com/create-sandbox-user/)
 
@@ -24,14 +26,27 @@ The WooCommerce Blacklist Manager plugin is an essential tool for WooCommerce st
 * **Multi Notifications**: Email, alert and error notices for both admin and users are customizable.
 * **Prevent Ordering**: Option to prevent the customer place an order if their email/phone/ip/domain is on the Blocklist.
 * **Prevent Registration**: Option to prevent registration if the email/ip/domain is on the Blocklist.
+* **Prevent Submission**: Block form submissions from Contact Form 7, Gravity Forms, and WPForms if the phone number or email address is on the Blocklist.
 * **Timed Cancellation**: Option to cancel the order if the email/phone is on the Blocklist in the delay of time.
 * **Email Verification**: Customers are required to verify their email by entering a code sent to them during checkout to complete their order.
 * **Phone Verification**: Customers must verify their phone number by entering an SMS code received during checkout before proceeding with their order.
-* **User Blocking**: When the order has been placed by a user and has been added to the Blocklist, then the user is also set as Blocked. Optional in the Settings.
+* **User Blocking**: When the order has been placed by a user and has been added to the Blocklist, then the user is also set as blocked
 
 == Premium Features ==
 
 Building on the robust features of the free version, the premium version offers advanced functionalities to safeguard your business against fraud and unauthorized transactions.
+
+**Advanced Blocking**
+
+* **Customer Name Blocking**: Adds the first and last name of the customer to the blocklist.
+* **Address Blacklisting**: Block orders from specific addresses listed in your blocklist.
+* **Prevent Submission**: Block form submissions from Contact Form 7, Gravity Forms, and WPForms if the IP address is on the Blocklist.
+* **Prevent VPN & Proxy Submission**: Automatically block form submissions and registrations if the visitor is using a Proxy server or VPN connection.
+* **IP Access Prevention**: Stop users from accessing your website from IP countries that you have selected.
+* **Browser Blocking**: Restrict accessing your website for users of browsers.
+* **Prevent Disposable Emails**: Block orders and registration if the customer uses a disposable email address.
+* **Prevent Disposable Phones**: Block orders and automate adding to the blocklist  if the customer is using a disposable phone number.
+* **Optional Payment Methods**: Disable the payment methods for the customers are in the Suspects list.
 
 **Fully Automation**
 
@@ -45,19 +60,38 @@ Fully Automated-Protecting against fraud and unauthorized transactions, hands-fr
 * **Detect IP coordinates**: Action if the IP coordinates radius does not match the address coordinates radius.
 * **Card country & AVS checks**: High-level checking of the payment card country and billing country is not the same, also AVS.
 * **Set High risk card country**: Manually establishing the list of nations in order to safeguard payments made via your website.
+* **Blacklist based on order statuses**: Set the statues to automatically add the customer to the suspect and blocked list.
 
 [Explore the Automation features](https://yoohw.com/product/woocommerce-blacklist-manager-premium/#automation)
 
-**Advanced Blocking**
+**Real-time Automatic Validation**
 
-* **Customer Name Blocking**: Adds the first and last name of the customer to the blocklist.
-* **Address Blacklisting**: Block orders from specific addresses listed in your blocklist.
-* **Prevent VPN & Proxy Registration**: Prevent visitors from registering if they use Proxy server or VPN.
-* **IP Access Prevention**: Stop users from accessing your website from IP countries that you have selected.
-* **Browser Blocking**: Restrict accessing your website for users of browsers.
-* **Prevent Disposable Emails**: Block orders and registration if the customer uses a disposable email address.
-* **Prevent Disposable Phones**: Block orders and automate adding to the blocklist  if the customer is using a disposable phone number.
-* **Optional Payment Methods**: Disable the payment methods for the customers are in the Suspects list.
+Our plugin ensures a seamless and error-free checkout experience with Real-time Automatic Validation. This feature automatically validates customer-provided details, including names, email addresses, and phone numbers, as they are entered. By detecting and alerting users of issues such as incomplete or invalid data, it helps to reduce errors and ensure compliance with your data integrity rules.
+
+With intelligent validation logic, the plugin checks for:
+
+* **Name Validation**: Detects invalid characters, excessive spaces, repeated characters, and ensures adherence to your custom length rules.
+* **Email Validation**: Confirms that email addresses are correctly formatted and free from common typos or invalid domains.
+* **Phone Validation**: Verifies phone numbers against predefined formats and country codes, with optional integration for SMS-based verification.
+
+This real-time validation not only improves the user experience by providing instant feedback but also ensures that your customer database remains accurate and clean.
+
+**Prevent Orders from Bots**
+
+This solution secures your WooCommerce checkout with a combination of Google reCAPTCHA v3, v2, hCaptcha and an invisible honeypot trap to block bot-generated orders. Key features include:
+
+* **Advanced bot detection**: Uses AI-driven behavioral analysis and hidden honeypot fields to stop spam.
+* **Seamless user experience**: Invisible security layers ensure a frictionless checkout for legitimate users.
+* **API protection**: Safeguards the checkout process from bots attempting to place orders via API access.
+* **Efficient and lightweight**: Protects your store without impacting performance.
+
+**Blacklist Connection for Multiple Sites**
+
+Blacklist Connection allows you to sync and consolidate blacklists from multiple WooCommerce stores or Sites, creating a centralized network of blacklisted emails, phone numbers, IP addresses, customer addresses, and email domains. This unified blacklist ensures a comprehensive defense against fraud across all your online stores and websites, improving security and saving you time.
+
+Ideal for multi-store and websites owners and agencies managing numerous client sites—save time and boost security.
+
+[See more about Blacklist Connection feature](https://yoohw.com/docs/woocommerce-blacklist-manager/settings/connection/)
 
 **Universal Checkout Compatibility**
 
@@ -67,13 +101,36 @@ Our plugin is compatible with all types of checkout pages, including WooCommerce
 
 The Permission Settings feature of our plugin allows you to set both default and custom user roles to control access to the Dashboard, Notifications, and Settings. Tailor the access levels to ensure that only the appropriate users can manage and view the plugin's critical features.
 
+**Import / Export**
+
+Easily manage your blacklist data with our Import/Export feature. Quickly upload entries via CSV or export your blacklist data for backup, review, or migration purposes, ensuring seamless data management.
+
 **Enhanced Protection**
 
 Our premier solution for combating fraud and unauthorized transactions: we've integrated up with the finest third-party services to deliver the highest level of protection for your business. Each service we chose excels in identifying and preventing fraudulent activities. Moreover, these services offer free plans designed to support small and medium-sized businesses, enabling you to focus on growth while safeguarding your transactions.
 
-Service integrations: [Cloudflare](https://www.cloudflare.com/), [IPinfo](https://ipinfo.io/), [ip-api](https://ip-api.com/), [MailCheck](https://www.mailcheck.ai/), [NumCheckr](https://numcheckr.com/), [Google Maps Platform](https://mapsplatform.google.com/).
+Plugin supported: 
+* [WooCommerce](https://wordpress.org/plugins/woocommerce/)
+* [Contact Form 7](https://wordpress.org/plugins/contact-form-7/)
+* [Gravity Forms](https://www.gravityforms.com/)
+* [WPForms](https://wordpress.org/plugins/wpforms-lite/)
 
-Plugin integrations: [WooCommerce Stripe Gateway](https://wordpress.org/plugins/woocommerce-gateway-stripe/), [Payment Plugins for Stripe WooCommerce](https://wordpress.org/plugins/woo-stripe-payment/). 
+Plugin integrations: 
+* [WooComerce Advanced Account](https://wordpress.org/plugins/wc-advanced-accounts/)
+* [WooCommerce Stripe Gateway](https://wordpress.org/plugins/woocommerce-gateway-stripe/)
+* [Payment Plugins for Stripe WooCommerce](https://wordpress.org/plugins/woo-stripe-payment/). 
+
+Service integrations:
+* [Google reCaptcha v3/v2](https://www.google.com/recaptcha/about/)
+* [hCaptcha](https://www.hcaptcha.com/)
+* [ip-api](https://ip-api.com/)
+* [IPinfo](https://ipinfo.io/)
+* [Usercheck](https://www.usercheck.com/)
+* [ZeroBounce](https://www.zerobounce.net?ref=owqwzgy) 
+* [NumCheckr](https://numcheckr.com/)
+* [Google Maps Platform](https://mapsplatform.google.com/)
+* [Yo Credits](https://yoohw.com/product/sms-credits/)
+* [Cloudflare](https://www.cloudflare.com/)
 
 **Premium Support**
 
@@ -84,12 +141,12 @@ Plugin integrations: [WooCommerce Stripe Gateway](https://wordpress.org/plugins/
 
 [Explore the Premium version here](https://yoohw.com/product/woocommerce-blacklist-manager-premium/)
 
-With these premium features and dedicated support, the WooCommerce Blacklist Manager Premium plugin provides unparalleled security and efficiency, giving you peace of mind and allowing you to focus on growing your business.
+With these premium features and dedicated support, the Blacklist Manager Premium plugin provides unparalleled security and efficiency, giving you peace of mind and allowing you to focus on growing your business.
 
 == Installation ==
 
 1. **Upload Plugin**: Download the plugin and upload it to your WordPress site under `wp-content/plugins`.
-2. **Activate**: Navigate to the WordPress admin area, go to the 'Plugins' section, and activate the 'WooCommerce Blacklist Manager' plugin.
+2. **Activate**: Navigate to the WordPress admin area, go to the 'Plugins' section, and activate the 'Blacklist Manager' plugin.
 3. **Database Setup**: Upon activation, the plugin automatically creates the necessary database tables.
 
 == Frequently Asked Questions ==
@@ -100,108 +157,162 @@ A: Yes, additional configuration is needed for the plugin to work as your expect
 **Q: Why is there a Suspects list for?**
 A: You don't want to lose customers carelessly, do you? That's why there should be the Suspects list, for you to marked the customers and suspect them a while before you decide to block them or not.
 
-**Q: Can this plugin prevent the customer to checkout through a separate payment page such as Paypal, Stripe...?**
-A: The logic of the WooCommerce Blacklist Manager plugin is that to prevent the blocked customer can checkout through your website, the payment gateways have nothing to do with that. So, the answer is absolutely YES.
+**Q: Can this plugin prevent the customer to checkout through a separate payment page such as Paypal, Stripe etc..?**
+A: The logic of the Blacklist Manager plugin is that to prevent the blocked customer can checkout through your website, the payment gateways have nothing to do with that. So, the answer is absolutely YES.
 
 **Q: Is there a limit to the number of entries I can add to the blacklist?**  
 A: There is no set limit within the plugin, but practical limitations depend on your server and database performance.
 
-== Screenshots ==
-
-1. Easily control your blacklist with a friendly dashboard.
-2. Blocklist tab at dashboard.
-3. IP address entries with manual addition form.
-4. Smart addition address form.
-5. Blocking email domain.
-6. Review orders list with risk score column.
-7. Add a suspect directly from the order page.
-8. Risk score metabox to display the details.
-9. Quick block/unblock and track down blocked users.
-10. Block the user directly from the user page.
-11. Unblock the user.
-12. Email notification, alert notices are customizable.
-13. Require to verify email address or phone number.
-14. Flexible settings allow you to decide what is on your site.
-15. Automation settings to automate protecting your business.
-16. Set risk score and risk score thresholds.
-17. The finest third-party services in the market are integrated.
-18. Payment gateways integrated, safeguarding your transactions.
-19. Set user roles are able to manage the Blacklist plugin.
-20. Risk score is in the new order email to admin and shop manager.
-21. Alert email notification with a custom template.
-
 == Changelog ==
+
+= 2.0 (Apr 17, 2025) =
+* New: WooCommerce Blacklist Manager is now Blacklist Manager.
+* New: Blacklist supported the forms (Contact Form 7, Gravity Forms, WPForms).
+* New: Prevent submission from the blocked visitors and users.
+* New: Stats overview is now available to see a summary of blacklist entries and detection attempts.
+* New: Added the sender name, address, and recipients for email notifications.
+* Update: Some new things on the panel and pages.
+* Update: Function to send alert email to administrators.
+* Update: Function to display the registration prevention notice.
+* Fix: Duplicated settings submenu.
+* Fix: Duplicated registration prevention notice.
+* Fix: Cannot add the IP address to the blacklist from the order.
+* Fix: Avoid blocking the administrator.
+* Fix: Time zone of inserting suspected order.
+* Improve: Added translation strings to all email notifications.
+* Improve: Optimized and cleaned up.
+
+= 1.4.10 (Mar 24, 2025) =
+* Update: Adding the phone number with dial code into the verification list.
+* Fix: Cannot verify the phone number with the country dial code.
+* Fix: Translation loading was triggered too early.
+* Improve: Remove update the sms key option after upgrader complete.
+
+= 1.4.9 (Mar 7, 2025) =
+* Update: Optimize blocking function performance.
+* Update: Added strict logic to prevent the phone number.
+* Fix: Error phone format of the auto-cancel the blocked order.
+* Fix: Added missing action of removing suspected phone after verifying during checkout.
+* Fix: Remove the suspected instead of blocked email after verifying during checkout.
+* Fix: Cannot generate a new SMS key for the new site register.
+* Improve: Optimize verification form displaying.
+* Improve: Limit resend code even when refreshing checkout page.
+* Improve: Optimized and cleaned up.
+
+= 1.4.8 (Feb 10, 2025) =
+* New: Upgrade the user verification with our integrated WooCommerce Advanced Accounts.
+* New: Auto-place the order after verification successfully.
+* New: Alert the customer to review their phone number if SMS verification failed.
+* Improve: Customize JavaScript files to run only on the exact pages.
+
+= 1.4.7 (Jan 13, 2025) =
+* New: Email notifications to admin if sending the phone verification code has failed.
+* Fix: The verification form does not display with some themes and third-party checkout plugins.
+* Improve: Make sure the verification form displays when triggering the verification code.
+
+= 1.4.6 (Jan 1, 2025) =
+* Fix: Blocked name displays in add new order page.
+* Improve: Not prevent a blocked domain if an empty email field is allowed on the checkout page.
+
+HAPPY NEW YEAR!!!
+
+= 1.4.5 (Dec 13, 2024) =
+* Fix: Prevent registration for suspected IP addresses.
+* Improve: The notices will only display for administrators.
+
+= 1.4.4 (Dec 1, 2024) =
+* Fix: Blocking email checkbox option does not display correctly.
+* Improve: Optimized the email and phone verification functions.
+* Improve: Some improvements.
+
+= 1.4.3 (Nov 12, 2024) =
+* New: Optional for receiving emails during blocked user attempts to place orders or register an account.
+* Fix: New logged-in users do not receive the phone verification code.
+
+= 1.4.2 (Nov 4, 2024) =
+* Fix: Verification form does not display in some themes.
+* Fix: Duplicated success notice after verification.
+* Fix: Block button displaying when the phone or email field is empty at order page.
+* Fix: Missing phone number country code when resend verification code.
+* Fix: Minor typo errors.
+* Improve: Customize, reorder, and add class for verification form.
+* Improve: Added verification email content translation.
+* Improve: Security updated.
+
+= 1.4.1 (Oct 25, 2024) =
+* Improve: Optimize the scripts.
+* Improve: Language file updated.
 
 = 1.4.0 (Oct 16, 2024) =
 * New: Verifications feature is now available.
 * New: Require the new customer to verify email address when checkout.
 * New: Require the new customer to verify phone number when checkout.
-* Improved: Minor improvement.
+* Improve: Minor improvement.
 
 = 1.3.14 (Sep 19, 2024) =
-* Improved: Minor improvement.
-* Fixed: Removed the missing file.
+* Improve: Minor improvement.
+* Fix: Removed the missing file.
 
 = 1.3.13 (Sep 16, 2024) =
 * New: Supported the website uses Cloudflare to block user IPs.
-* Improved: Some minor improvement.
+* Improve: Some minor improvement.
 
 = 1.3.12 (Sep 4, 2024) =
-* Fixed: The rule to display the Suspect & Blocklist buttons in Order page.
-* Improved: Minor changes for better performance.
+* Fix: The rule to display the Suspect & Blocklist buttons in Order page.
+* Improve: Minor changes for better performance.
 
 = 1.3.11 (Jul 31, 2024) =
-* Fixed: The Add to Blocklist button logic has been updated.
-* Fixed: Avoid to block administrator users.
-* Improved: Auto cancel action logic has been updated.
+* Fix: The Add to Blocklist button logic has been updated.
+* Fix: Avoid to block administrator users.
+* Improve: Auto cancel action logic has been updated.
 
 = 1.3.10 (Jul 23, 2024) =
-* Fixed: Blank entries are removed at blocklist.
-* Fixed: Missing messages at dashboard.
-* Improved: Display only one notice a time at dashboard.
-* Improved: Updated CSS at dashboard.
-* Improved: Minor improvement.
+* Fix: Blank entries are removed at blocklist.
+* Fix: Missing messages at dashboard.
+* Improve: Display only one notice a time at dashboard.
+* Improve: Updated CSS at dashboard.
+* Improve: Minor improvement.
 
 = 1.3.9 (Jul 18, 2024) =
-* Fixed: Removed duplicate messages are on the dashboard.
-* Improved: The search function has improved.
+* Fix: Removed duplicate messages are on the dashboard.
+* Improve: The search function has improved.
 
 = 1.3.8 (Jul 9, 2024) =
 * New: Email sent to admin when blocked customer attempts detection.
-* Improved: Updated text content at Settings.
-* Improved: Core improvement.
+* Improve: Updated text content at Settings.
+* Improve: Core improvement.
 
 = 1.3.7 (Jul 3, 2024) =
-* Fixed: Bug at Settings page.
-* Improved: Added Settings notice for the new installs.
+* Fix: Bug at Settings page.
+* Improve: Added Settings notice for the new installs.
 
 = 1.3.6 (Jun 28, 2024) =
-* Improved: Changed the display of blocked user row at Users page.
-* Improved: Core improvement.
+* Improve: Changed the display of blocked user row at Users page.
+* Improve: Core improvement.
 
 = 1.3.5 =
-* Improved: Language file updated.
-* Improved: Core improvement.
+* Improve: Language file updated.
+* Improve: Core improvement.
 
 = 1.3.4 =
 * New: Added selection of status at Addition manual form.
-* Improved: Minor bug fixed.
+* Improve: Minor bug fixed.
 
 = 1.3.3 =
-* Improved: Language file updated.
-* Improved: Minor improvement.
+* Improve: Language file updated.
+* Improve: Minor improvement.
 
 = 1.3.2 =
 * New: Added blocked user notice customizable in Notifications.
-* Improved: Changed the blocked user notice from browser pop-up to error notice.
-* Improved: Minor bugs fixed.
+* Improve: Changed the blocked user notice from browser pop-up to error notice.
+* Improve: Minor bugs fixed.
 
 = 1.3.1 =
 * New: Notices when the customer is in suspect list or blocklist at edit order page.
 * Fix: Fixed domain addition form did not open when IP address option disabled.
-* Improved: Updated the logics of Add to suspect list and blocklist at edit order page.
-* Improved: Added missing date & time when click on Add to suspect button at edit order page.
-* Improved: Some minor bugs fixed and improved.
+* Improve: Updated the logics of Add to suspect list and blocklist at edit order page.
+* Improve: Added missing date & time when click on Add to suspect button at edit order page.
+* Improve: Some minor bugs fixed and improved.
 
 = 1.3.0 =
 * New: Upgrade entire code to be OOP style.
@@ -209,38 +320,38 @@ A: There is no set limit within the plugin, but practical limitations depend on 
 * New: Source added, allowing you to know the entry's source.
 * New: IP status, allowing you to know Suspect or Blocked.
 * New: Email notification template added.
-* Improved: Dashboard tab will stay where you left off.
-* Improved: Duplicated checkout notice fixed.
-* Improved: Unexpected strings fixed.
+* Improve: Dashboard tab will stay where you left off.
+* Improve: Duplicated checkout notice fixed.
+* Improve: Unexpected strings fixed.
 
 Premium version is now available, check it out on our website!
 
 = 1.2.1 =
-* Improved: The activation notice was dismissed to be a bit more robust. To ensure the notice behavior persists even with caching plugins like WP Rocket etc...
+* Improve: The activation notice was dismissed to be a bit more robust. To ensure the notice behavior persists even with caching plugins like WP Rocket etc...
 
 = 1.2.0 =
-* Improved: CSS conflict fixed.
-* Improved: Solved the issue of settings notice displays when cache cleared.
+* Improve: CSS conflict fixed.
+* Improve: Solved the issue of settings notice displays when cache cleared.
 
 = 1.1.9.2 =
-* Improved: Minor javascript bugs are fixed.
+* Improve: Minor javascript bugs are fixed.
 
 = 1.1.9.1 =
-* Improved: A bug fixed.
+* Improve: A bug fixed.
 
 = 1.1.9 =
-* Improved: Avoid a hardcore security for some themes.
-* Improved: Codes improved.
+* Improve: Avoid a hardcore security for some themes.
+* Improve: Codes improved.
 
 = 1.1.8 =
 * Change: Text buttons to be icon buttons in the lists.
 * Change: Rename Blacklist to Suspects to avoid confusing .
-* Improved: Reorganised the files.
-* Improved: Codes improved.
+* Improve: Reorganised the files.
+* Improve: Codes improved.
 
 = 1.1.7 =
 * New: IP Addresses multi lines addition.
-* Improved: Small fixes.
+* Improve: Small fixes.
 
 = 1.1.6 =
 * Error: Important bugs fixed.
@@ -248,28 +359,28 @@ Premium version is now available, check it out on our website!
 = 1.1.5 =
 * New: Email domain blocking added.
 * New: Bulk action, easily delete multi rows in every lists.
-* Improved: Small fixes.
+* Improve: Small fixes.
 
 = 1.1.4 =
 * Change: Email notification setting became Notifications settings.
 * New: Checkout, Registration Notice now is customizable.
 * New: Prevent registration option for the user ip address is on the blacklist.
-* Improved: Reorganized the codes to make them smoother and cleaner.
+* Improve: Reorganized the codes to make them smoother and cleaner.
 
 = 1.1.3 =
 * New: Added an option (Settings) to prevent placing an order.
-* Improved: Clear some unused codes. Small fixes.
+* Improve: Clear some unused codes. Small fixes.
 
 = 1.1.2 =
 * New: IP Blacklist released.
 * New: Add customer IP into IP Blacklist by click on Add to Blacklist button (Flag icon) in the Order page (Admin).
-* Improved: Popup message to confirm if you are sure to do the actions in the Blacklist Management.
+* Improve: Popup message to confirm if you are sure to do the actions in the Blacklist Management.
 
 = 1.1.1 =
 * New: Declined to create an account if the email address is on Blocked list.
 * New: Added the popup message to confirm if you are sure to do the action in the Order page (Admin).
-* Improved: Change the text button to be icon button in the Order page (Admin).
-* Improved: Refresh the Order page after Add to Blacklist message's displaying automatically (in 3 seconds).
+* Improve: Change the text button to be icon button in the Order page (Admin).
+* Improve: Refresh the Order page after Add to Blacklist message's displaying automatically (in 3 seconds).
 
 = 1.1.0 =
 * Settings: Prevent Order selection added.

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detection Alert - Blacklist Management System by Yo Ohw Studio</title>
+    <title>SMS Failed Alert - Blacklist Management System by Yo Ohw Studio</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -53,11 +53,12 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Detection Alert!</h1>
+            <h1>Code Sending Alert!</h1>
         </div>
         <div class="content">
-            <p>{{order_message}}</p>
-            <p>{{order_detection_content}}</p>
+            <p>An error occurred while sending the verification SMS.</p>
+            <p>Phone: {{phone_number}}</p>
+            <p>Error Message: {{error_message}}</p>
         </div>
         <div class="footer">
             <p style="font-size: 11px;">This is an automated message. Please do not reply.<br>
