@@ -2,6 +2,35 @@
 
 == Changelog ==
 
+= 2.0.5 (July 15, 2025) =
+* New: Prevent blocked user to submit comment and product review.
+* Fix: False blocked notice in the add new order page.
+* Improve: Optimized and combined suspect and block notices in the order page.
+* Improve: Optimized suspect/block action on the order page.
+* Improve: Correct the phone number format before checking blacklist.
+
+= 2.0.4 (Jun 23, 2025) =
+* Update: Added suspect and block button text on the order page.
+* Update: Modified and improved verification scripts.
+* Update: Speed up checkout process.
+* Update: Added Advanced Account Premium plugin integration.
+* Fix: Corrected the billing phone number format in the order data.
+* Improve: Blocked phone number logic.
+
+= 2.0.3 (Jun 3, 2025) =
+* New: Advanced Accounts integration - Prevent registration for the blocked phone number.
+* Update: Advanced Accounts integration - Also verified user when `create account` during verified checkout.
+* Fix: User blocking option in the settings did not work.
+* Improve: User blocking actions in the edit user page.
+
+= 2.0.2 (May 8, 2025) =
+* Fix: The block email notification option did not work correctly.
+* Improve: Minor improvement.
+
+= 2.0.1 (Apr 23, 2025) =
+* Fix: Avoid to trigger sending email of registration blocking notifications.
+* Fix: Incorrect email notifications footer.
+
 = 2.0 (Apr 17, 2025) =
 * New: WooCommerce Blacklist Manager is now Blacklist Manager.
 * New: Blacklist supported the forms (Contact Form 7, Gravity Forms, WPForms).
@@ -83,7 +112,6 @@
 * New: Require the new customer to verify email address when checkout.
 * New: Require the new customer to verify phone number when checkout.
 * Improve: Minor improvement.
-
 
 = 1.3.14 (Sep 19, 2024) =
 * Fix: Removed the missing file.

@@ -7,7 +7,7 @@
 .red-button {
     background: #d63638 !important;
     color: white !important;
-    border-color: #d63638 !important;
+    border-color: #b02e31 !important;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -19,38 +19,100 @@
 .red-button:active {
     border-color: rgb(192, 1, 1) !important;
 }
-.dashicons-flag, .dashicons-dismiss, .dashicons-trash {
+.dashicons-flag, .dashicons-dismiss, .dashicons-trash, .dasicons-info-outline {
     display: block;
+}
+
+/* Blacklist order action */
+.bm_order_actions {
+    border: 1px solid #c3c4c7;
+    padding: 0 1em;
+}
+.bm_order_actions h3 {
+    margin-top: 1em !important;
+}
+.bm_order_actions .button {
+    margin-right: 3px;
+}
+
+.bm_description {
+    display: inline-flex;
+    font-size: 0.9em;
+    margin-top: 0 !important;
+}
+.bm_description a {
+    text-decoration: none;
 }
 
 /* Premium labels */
 .yo-premium {
-    color: red;
+    display: inline-flex;
+    align-items: center;    
+    color: #d63638;
     border: solid 1px;
     border-radius: 10px;
     border-color: #a5a5a5;
     padding: 12px;
     margin-bottom: 10px;
 }
+form h2 {
+    display: inline-flex;
+    align-items: center;
+}
+form h2 .dashicons {
+    margin-right: 4px;
+}
+h2 .premium-text {
+    display: inline-flex;
+    align-items: center;
+}
 .premium-text {
     color: #aaaaaa;
 }
+.premium-text .dashicons {
+    margin-right: 5px;
+}
 .premium-label {
+    display: inline-flex;
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
     color: #ffffff;
-    background-color: #00a32a;
+    background-color: #d63638 !important;
     margin-left: 10px;
     padding: 5px 10px;
     border-radius: 5px;
 }
+.premium-label::before {
+    font-family: 'dashicons';
+    content: "\f160";
+    margin-right: 4px;
+}
+
 .premium-label:hover {
     color: #ffffff;
-    background-color: rgb(26, 156, 26);
+    background-color: rgb(26, 156, 26) !important;
+}
+.premium-label:hover::before {
+    content: "\f528";
+}
+
+.yoohw_unlock {
+    display: inline-flex;
+    margin-right: 3px;
+}
+.yoohw_unlock:before {
+    font-family: 'dashicons';
+    content: "\f160";
+}
+.yoohw_unlock:hover::before {
+    content: "\f528";
 }
 
 /* Blocked users */
+th.column-name {
+    width: 15%;
+}
 .user-blocked-row .column-username a {
     display: inline-flex;
     align-items: center;
@@ -60,6 +122,7 @@
     content: '\f153';
     font-size: 18px;
     color: #d63638;
+    margin-right: 4px;
 }
 .user-blocked-row .column-username .row-actions a {
     display: contents;
@@ -179,11 +242,13 @@
 
 /* Activity logs */
 .activity-log th, .activity-log td {
-    vertical-align: middle;
+    vertical-align: middle !important;
+    padding: 10px 0 !important;
 }
 
 .activity-log-source {
     display: flex;
+    margin-top: 6px;
 }
 
 .activity-log-source img {

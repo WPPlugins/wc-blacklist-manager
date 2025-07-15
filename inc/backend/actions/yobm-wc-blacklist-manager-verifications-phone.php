@@ -49,7 +49,7 @@ class WC_Blacklist_Manager_Verifications_Verify_Phone {
 				'yobm-wc-blacklist-manager-verifications-phone',
 				plugins_url('/../../../js/yobm-wc-blacklist-manager-verifications-phone.js', __FILE__),
 				['jquery'],
-				'1.9.0', 
+				'2.0', 
 				true  
 			);
 		
@@ -222,7 +222,16 @@ class WC_Blacklist_Manager_Verifications_Verify_Phone {
 	
 		wp_schedule_single_event($timestamp + $this->verification_expiration_seconds, 'wc_blacklist_manager_cleanup_verification_code', [$user_id, $phone]);
 	
-		$this->send_verification_sms($phone, $verification_code);
+		$service = get_option( 'yoohw_sms_service', 'yo_credits' );
+		if ( $service === 'yo_credits' ) {
+			$this->send_verification_sms($phone, $verification_code);
+		} elseif ( $service === 'twilio' ) {
+			WC_Blacklist_Manager_Premium_Verifications_Service::send_verification_sms_twilio($phone, $verification_code);
+		} elseif ($service === 'textmagic') {
+			WC_Blacklist_Manager_Premium_Verifications_Service::send_verification_sms_textmagic($phone, $verification_code);
+		} elseif ($service === 'blackleaf') {
+			WC_Blacklist_Manager_Premium_Verifications_Service::send_verification_sms_blackleaf($phone, $verification_code);
+		}
 	}
 
 	private function send_verification_sms( $phone, $verification_code ) {
@@ -335,6 +344,12 @@ class WC_Blacklist_Manager_Verifications_Verify_Phone {
 		if ($submitted_code == $stored_code) {
 			$this->cleanup_expired_code($user_id, '');
 
+			if ( $user_id > 0 ) {
+				update_user_meta( $user_id, 'phone_verification', 1 );
+			} else {
+				WC()->session->set( 'wc_phone_verified', true );
+			}
+
 			// Get and sanitize the selected country code
 			$billing_dial_code = isset($_POST['billing_dial_code']) ? sanitize_text_field($_POST['billing_dial_code']) : '';
 
@@ -349,8 +364,6 @@ class WC_Blacklist_Manager_Verifications_Verify_Phone {
 			} else {
 				$billing_phone = $this->normalize_phone_number_with_country_code( $billing_phone );
 			}
-
-			error_log("Phone (Add to whitelist): $billing_phone");
 
 			$verification_action = get_option('wc_blacklist_phone_verification_action');
 
@@ -372,6 +385,34 @@ class WC_Blacklist_Manager_Verifications_Verify_Phone {
 
 			if ($verification_action === 'suspect') {
 				$this->remove_phone_number_from_blacklist($billing_details['phone']);
+			}
+
+			$settings_instance = new WC_Blacklist_Manager_Settings();
+			$premium_active = $settings_instance->is_premium_active();
+
+			global $wpdb;
+			$table_detection_log = $wpdb->prefix . 'wc_blacklist_detection_log';
+			
+			$sum_block_total = get_option('wc_blacklist_sum_block_total', 0);
+			update_option('wc_blacklist_sum_block_total', $sum_block_total + 1);
+
+			if ($premium_active) {
+				$timestamp = current_time('mysql');
+				$type      = 'human';
+				$source    = 'woo_checkout';
+				$action    = 'verify';
+				$details   = 'verified_phone_attempt: ' . $billing_phone;
+				
+				$wpdb->insert(
+					$table_detection_log,
+					array(
+						'timestamp' => $timestamp,
+						'type'      => $type,
+						'source'    => $source,
+						'action'    => $action,
+						'details'   => $details,
+					)
+				);
 			}
 
 			wp_send_json_success(['message' => __('Your phone number has been successfully verified!', 'wc-blacklist-manager')]);
@@ -532,7 +573,7 @@ class WC_Blacklist_Manager_Verifications_Verify_Phone {
 	
 		$error_message = isset( $response_data['message'] ) ? $response_data['message'] : 'Unknown error occurred while sending SMS.';
 	
-		$template_path = trailingslashit( plugin_dir_path( __FILE__ ) ) . '../emails/templates/yobm-wc-blacklist-manager-email-template-phone-verificaiton-failed.html';
+		$template_path = trailingslashit( plugin_dir_path( __FILE__ ) ) . '../emails/templates/sms-failed.html';
 	
 		if ( file_exists( $template_path ) ) {
 			$html_template = file_get_contents( $template_path );

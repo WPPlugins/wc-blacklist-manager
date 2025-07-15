@@ -5,7 +5,6 @@ if (!defined('ABSPATH')) {
 }
 
 class WC_Blacklist_Manager_DB {
-
 	private $blacklist_table_name;
 	private $whitelist_table_name;
 	private $detection_log_table_name;
@@ -21,6 +20,27 @@ class WC_Blacklist_Manager_DB {
 		register_activation_hook(WC_BLACKLIST_MANAGER_PLUGIN_FILE, [$this, 'activate']);
 		add_action('admin_init', [$this, 'check_version']);
 	}
+
+    public function activate() {
+        $this->update_db();
+        $this->set_first_install_date();
+        $this->install_default_options();
+        $this->install_count_options();
+        $this->create_trigger();
+        $this->create_delete_trigger();
+		WC_Blacklist_Manager_Push_Subscription::push_subscription();
+    }
+
+    public function check_version() {
+        if ( get_option('wc_blacklist_manager_version') != $this->version ) {
+            $this->update_db();
+            $this->install_default_options();
+            $this->install_count_options();
+            $this->create_trigger();
+            $this->create_delete_trigger();
+			WC_Blacklist_Manager_Push_Subscription::push_subscription();
+        }
+    }	
 
 	public function update_db() {
 		global $wpdb;
@@ -70,6 +90,7 @@ class WC_Blacklist_Manager_DB {
 				source varchar(255) NOT NULL,
 				action varchar(255) NOT NULL,
 				details text NOT NULL,
+				view text NOT NULL,
 				PRIMARY KEY (id)
 			) $charset_collate;";
 
@@ -84,6 +105,8 @@ class WC_Blacklist_Manager_DB {
 	}
 
 	public function install_default_options() {
+		$premium_active = $this->is_premium_active();
+		
 		$default_email_from_name = get_bloginfo('name');
 		if ( false === get_option( 'wc_blacklist_sender_name' ) ) {
 			add_option( 'wc_blacklist_sender_name', $default_email_from_name );
@@ -102,6 +125,11 @@ class WC_Blacklist_Manager_DB {
 		$default_email_footer_text = 'This is an automated message. Please do not reply.<br>Blacklist Manager by <a href="https://yoohw.com">YoOhw Studio</a>';
 		if ( false === get_option( 'wc_blacklist_email_footer_text' ) ) {
 			add_option( 'wc_blacklist_email_footer_text', $default_email_footer_text );
+		}
+
+		$current_footer_text = get_option( 'wc_blacklist_email_footer_text' );
+		if ( '0' === $current_footer_text ) {
+			update_option( 'wc_blacklist_email_footer_text', $default_email_footer_text );
 		}
 
 		if ( false === get_option( 'wc_blacklist_sum_block_name' ) ) {
@@ -130,6 +158,18 @@ class WC_Blacklist_Manager_DB {
 
 		if ( false === get_option( 'wc_blacklist_sum_block_total' ) ) {
 			add_option( 'wc_blacklist_sum_block_total', '0' );
+		}
+
+		if ( false === get_option( 'wc_blacklist_email_notification' ) ) {
+			add_option( 'wc_blacklist_email_notification', 'yes' );
+		}
+
+		if ( false === get_option( 'wc_blacklist_email_register_suspect' ) ) {
+			add_option( 'wc_blacklist_email_register_suspect', 'yes' );
+		}
+
+		if ( false === get_option( 'wc_blacklist_email_form_suspect' ) ) {
+			add_option( 'wc_blacklist_email_form_suspect', 'yes' );
 		}
 	}
 
@@ -321,30 +361,19 @@ class WC_Blacklist_Manager_DB {
         $wpdb->query($trigger_sql);
     }
 
-    public function activate() {
-        $this->update_db();
-        $this->set_first_install_date();
-        $this->install_default_options();
-        $this->install_count_options();
-        $this->create_trigger();
-        $this->create_delete_trigger();
-    }
-
-    public function check_version() {
-        if ( get_option('wc_blacklist_manager_version') != $this->version ) {
-            $this->update_db();
-            $this->install_default_options();
-            $this->install_count_options();
-            $this->create_trigger();
-            $this->create_delete_trigger();
-        }
-    }
-
 	private function set_first_install_date() {
 		if ( false === get_option('wc_blacklist_manager_first_install_date') ) {
 			$utc_time = gmdate('Y-m-d H:i:s');
 			add_option('wc_blacklist_manager_first_install_date', $utc_time);
 		}
+	}
+
+	public function is_premium_active() {
+		include_once(ABSPATH . 'wp-admin/includes/plugin.php');
+		$is_plugin_active = is_plugin_active('wc-blacklist-manager-premium/wc-blacklist-manager-premium.php');
+		$is_license_activated = (get_option('wc_blacklist_manager_premium_license_status') === 'activated');
+
+		return $is_plugin_active && $is_license_activated;
 	}
 }
 

@@ -18,7 +18,51 @@ class WC_Blacklist_Manager_Notices {
 		$this->review_notice();
 		$this->first_time_notice();
 		$this->ads_notice_advanced_accounts_plugin();
+		$this->premium_update_notice(); 
 	}
+
+    /**
+     * Show an error if the Premium plugin is active but below the required version.
+     */
+    public function premium_update_notice() {
+        if ( ! current_user_can( 'administrator' ) ) {
+            return;
+        }
+
+        // load WP functions for plugin checks
+        if ( ! function_exists( 'is_plugin_active' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        if ( ! function_exists( 'get_plugin_data' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+
+        $plugin_path = 'wc-blacklist-manager-premium/wc-blacklist-manager-premium.php';
+
+        if ( is_plugin_active( $plugin_path ) ) {
+
+            $required_version = '2.1.1';
+
+            // get the plugin’s header data
+            $data = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin_path );
+            $current = isset( $data['Version'] ) ? $data['Version'] : '1.0';
+
+            if ( version_compare( $current, $required_version, '<' ) ) {
+                /* translators: 1: current version, 2: required version */
+				printf(
+					'<div class="notice notice-error yobm-update">
+						<p><strong>%1$s</strong><br>
+						A newer version of <strong>Blacklist Manager Premium</strong> (version %2$s or higher) is required.<br>
+						Please visit your <a href="%4$s">Plugins page</a> to update to the latest version. If you\'re unable to update directly from your site, you can <a href="%3$s" target="_blank">download it manually from our website</a>.</p>
+					</div>',
+					esc_html( sprintf( __('You’re running v%s', 'wc-blacklist-manager'), $current ) ),
+					esc_html( $required_version ),
+					esc_url( 'https://yoohw.com/my-account/downloads/' ),
+					esc_url( admin_url( 'plugins.php' ) )
+				);
+            }
+        }
+    }	
 
 	public function review_notice() {
 		$user_id = get_current_user_id();
@@ -64,27 +108,25 @@ class WC_Blacklist_Manager_Notices {
 		$user_id = get_current_user_id();
 	  
 		// Check if user is administrator and notice hasn't been dismissed
-		if (current_user_can('administrator') && get_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_17425', true) !== 'yes') {
+		if (!$premium_active && current_user_can('administrator') && get_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_15725', true) !== 'yes') {
 		    echo '<div class="notice notice-info yobm-ads is-dismissible">
-				  <p>WooCommerce Blacklist Manager is now <b>Blacklist Manager</b> — a more powerful and flexible solution to protect your entire WordPress site.</p>
+				  <p><b>🚀 Supercharge Your Store with Premium!</b></p>
 					
-				  <p>We’ve expanded beyond WooCommerce! The plugin now also supports:<br>
-					✅ Contact Form 7<br>
-					✅ Gravity Forms<br>
-					✅ WPForms
-					</p>
+				  <p>
+					● <b>Activity Logs:</b> Record every detection & attempt in real time. <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/activity-logs/activity-logs/" target="_blank">Learn more</a><br>
+					● <b>Automations:</b> Let rules run hands-free so you can focus on growth.
+				  </p>
 
-					<p>Enjoy the same reliable blacklist protections — now across your forms and not just at checkout. Thanks for growing with us!
-					</p>
-				  <p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" class="button-secondary">Dismiss</a> <a href="https://yoohw.com/product/woocommerce-blacklist-manager-premium/" class="button-primary">Go Premium!</a></p>
+				  <p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" class="button-secondary">Dismiss</a> <a href="https://yoohw.com/product/woocommerce-blacklist-manager-premium/" class="button-primary">🌟 Unlock Premium Now</a></p>
 			    </div>';
 		}
 
-		if (!$premium_active && current_user_can('administrator') && get_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_7325', true) !== 'yes') {
-			echo '<div class="notice notice-info yobm-ads is-dismissible" style="display: none;">
-					<p><strong>New Feature: Blacklist Connection!</strong> Unite your store blacklists into one powerful network for improved fraud defense. <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/settings/connection/" target="_blank"><strong>Learn More</strong></a><br>
-					Ideal for multi-store owners and agencies managing numerous client sites—save time and boost security.</p>
-					<p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" style="margin-right: 10px;">Dismiss</a> <a href="https://yoohw.com/product/woocommerce-blacklist-manager-premium/" target="_blank" class="button button-primary">Go Premium Now</a></p>
+		if (!$premium_active && current_user_can('administrator') && get_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_3625', true) !== 'yes') {
+			echo '<div class="notice notice-info yobm-ads is-dismissible" style="display: none;>
+					<p>🔔 <strong>June Exclusive: Get 1 Year Free of WooCommerce Advanced Account Premium!</strong> ⏳<br>
+					🚀 Upgrade to <strong>Blacklist Manager Premium</strong> this June and receive 1 year free of WooCommerce Advanced Account Premium — limited-time offer!</p>
+					<p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" style="margin-right: 10px;">Dismiss</a> 
+					<a href="https://yoohw.com/product/woocommerce-blacklist-manager-premium/" target="_blank" class="button button-primary">Get It Now</a></p>
 				</div>';
 		}
 
@@ -145,7 +187,7 @@ class WC_Blacklist_Manager_Notices {
 			};
 		";
 
-		wp_add_inline_script('jquery-core', $script);
+		wp_add_inline_script('jquery', $script);
 	}
 	
 	public function never_show_notice() {
@@ -163,8 +205,8 @@ class WC_Blacklist_Manager_Notices {
 	public function dismiss_ads_notice() {
 		check_ajax_referer('dismiss_ads_notice_nonce', 'security');
 		$user_id = get_current_user_id();
-		update_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_17425', 'yes');
-		update_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_7325', 'yes');
+		update_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_15725', 'yes');
+		update_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_3625', 'yes');
 		update_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_7325_pro', 'yes');
 	}
 }

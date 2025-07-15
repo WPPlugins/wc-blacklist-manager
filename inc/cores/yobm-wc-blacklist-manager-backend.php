@@ -30,7 +30,10 @@ class WC_Blacklist_Manager_Backend {
 		wp_enqueue_script( 'yobm-dashboard-form', plugin_dir_url( __FILE__ ) . '../../js/yobm-wc-blacklist-manager-dashboard-phone-dial-code.js', array(), '1.0.0', true );
 
 		$country_code = 'us';
-		$response = wp_remote_get( 'http://ip-api.com/json' );
+
+		$ip       = get_real_customer_ip();
+		$response = wp_remote_get( 'http://ip-api.com/json/' . $ip );
+	
 		if ( ! is_wp_error( $response ) ) {
 			$body = wp_remote_retrieve_body( $response );
 			$data = json_decode( $body, true );
@@ -62,11 +65,12 @@ class WC_Blacklist_Manager_Backend {
 		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-button-add-to-suspects.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-button-add-to-blocklist.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-dashboard.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-verifications.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-activity.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-verifications.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-notifications.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-settings.php';
 		include_once plugin_dir_path(__FILE__) . '/api/sms/yobm-wc-blacklist-manager-update-sms-quota.php';
+		include_once plugin_dir_path(__FILE__) . '/api/yobm-wc-blacklist-manager-push-subscription.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-menu-dashboard.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/actions/sub/yobm-wc-blacklist-manager-function-helper.php';
 	}

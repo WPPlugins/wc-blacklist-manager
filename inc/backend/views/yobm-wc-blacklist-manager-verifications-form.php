@@ -36,6 +36,40 @@ if (!defined('ABSPATH')) {
 					<p class="description"><?php echo wp_kses_post(__('<b>All</b>: Require new customer to verify email address before checkout.<br><b>Suspect</b>: Require the suspected customer to verify email address before checkout.', 'wc-blacklist-manager')); ?></p>
 				</td>
 			</tr>
+			<tr id="phone_verification_email_settings_row" style="<?php echo (!empty($data['email_verification_enabled'])) ? '' : 'display: none;'; ?>">
+				<?php if ($premium_active): ?>
+					<th scope="row">
+						<label for="email_verification_email_settings" class="label_child"><?php echo esc_html__('Email options', 'wc-blacklist-manager'); ?></label>
+					</th>
+					<td>
+						<p><?php echo esc_html__('Resend', 'wc-blacklist-manager'); ?></p>
+						<input type="number" id="email_verification_resend" name="email_verification_resend" value="<?php echo esc_attr($data['email_verification_resend'] ?? 180); ?>" min="30" max="3600"> <?php echo esc_html__('seconds.', 'wc-blacklist-manager'); ?>
+						<p><?php echo esc_html__('Subject', 'wc-blacklist-manager'); ?></p>
+						<input type="text" id="email_verification_subject" name="email_verification_subject" class="regular-text" value="<?php echo esc_attr( $data['email_verification_subject'] ?? $this->default_email_subject ); ?>">
+						<p><?php echo esc_html__('Heading', 'wc-blacklist-manager'); ?></p>
+						<input type="text" id="email_verification_heading" name="email_verification_heading" class="regular-text" value="<?php echo esc_attr( $data['email_verification_heading'] ?? $this->default_email_heading ); ?>">
+						<p><?php echo esc_html__('Content', 'wc-blacklist-manager'); ?></p>
+						<textarea id="email_verification_message" name="email_verification_message" rows="6" class="regular-text"><?php echo esc_textarea(!empty($data['email_verification_message']) ? $data['email_verification_message'] : $this->default_email_message); ?></textarea>
+						<p class="description"><?php echo esc_html__('Add {first_name}, {last_name}, {site_name}, and {code} where you want them to appear. HTML allowed.', 'wc-blacklist-manager'); ?></p>
+					</td>
+				<?php endif; ?>
+				<?php if (!$premium_active): ?>
+					<th scope="row">
+						<label class="label_child premium-text"><?php echo esc_html__('Email options', 'wc-blacklist-manager'); ?></label>
+					</th>
+					<td>
+						<p class="premium-text"><?php echo esc_html__('Resend', 'wc-blacklist-manager'); ?></p>
+						<input type="number" value="<?php echo esc_attr($data['email_verification_resend'] ?? 180); ?>" disabled> <span class="premium-text"><?php echo esc_html__('seconds.', 'wc-blacklist-manager'); ?></span><a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Unlock</a>
+						<p class="premium-text"><?php echo esc_html__('Subject', 'wc-blacklist-manager'); ?></p>
+						<input type="text" class="regular-text" value="<?php echo esc_attr( $data['email_verification_subject'] ?? $this->default_email_subject ); ?>" disabled>
+						<p class="premium-text"><?php echo esc_html__('Heading', 'wc-blacklist-manager'); ?></p>
+						<input type="text" class="regular-text" value="<?php echo esc_attr( $data['email_verification_heading'] ?? $this->default_email_heading ); ?>" disabled>
+						<p class="premium-text"><?php echo esc_html__('Content', 'wc-blacklist-manager'); ?></p>
+						<textarea rows="6" class="regular-text" disabled><?php echo esc_textarea(!empty($data['email_verification_message']) ? $data['email_verification_message'] : $this->default_email_message); ?></textarea>
+						<p class="premium-text"><?php echo esc_html__('Add {first_name}, {last_name}, {site_name}, and {code} where you want them to appear.', 'wc-blacklist-manager'); ?></p>
+					</td>
+				<?php endif; ?>
+			</tr>
 			<?php if ($premium_active): ?>
 				<tr>
 					<th scope="row">
@@ -57,7 +91,7 @@ if (!defined('ABSPATH')) {
 					</th>
 					<td>
 						<input type="checkbox" disabled>
-						<label class="premium-text"><?php echo esc_html__('Enable real-time automatic email address validation on the register and checkout pages', 'wc-blacklist-manager'); ?></label> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Upgrade</a>
+						<label class="premium-text"><?php echo esc_html__('Enable real-time automatic email address validation on the register and checkout pages', 'wc-blacklist-manager'); ?></label> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Unlock</a>
 						<p class="premium-text"><?php echo esc_html__('Avoid bounces, spam complaints, spam traps, or wrong types in the email address field by mistake.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/email-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
 					</td>
 				</tr>
@@ -98,7 +132,7 @@ if (!defined('ABSPATH')) {
 					<p><?php echo esc_html__('Code length', 'wc-blacklist-manager'); ?></p>
 					<input type="number" id="code_length" name="code_length" value="<?php echo esc_attr($data['phone_verification_code_length'] ?? 4); ?>" min="4" max="10"> <?php echo esc_html__('digits.', 'wc-blacklist-manager'); ?>
 					<p><?php echo esc_html__('Resend', 'wc-blacklist-manager'); ?></p>
-					<input type="number" id="resend" name="resend" value="<?php echo esc_attr($data['phone_verification_resend'] ?? 180); ?>" min="60" max="3600"> <?php echo esc_html__('seconds.', 'wc-blacklist-manager'); ?>
+					<input type="number" id="resend" name="resend" value="<?php echo esc_attr($data['phone_verification_resend'] ?? 180); ?>" min="30" max="3600"> <?php echo esc_html__('seconds.', 'wc-blacklist-manager'); ?>
 					<p><?php echo esc_html__('Limit', 'wc-blacklist-manager'); ?></p>
 					<input type="number" id="limit" name="limit" value="<?php echo esc_attr($data['phone_verification_limit'] ?? 5); ?>" min="1" max="10"> <?php echo esc_html__('times.', 'wc-blacklist-manager'); ?>
 					<p><?php echo esc_html__('Message', 'wc-blacklist-manager'); ?></p>
@@ -106,20 +140,70 @@ if (!defined('ABSPATH')) {
 					<p class="description"><?php echo esc_html__('Add {site_name}, {code} where you want them to appear.', 'wc-blacklist-manager'); ?></p>
 				</td>
 			</tr>
-			<tr id="phone_verification_failed_email_row" style="<?php echo (!empty($data['phone_verification_enabled'])) ? '' : 'display: none;'; ?>">
+			<?php if ($premium_active): ?>
+				<tr>
+					<th scope="row">
+						<span class="dashicons dashicons-admin-site"></span>
+						<label for="sms_service"><?php echo esc_html__('SMS service', 'wc-blacklist-manager'); ?></label>
+					</th>
+					<td>
+						<select id="sms_service" name="sms_service">
+							<option value="yo_credits" <?php selected($data['sms_service'], 'yo_credits'); ?>>Yo Credits</option>
+							<option value="twilio" <?php selected($data['sms_service'], 'twilio'); ?>>Twilio</option>
+							<option value="textmagic" <?php selected($data['sms_service'], 'textmagic'); ?>>Textmagic</option>
+							<option value="blackleaf" <?php selected($data['sms_service'], 'blackleaf'); ?>>Blackleaf</option>
+						</select>
+						<p id="sms_service_description" style="<?php echo ($data['sms_service'] !== 'yo_credits') ? '' : 'display: none;'; ?>" class="description">
+							<?php
+							/* translators: %1$s: opening <a> tag to the integrations tab, %2$s: closing </a> tag */
+							printf(
+								wp_kses(
+									__( 'Go to %1$sIntegrations%2$s to set up the service. If you do not see your favorite service here, please let us know.', 'wc-blacklist-manager' ),
+									[
+										'a' => [
+											'href'   => [],
+											'target' => [],
+										],
+									]
+								),
+								'<a href="' . esc_url( admin_url( 'admin.php?page=wc-blacklist-manager-settings&tab=integrations' ) ) . '" target="_blank">',
+								'</a>'
+							);
+							// Contact link
+							echo ' ';
+							?>
+							<a href="<?php echo esc_url( 'https://yoohw.com/contact-us' ); ?>" target="_blank">
+								<?php esc_html_e( 'Contact us', 'wc-blacklist-manager' ); ?>
+							</a>
+						</p>
+					</td>
+				</tr>
+			<?php endif; ?>
+			<?php if (!$premium_active): ?>
+				<tr>
+					<th scope="row">
+						<span class="dashicons dashicons-admin-site"></span>
+						<label for="sms_service"><?php echo esc_html__('SMS service', 'wc-blacklist-manager'); ?></label>
+					</th>
+					<td>
+						<select id="sms_service" name="sms_service">
+							<option value="" disabled <?php echo $data['sms_service'] !== 'yo_credits' ? 'selected' : ''; ?>>
+								<?php esc_html_e( 'Unknown', 'wc-blacklist-manager' ); ?>
+							</option>
+							<option value="yo_credits" <?php selected( $data['sms_service'], 'yo_credits' ); ?>>
+								<?php esc_html_e( 'Yo Credits', 'wc-blacklist-manager' ); ?>
+							</option>
+							<option disabled>Twilio</option>
+							<option disabled>Textmagic</option>
+							<option disabled>Blackleaf</option>
+						</select>
+						<p class="description"><?php echo esc_html__('Go premium to unlock other popular SMS services', 'wc-blacklist-manager'); ?> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Unlock</a>
+					</td>
+				</tr>
+			<?php endif; ?>
+			<tr id="phone_verification_sms_key_row" style="<?php echo ($data['sms_service'] === 'yo_credits') ? '' : 'display: none;'; ?>">
 				<th scope="row">
-					<label for="phone_verification_failed_email" class="label_child"><?php echo esc_html__('Failed verification notify', 'wc-blacklist-manager'); ?></label>
-				</th>
-				<td>
-					<input type="checkbox" id="phone_verification_failed_email" name="phone_verification_failed_email" value="1" <?php checked(!empty($data['phone_verification_failed_email'])); ?>>
-					<label for="phone_verification_failed_email"><?php echo esc_html__('Enable the email notification to admin if it has failed sending verification code', 'wc-blacklist-manager'); ?></label>
-					<p class="description"><?php echo esc_html__('You can add the additional email in the "Recipient(s)" option in the "Notifications" menu.', 'wc-blacklist-manager'); ?></p>
-				</td>
-			</tr>
-			<tr>
-				<th scope="row">
-					<span class="dashicons dashicons-admin-site"></span>
-					<label for="phone_verification_sms_key"><?php echo esc_html__('Yo Credits key', 'wc-blacklist-manager'); ?></label>
+					<label for="phone_verification_sms_key" class="label_child"><?php echo esc_html__('Yo Credits key', 'wc-blacklist-manager'); ?></label>
 				</th>
 				<td>
 					<input type="text" id="phone_verification_sms_key" name="phone_verification_sms_key" value="<?php echo esc_attr($data['phone_verification_sms_key'] ?? ''); ?>" readonly>
@@ -141,10 +225,9 @@ if (!defined('ABSPATH')) {
 					</p>
 				</td>
 			</tr>
-			<tr>
+			<tr id="phone_verification_sms_quota_row" style="<?php echo ($data['sms_service'] === 'yo_credits') ? '' : 'display: none;'; ?>">
 				<th scope="row">
-					<span class="dashicons dashicons-admin-site"></span>
-					<label for="phone_verification_sms_quota"><?php echo esc_html__('Credit quota', 'wc-blacklist-manager'); ?></label>
+					<label for="phone_verification_sms_quota" class="label_child"><?php echo esc_html__('Quota', 'wc-blacklist-manager'); ?></label>
 				</th>
 				<td>
 					<?php
@@ -172,6 +255,16 @@ if (!defined('ABSPATH')) {
 						<?php endif; ?>
 					</p>
 					<p><a href="https://yoohw.com/product/sms-credits/" target="_blank" class="button button-secondary"><?php echo esc_html__('Purchase Yo Credits', 'wc-blacklist-manager'); ?></a></p>
+				</td>
+			</tr>
+			<tr id="phone_verification_failed_email_row" style="<?php echo ($data['sms_service'] === 'yo_credits') ? '' : 'display: none;'; ?>">
+				<th scope="row">
+					<label for="phone_verification_failed_email" class="label_child"><?php echo esc_html__('Failed verification notify', 'wc-blacklist-manager'); ?></label>
+				</th>
+				<td>
+					<input type="checkbox" id="phone_verification_failed_email" name="phone_verification_failed_email" value="1" <?php checked(!empty($data['phone_verification_failed_email'])); ?>>
+					<label for="phone_verification_failed_email"><?php echo esc_html__('Enable the email notification to admin if it has failed sending verification code', 'wc-blacklist-manager'); ?></label>
+					<p class="description"><?php echo esc_html__('You can add the additional email in the "Recipient(s)" option in the "Notifications" menu.', 'wc-blacklist-manager'); ?></p>
 				</td>
 			</tr>
 			<?php if ($premium_active): ?>
@@ -205,7 +298,7 @@ if (!defined('ABSPATH')) {
 					</th>
 					<td>
 						<input type="checkbox" disabled>
-						<label class="premium-text"><?php echo esc_html__('Enable real-time automatic phone number format validation on the checkout page', 'wc-blacklist-manager'); ?></label> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Upgrade</a>
+						<label class="premium-text"><?php echo esc_html__('Enable real-time automatic phone number format validation on the checkout page', 'wc-blacklist-manager'); ?></label> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Unlock</a>
 						<p class="premium-text"><?php echo esc_html__('Avoid wrong types by mistake, automatically corrected in the phone number field.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/phone-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
 					</td>
 				</tr>
@@ -230,7 +323,7 @@ if (!defined('ABSPATH')) {
 		<?php endif; ?>
 
 		<?php if (!$premium_active): ?>
-			<h2 class="premium-text"><?php echo esc_html__('Name verification', 'wc-blacklist-manager'); ?> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Upgrade</a></h2>
+			<h2 class="premium-text"><?php echo esc_html__('Name verification', 'wc-blacklist-manager'); ?> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Unlock</a></h2>
 		<?php endif; ?>
 
 		<table class="form-table">
@@ -276,7 +369,7 @@ if (!defined('ABSPATH')) {
 					</th>
 					<td>
 						<input type="checkbox" disabled>
-						<label class="premium-text"><?php echo esc_html__('Enable automatic capitalization of the customer first and last name', 'wc-blacklist-manager'); ?></label> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Upgrade</a>
+						<label class="premium-text"><?php echo esc_html__('Enable automatic capitalization of the customer first and last name', 'wc-blacklist-manager'); ?></label> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Unlock</a>
 						<p class="premium-text"><?php echo esc_html__('It will be auto-capitalized on the customer name on the checkout and edit account pages.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
 					</td>
 				</tr>
@@ -287,7 +380,7 @@ if (!defined('ABSPATH')) {
 					</th>
 					<td>
 						<input type="checkbox" disabled>
-						<label class="premium-text"><?php echo esc_html__('Enable real-time automatic customer name format validation on the checkout page', 'wc-blacklist-manager'); ?></label> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Upgrade</a>
+						<label class="premium-text"><?php echo esc_html__('Enable real-time automatic customer name format validation on the checkout page', 'wc-blacklist-manager'); ?></label> <a href='https://yoohw.com/product/woocommerce-blacklist-manager-premium/' target='_blank' class='premium-label'>Unlock</a>
 						<p class="premium-text"><?php echo esc_html__('Avoid meaningless, spammy names in the first and last name fields.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
 					</td>
 				</tr>
@@ -333,8 +426,12 @@ if (!defined('ABSPATH')) {
 			document.addEventListener('DOMContentLoaded', function () {
 				var emailVerificationCheckbox = document.getElementById('email_verification_enabled');
 				var phoneVerificationCheckbox = document.getElementById('phone_verification_enabled');
+				var smsService = document.getElementById('sms_service');
 				var phoneVerificationRealtimeValidateCheckbox = document.getElementById('phone_verification_real_time_validate');
 				var nameVerificationRealtimeValidateCheckbox = document.getElementById('name_verification_real_time_validate');
+
+				var phoneVerificationSmsKeyRow = document.getElementById('phone_verification_sms_key_row');
+				var phoneVerificationSmsQuotaRow = document.getElementById('phone_verification_sms_quota_row');
 
 				if (emailVerificationCheckbox) {
 					emailVerificationCheckbox.addEventListener('change', function () {
@@ -354,9 +451,10 @@ if (!defined('ABSPATH')) {
 
 				// Rows
 				var emailVerificationActionRow = document.getElementById('email_verification_action_row');
-				var emailVerificationContentRow = document.getElementById('email_verification_email_content_row');
+				var emailVerificationEmailSettingsRow = document.getElementById('phone_verification_email_settings_row');
 				var phoneVerificationActionRow = document.getElementById('phone_verification_action_row');
 				var phoneVerificationSmsSettingsRow = document.getElementById('phone_verification_sms_settings_row');
+				var smsServiceDescriptionRow = document.getElementById('sms_service_description');
 				var phoneVerificationFailedEmailRow = document.getElementById('phone_verification_failed_email_row');
 				var phoneVerificationFormatValidateRow = document.getElementById('phone_verification_format_validate_row');
 				var nameVerificationFormatValidateRow = document.getElementById('name_verification_format_validate_row');
@@ -368,7 +466,7 @@ if (!defined('ABSPATH')) {
 				// Email verification checkbox changes
 				emailVerificationCheckbox.addEventListener('change', function () {
 					toggleDisplay(emailVerificationActionRow, this.checked);
-					toggleDisplay(emailVerificationContentRow, this.checked);
+					toggleDisplay(emailVerificationEmailSettingsRow, this.checked);
 				});
 
 				// Phone verification checkbox changes
@@ -376,7 +474,14 @@ if (!defined('ABSPATH')) {
 					var isChecked = this.checked;
 					toggleDisplay(phoneVerificationActionRow, isChecked);
 					toggleDisplay(phoneVerificationSmsSettingsRow, isChecked);
-					toggleDisplay(phoneVerificationFailedEmailRow, isChecked);
+				});
+
+				smsService.addEventListener('change', function () {
+					toggleDisplay(phoneVerificationSmsKeyRow, this.value === 'yo_credits');
+					toggleDisplay(phoneVerificationSmsQuotaRow, this.value === 'yo_credits');
+					toggleDisplay(phoneVerificationFailedEmailRow, this.value === 'yo_credits');
+					toggleDisplay(smsServiceDescriptionRow, this.value !== 'yo_credits');
+					
 				});
 
 				if (phoneVerificationRealtimeValidateCheckbox) {
@@ -401,7 +506,7 @@ if (!defined('ABSPATH')) {
 				if (smsKeyInput.value) {
 					generateKeyButton.style.display = 'none';
 					copyKeyButton.style.display = 'inline-block';
-					smsKeyMessage.textContent = 'Use this key when you purchase Yo credits.';
+					smsKeyMessage.textContent = 'Use this key when you purchase Yo Credits.';
 				} else {
 					generateKeyButton.style.display = 'inline-block';
 					copyKeyButton.style.display = 'none';
@@ -435,7 +540,7 @@ if (!defined('ABSPATH')) {
 							generateKeyButton.style.display = 'none';
 							copyKeyButton.style.display = 'inline-block';
 							// Update the description
-							smsKeyMessage.textContent = '<?php echo esc_js(__('Use this key when you purchase Yo credits.', 'wc-blacklist-manager')); ?>';
+							smsKeyMessage.textContent = '<?php echo esc_js(__('Use this key when you purchase Yo Credits.', 'wc-blacklist-manager')); ?>';
 							alert(response.data.message);
 						} else {
 							var errorMsg = response && response.data && response.data.message 
