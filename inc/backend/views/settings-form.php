@@ -109,7 +109,7 @@ if (!defined('ABSPATH')) {
 				<?php if ($form_active): ?>
 					<tr>
 						<th scope="row">
-							<span class="dashicons dashicons-email"></span>
+							<span class="dashicons dashicons-forms"></span>
 							<label for="form_blocking_enabled"><?php echo esc_html__('Form action', 'wc-blacklist-manager'); ?></label>
 						</th>
 						<td>
@@ -192,7 +192,7 @@ if (!defined('ABSPATH')) {
 				<?php if ($form_active): ?>
 					<tr id="block_ip_form_row" style="<?php echo ($settings['ip_blacklist_enabled'] === '1') ? '' : 'display: none;'; ?>">
 						<th scope="row">
-							<span class="dashicons dashicons-email label_child premium-text"></span>
+							<span class="dashicons dashicons-forms label_child premium-text"></span>
 							<label for="block_ip_form" class="premium-text"><?php echo esc_html__('Form action', 'wc-blacklist-manager'); ?></label>
 						</th>
 						<td>
@@ -341,7 +341,7 @@ if (!defined('ABSPATH')) {
 				<?php if ($form_active): ?>
 					<tr id="domain_form_row" style="<?php echo ($settings['domain_blocking_enabled']) ? '' : 'display: none;'; ?>">
 						<th scope="row">
-							<span class="dashicons dashicons-email label_child premium-text"></span>
+							<span class="dashicons dashicons-forms label_child premium-text"></span>
 							<label class="premium-text"><?php echo esc_html__('Form action', 'wc-blacklist-manager'); ?></label>
 						</th>
 						<td>
@@ -1184,16 +1184,16 @@ if (!defined('ABSPATH')) {
 					</tr>
 				</table>
 
-				<h2><span class="premium-text"><?php echo esc_html__('Stripe gateway', 'wc-blacklist-manager'); ?></span><a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a></h2>
+				<h2><span class="premium-text"><?php echo esc_html__('Payment gateways', 'wc-blacklist-manager'); ?></span><a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a></h2>
 				
 				<table class="form-table">
 					<tr valign="top">
 						<th scope="row">
-							<label class="premium-text"><?php esc_html_e('Stripe detection', 'wc-blacklist-manager'); ?></label>
+							<label class="premium-text"><?php esc_html_e('Payment detection', 'wc-blacklist-manager'); ?></label>
 						</th>
 						<td>
 							<input type="checkbox" disabled/>
-							<label class="premium-text"><?php esc_html_e('Enable to check customer card info through Stripe payment gateway.', 'wc-blacklist-manager'); ?></label>
+							<label class="premium-text"><?php esc_html_e('Enable verification of customer information through payment gateways', 'wc-blacklist-manager'); ?></label>
 						</td>
 					</tr>
 				</table>

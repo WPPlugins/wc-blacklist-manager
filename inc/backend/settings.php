@@ -39,7 +39,7 @@ class WC_Blacklist_Manager_Settings {
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
 		
 		// Include the view file for settings form
-		$template_path = plugin_dir_path(__FILE__) . 'views/yobm-wc-blacklist-manager-settings-form.php';
+		$template_path = plugin_dir_path(__FILE__) . 'views/settings-form.php';
 		if (file_exists($template_path)) {
 			include $template_path;
 		} else {
@@ -104,15 +104,15 @@ class WC_Blacklist_Manager_Settings {
 	}
 
 	private function includes() {
-		include_once plugin_dir_path(__FILE__) . '/actions/yobm-wc-blacklist-manager-settings-suspects.php';
-		include_once plugin_dir_path(__FILE__) . '/actions/yobm-wc-blacklist-manager-settings-blocklist.php';
-		include_once plugin_dir_path(__FILE__) . '/actions/yobm-wc-blacklist-manager-settings-blocking-ip.php';
-		include_once plugin_dir_path(__FILE__) . '/actions/yobm-wc-blacklist-manager-settings-blocking-domain.php';
-		include_once plugin_dir_path(__FILE__) . '/actions/yobm-wc-blacklist-manager-settings-blocking-user.php';
-		include_once plugin_dir_path(__FILE__) . '/actions/form/yobm-wc-blacklist-manager-contact-form-7.php';
-		include_once plugin_dir_path(__FILE__) . '/actions/form/yobm-wc-blacklist-manager-gravity-forms.php';
-		include_once plugin_dir_path(__FILE__) . '/actions/form/yobm-wc-blacklist-manager-wp-forms.php';
-		include_once plugin_dir_path(__FILE__) . '/actions/sub/yobm-wc-blacklist-manager-send-email.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/settings-suspects.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/settings-blocklist.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/settings-blocking-ip.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/settings-blocking-domain.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/settings-blocking-user.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/form/contact-form-7.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/form/gravity-forms.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/form/wp-forms.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/sub/send-email.php';
 	}
 
 	public function is_premium_active() {

@@ -158,7 +158,7 @@ class WC_Blacklist_Manager_Dashboard {
 			'other'         => __('Other', 'wc-blacklist-manager'),
 		];
 	
-		include 'views/yobm-wc-blacklist-manager-dashboard-form.php';
+		include 'views/dashboard-form.php';
 
 		// Clear the message after displaying it
 		unset($_SESSION['wc_blacklist_manager_messages']);

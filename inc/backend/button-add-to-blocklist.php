@@ -32,7 +32,7 @@ class WC_Blacklist_Manager_Button_Add_To_Blocklist {
 			return;
 		}
 
-		$script_url = plugin_dir_url(__FILE__) . '../../js/yobm-wc-blacklist-manager-button-add-to-blocklist.js?v=' . $this->version;
+		$script_url = plugin_dir_url(__FILE__) . '../../js/button-add-to-blocklist.js?v=' . $this->version;
 		$script_url = filter_var($script_url, FILTER_SANITIZE_URL);
 		if (!filter_var($script_url, FILTER_VALIDATE_URL)) {
 			wp_die('Invalid script URL');
@@ -71,6 +71,10 @@ class WC_Blacklist_Manager_Button_Add_To_Blocklist {
 	}
 
 	public function add_button_to_order_edit($order) {
+		if ( method_exists( $order, 'get_type' ) && $order->get_type() === 'shop_subscription' ) {
+			return;
+		}
+		
 		$settings_instance = new WC_Blacklist_Manager_Settings();
 		$premium_active = $settings_instance->is_premium_active();
 
@@ -262,10 +266,6 @@ class WC_Blacklist_Manager_Button_Add_To_Blocklist {
 
 		$settings_instance = new WC_Blacklist_Manager_Settings();
 		$premium_active = $settings_instance->is_premium_active();
-	
-		if (!current_user_can('manage_options')) {
-			return;
-		}
 
 		// --- Read + sanitize reason/description ---
 		$allowed_reasons = [ 'stolen_card', 'chargeback', 'fraud_network', 'spam', 'policy_abuse', 'other' ];

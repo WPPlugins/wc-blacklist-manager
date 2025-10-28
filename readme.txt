@@ -3,9 +3,9 @@ Contributors: yoohw, baonguyen0310
 Tags: blacklist customers, spam prevention, fraud prevention, woocommerce anti fraud, Prevent fake orders
 Requires at least: 6.3
 Tested up to: 6.8
-WC tested up to: 10.2
-Requires PHP: 7.0
-Stable tag: 2.1.1
+WC tested up to: 10.3
+Requires PHP: 7.4
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,9 +64,10 @@ Fully Automated-Protecting against fraud and unauthorized transactions, hands-fr
 * **Detect IP coordinates**: Action if the IP coordinates radius does not match the address coordinates radius.
 * **Card country & AVS checks**: High-level checking of the payment card country and billing country is not the same, also AVS.
 * **Set High risk card country**: Manually establishing the list of nations in order to safeguard payments made via your website.
+* **Suspicious PayPal payer**: Detect PayPal accounts that have been linked to multiple customer profiles, use mismatched billing information.
 * **Blacklist based on order statuses**: Set the statues to automatically add the customer to the suspect and blocked list.
 
-[Explore the Automation features](https://yoohw.com/product/woocommerce-blacklist-manager-premium/#automation)
+[Explore the Automation features](https://yoohw.com/docs/woocommerce-blacklist-manager/settings/automation/)
 
 **Powerful Recording Activity Logs**
 
@@ -158,7 +159,7 @@ Our premier solution for combating fraud and unauthorized transactions: we've in
 * [reCaptcha v3/v2](https://www.google.com/recaptcha/about/)
 * [hCaptcha](https://www.hcaptcha.com/)
 * [ip-api](https://ip-api.com/)
-* [Usercheck](https://www.usercheck.com/)
+* [BigDataCloud](https://www.bigdatacloud.com/)
 * [ZeroBounce](https://www.zerobounce.net?ref=owqwzgy) 
 * [NumCheckr](https://numcheckr.com/)
 * [Google Maps](https://mapsplatform.google.com/)
@@ -218,6 +219,11 @@ A: There is no set limit within the plugin, but practical limitations depend on 
 A: No, the plugin is optimized for performance. It performs blacklist checks efficiently and only at appropriate times (like form submission or checkout), so it won’t noticeably impact your site speed.
 
 == Changelog ==
+
+= 2.1.2 (Oct 28, 2025) =
+* Update: Do not appear the blacklist actions for subscription orders.
+* Fix: Did not add the order note during add the customer to the suspect list.
+* Improve: WooCommerce 10.3 compatibility
 
 = 2.1.1 (Sep 28, 2025) =
 * Improve: Cleaned up old and unnecessary code.

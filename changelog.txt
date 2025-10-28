@@ -2,6 +2,11 @@
 
 == Changelog ==
 
+= 2.1.2 (Oct 28, 2025) =
+* Update: Do not appear the blacklist actions for subscription orders.
+* Fix: Did not add the order note during add the customer to the suspect list.
+* Improve: WooCommerce 10.3 compatibility.
+
 = 2.1.1 (Sep 28, 2025) =
 * Improve: Cleaned up old and unnecessary code.
 * Improve: WooCommerce 10.2 compatibility.

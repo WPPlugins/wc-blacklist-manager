@@ -41,7 +41,7 @@ class WC_Blacklist_Manager_Notices {
 
         if ( is_plugin_active( $plugin_path ) ) {
 
-            $required_version = '2.1.8';
+            $required_version = '2.2';
 
             // get the plugin’s header data
             $data = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin_path );
@@ -218,20 +218,31 @@ new WC_Blacklist_Manager_Notices();
 
 class WC_Blacklist_Manager_Alert {
 
-	const UMETA_DISMISS           = 'yobm_notice_suggest_enable_captcha';
-	const OPTION_LICENSE_STATUS   = 'wc_blacklist_manager_premium_license_status';
-	const OPTION_FAIL_STREAK      = 'yobm_failed_orders_streak';
-	const OPTION_FAIL_STREAK_TIME = 'yobm_failed_orders_streak_times';
-	const FAIL_THRESHOLD          = 4;
+	/* ====== Options & Meta Keys ====== */
+	const UMETA_DISMISS            = 'yobm_notice_suggest_enable_captcha'; // per-user snooze: UNIX timestamp until hidden
+	const OPTION_LICENSE_STATUS    = 'wc_blacklist_manager_premium_license_status';
+	const OPTION_FAIL_STREAK       = 'yobm_failed_orders_streak';
+	const OPTION_FAIL_STREAK_TIME  = 'yobm_failed_orders_streak_times';     // json[int,...] of recent failed timestamps
+	const OPTION_SPIKE_ARMED       = 'yobm_failed_spike_armed_at';          // int timestamp (site-wide) when a spike episode began
+
+	/* ====== Behavior ====== */
+	const FAIL_THRESHOLD           = 4;                  // consecutive failed orders to consider a spike
+	const MAX_TIMESTAMPS_STORED    = 10;                 // how many fail times to keep (for “between A and B” window)
+	const SNOOZE_SECONDS           = DAY_IN_SECONDS;     // per-user “I’ll do it later”
+	const SPIKE_TTL                = WEEK_IN_SECONDS;    // 0 = never auto-expire
 
 	public function __construct() {
 		add_action( 'woocommerce_order_status_changed', [ $this, 'track_order_streak' ], 10, 4 );
+
 		add_action( 'admin_notices', [ $this, 'display_notices' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'conditionally_enqueue_inline_scripts' ] );
-		add_action( 'wp_ajax_notice_suggest_enable_captcha', [ $this, 'never_show_notice' ] );
+
+		add_action( 'wp_ajax_notice_suggest_enable_captcha', [ $this, 'handle_notice_actions' ] );
 	}
 
-	/* ========== Order Tracking ========== */
+	/* =========================================================
+	 * Order Tracking
+	 * ======================================================= */
 
 	public function track_order_streak( $order_id, $old_status, $new_status, $order ) {
 		$streak = (int) get_option( self::OPTION_FAIL_STREAK, 0 );
@@ -241,16 +252,25 @@ class WC_Blacklist_Manager_Alert {
 		if ( 'failed' === $new_status ) {
 			$streak++;
 			$times[] = time();
+
+			// Arm ONCE when the spike episode starts (exactly when we hit the threshold).
+			if ( $streak === self::FAIL_THRESHOLD ) {
+				update_option( self::OPTION_SPIKE_ARMED, time(), false );
+			}
 		} elseif ( in_array( $new_status, [ 'processing', 'completed' ], true ) ) {
+			// A successful payment resets the rolling streak and window,
+			// but DOES NOT clear the spike flag (admin must resolve).
 			$streak = 0;
 			$times  = [];
 		}
 
 		update_option( self::OPTION_FAIL_STREAK, $streak, false );
-		update_option( self::OPTION_FAIL_STREAK_TIME, wp_json_encode( array_slice( $times, -10 ) ), false );
+		update_option( self::OPTION_FAIL_STREAK_TIME, wp_json_encode( array_slice( $times, - self::MAX_TIMESTAMPS_STORED ) ), false );
 	}
 
-	/* ========== Notices ========== */
+	/* =========================================================
+	 * Notices
+	 * ======================================================= */
 
 	public function display_notices() {
 		$this->notice_suggest_enable_captcha();
@@ -267,20 +287,31 @@ class WC_Blacklist_Manager_Alert {
 		}
 
 		$user_id = get_current_user_id();
+
+		// Respect per-user snooze
 		$snooze_until = (int) get_user_meta( $user_id, self::UMETA_DISMISS, true );
 		if ( $snooze_until && time() < $snooze_until ) {
-			return; // still snoozed
+			return;
 		}
 
-		$streak = (int) get_option( self::OPTION_FAIL_STREAK, 0 );
-		if ( $streak < self::FAIL_THRESHOLD ) {
+		$streak   = (int) get_option( self::OPTION_FAIL_STREAK, 0 );
+		$armed_at = (int) get_option( self::OPTION_SPIKE_ARMED, 0 );
+
+		// Optional TTL for the spike flag
+		if ( $armed_at && self::SPIKE_TTL > 0 && ( time() - $armed_at ) > self::SPIKE_TTL ) {
+			delete_option( self::OPTION_SPIKE_ARMED );
+			$armed_at = 0;
+		}
+
+		// Gate: show if current streak is at/above threshold OR a spike was armed and not resolved.
+		if ( $streak < self::FAIL_THRESHOLD && ! $armed_at ) {
 			return;
 		}
 
 		$times      = json_decode( (string) get_option( self::OPTION_FAIL_STREAK_TIME, '[]' ), true );
 		$times      = is_array( $times ) ? $times : [];
-		$first_time = ! empty( $times ) ? reset( $times ) : 0;
-		$last_time  = ! empty( $times ) ? end( $times )   : 0;
+		$first_time = ! empty( $times ) ? (int) reset( $times ) : 0;
+		$last_time  = ! empty( $times ) ? (int) end( $times )   : 0;
 
 		$window_str = '';
 		if ( $first_time && $last_time ) {
@@ -292,28 +323,26 @@ class WC_Blacklist_Manager_Alert {
 			);
 		}
 
-		$premium_url = esc_url( $this->get_premium_buy_url() );
-
-		$headline   = esc_html__( '⚠️ Unusual spike of failed payments detected', 'wc-blacklist-manager' );
-		$details    = sprintf(
+		$headline    = esc_html__( '⚠️ Unusual spike of failed payments detected', 'wc-blacklist-manager' );
+		$details     = sprintf(
 			esc_html__( '%d failed orders in a row %s.', 'wc-blacklist-manager' ),
-			$streak,
+			max( $streak, self::FAIL_THRESHOLD ), // show at least threshold when spike is armed but streak may have reset
 			$window_str ? esc_html( $window_str ) : ''
 		);
-		$para_text  = esc_html__( 'Bots may be testing stolen cards (CVC/CVV).', 'wc-blacklist-manager' ) . ' '
+		$para_text   = esc_html__( 'Bots may be testing stolen cards (CVC/CVV).', 'wc-blacklist-manager' ) . ' '
 			. esc_html__( 'Blacklist Manager Premium blocks card-testing attacks, reduces failed payments, and automatically flags risky activity—keeping your checkout and gateway clean.', 'wc-blacklist-manager' ) . ' '
 			. esc_html__( 'Upgrade now to turn on advanced bot-defense and fraud automation.', 'wc-blacklist-manager' );
-		$cta_label  = esc_html__( 'Upgrade to Premium — protect checkout', 'wc-blacklist-manager' );
-		$premium_url = esc_url( $premium_url ); // ensure sanitized
+		$cta_label   = esc_html__( 'Upgrade to Premium — protect checkout', 'wc-blacklist-manager' );
+		$premium_url = esc_url( $this->get_premium_buy_url() );
 
 		echo '<div class="notice notice-error yobmp-notice-captcha is-dismissible" style="border-left-color:#d63638;">'
-			. '<p style="margin-top:8px;margin-bottom:8px;">'
-				. '<strong>' . $headline . ':</strong> ' . $details
-			. '</p>'
+			. '<p style="margin-top:8px;margin-bottom:8px;"><strong>' . $headline . ':</strong> ' . $details . '</p>'
 			. '<p style="margin:0 0 10px;">' . $para_text . '</p>'
 			. '<p style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;">'
 				. '<a class="button button-primary" target="_blank" rel="noopener" href="' . $premium_url . '">' . $cta_label . '</a> '
 				. '<a href="#" onclick="YOBM_Admin_Notice.doItLater();return false;">' . esc_html__( 'I’ll do it later', 'wc-blacklist-manager' ) . '</a>'
+				. '<span aria-hidden="true">·</span> '
+				. '<a href="#" onclick="YOBM_Admin_Notice.resolveSpike();return false;">' . esc_html__( 'Mark as resolved', 'wc-blacklist-manager' ) . '</a>'
 			. '</p>'
 		. '</div>';
 	}
@@ -326,13 +355,17 @@ class WC_Blacklist_Manager_Alert {
 			return;
 		}
 
-		$user_id = get_current_user_id();
-		if ( get_user_meta( $user_id, self::UMETA_DISMISS, true ) === 'yes' ) {
+		$user_id      = get_current_user_id();
+		$snooze_until = (int) get_user_meta( $user_id, self::UMETA_DISMISS, true );
+		if ( $snooze_until && time() < $snooze_until ) {
 			return;
 		}
 
-		$streak = (int) get_option( self::OPTION_FAIL_STREAK, 0 );
-		if ( $streak < self::FAIL_THRESHOLD ) {
+		$streak   = (int) get_option( self::OPTION_FAIL_STREAK, 0 );
+		$armed_at = (int) get_option( self::OPTION_SPIKE_ARMED, 0 );
+
+		// Only enqueue if we would show the notice.
+		if ( $streak < self::FAIL_THRESHOLD && ! $armed_at ) {
 			return;
 		}
 
@@ -341,34 +374,53 @@ class WC_Blacklist_Manager_Alert {
 		$script = "
 			window.YOBM_Admin_Notice = {
 				doItLater: function() {
-					jQuery.ajax({
-						url: ajaxurl,
-						type: 'POST',
-						data: {
-							action: 'notice_suggest_enable_captcha',
-							security: '{$nonce}'
-						},
-						complete: function() {
-							jQuery('.notice.yobmp-notice-captcha').slideUp(150);
-						}
+					jQuery.post( ajaxurl, {
+						action: 'notice_suggest_enable_captcha',
+						security: '{$nonce}',
+						mode: 'snooze'
+					}).always(function(){
+						jQuery('.notice.yobmp-notice-captcha').slideUp(150);
+					});
+				},
+				resolveSpike: function() {
+					jQuery.post( ajaxurl, {
+						action: 'notice_suggest_enable_captcha',
+						security: '{$nonce}',
+						mode: 'resolve'
+					}).always(function(){
+						jQuery('.notice.yobmp-notice-captcha').slideUp(150);
 					});
 				}
 			};
 		";
+
 		wp_enqueue_script( 'jquery' );
-		wp_add_inline_script( 'jquery', $script );
+		wp_add_inline_script( 'jquery', $script, 'after' );
 	}
 
-	/* ========== AJAX dismiss ========== */
+	/* =========================================================
+	 * AJAX: Snooze / Resolve
+	 * ======================================================= */
 
-	public function never_show_notice() {
+	public function handle_notice_actions() {
 		check_ajax_referer( 'yobm_notice_suggest_enable_captcha', 'security' );
-		$user_id = get_current_user_id();
-		update_user_meta( $user_id, self::UMETA_DISMISS, time() + DAY_IN_SECONDS );
+
+		$mode = isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : 'snooze';
+
+		if ( 'resolve' === $mode ) {
+			// Clear the spike flag globally so a NEW spike can re-arm and show again.
+			delete_option( self::OPTION_SPIKE_ARMED );
+			wp_die();
+		}
+
+		// Default: snooze this user only (does NOT block future spikes from reappearing after snooze ends).
+		update_user_meta( get_current_user_id(), self::UMETA_DISMISS, time() + self::SNOOZE_SECONDS );
 		wp_die();
 	}
 
-	/* ========== Helpers ========== */
+	/* =========================================================
+	 * Helpers
+	 * ======================================================= */
 
 	private function premium_is_activated() {
 		if ( ! function_exists( 'is_plugin_active' ) ) {

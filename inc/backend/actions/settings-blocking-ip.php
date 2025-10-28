@@ -42,8 +42,15 @@ class WC_Blacklist_Manager_IP_Blacklisted {
 	
 		global $wpdb;
 		$table_name = $wpdb->prefix . 'wc_blacklist';
-		$user_ip = $this->get_the_user_ip();
-	
+
+		if ( $premium_active ) {
+			$user_ip = function_exists('get_real_customer_ip')
+				? get_real_customer_ip()
+				: ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' );
+		} else {
+			$user_ip = $this->get_the_user_ip();
+		}
+			
 		if ( empty( $user_ip ) ) {
 			return;
 		}

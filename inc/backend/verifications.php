@@ -105,7 +105,7 @@ class WC_Blacklist_Manager_Verifications {
 		$message = $this->handle_form_submission();
 		$data = $this->get_verifications_settings();
 		$data['message'] = $message;
-		$template_path = plugin_dir_path(__FILE__) . 'views/yobm-wc-blacklist-manager-verifications-form.php';
+		$template_path = plugin_dir_path(__FILE__) . 'views/verifications-form.php';
 
 		if (file_exists($template_path)) {
 			include $template_path;
@@ -122,7 +122,7 @@ class WC_Blacklist_Manager_Verifications {
 			? 'https://yoohw.com/product/woocommerce-blacklist-manager-premium/'
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
 			
-		$template_path = plugin_dir_path(__FILE__) . 'views/yobm-wc-blacklist-manager-verifications-advanced.php';
+		$template_path = plugin_dir_path(__FILE__) . 'views/verifications-advanced.php';
 
 		if (file_exists($template_path)) {
 			include $template_path;
@@ -181,6 +181,8 @@ class WC_Blacklist_Manager_Verifications {
 			'email_verification_heading' => !empty($email_verification_settings['heading']) ? $email_verification_settings['heading'] : $this->default_email_heading,
 			'email_verification_message' => !empty($email_verification_settings['message']) ? $email_verification_settings['message'] : $this->default_email_message,
 			'email_verification_real_time_validate' => get_option('wc_blacklist_email_verification_real_time_validate', '0'),
+			'email_verification_disposable' => get_option('wc_blacklist_email_verification_disposable', '0'),
+			'phone_verification_disposable' => get_option('wc_blacklist_manager_premium_enable_numcheckr', '0'),
 			'phone_verification_enabled' => get_option('wc_blacklist_phone_verification_enabled', '0'),
 			'phone_verification_action' => get_option('wc_blacklist_phone_verification_action', 'all'),
 			'sms_service' => get_option('yoohw_sms_service', 'yo_credits'),
@@ -231,6 +233,8 @@ class WC_Blacklist_Manager_Verifications {
 			'message' => $email_message,
 		];	
 		$email_verification_real_time_validate = isset($_POST['email_verification_real_time_validate']) ? '1' : '0';
+		$email_verification_disposable = isset($_POST['email_verification_disposable']) ? '1' : '0';
+		$phone_verification_disposable = isset($_POST['phone_verification_disposable']) ? '1' : '0';
 
 		$phone_verification_enabled = isset($_POST['phone_verification_enabled']) ? '1' : '0';
 		$phone_verification_action = isset($_POST['phone_verification_action']) 
@@ -271,6 +275,8 @@ class WC_Blacklist_Manager_Verifications {
 		update_option('wc_blacklist_email_verification_action', $email_verification_action);
 		update_option('wc_blacklist_email_verification', $email_verification_settings);
 		update_option('wc_blacklist_email_verification_real_time_validate', $email_verification_real_time_validate);
+		update_option('wc_blacklist_email_verification_disposable', $email_verification_disposable);
+		update_option('wc_blacklist_manager_premium_enable_numcheckr', $phone_verification_disposable);
 	
 		// Save Phone Verification Settings
 		update_option('wc_blacklist_phone_verification_enabled', $phone_verification_enabled);
@@ -378,8 +384,8 @@ class WC_Blacklist_Manager_Verifications {
 	}
 	
 	private function includes() {
-		include_once plugin_dir_path(__FILE__) . '/actions/yobm-wc-blacklist-manager-verifications-email.php';
-		include_once plugin_dir_path(__FILE__) . '/actions/yobm-wc-blacklist-manager-verifications-phone.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/verifications-email.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/verifications-phone.php';
 	}
 }
 

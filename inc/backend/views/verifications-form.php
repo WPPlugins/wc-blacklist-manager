@@ -103,6 +103,40 @@ if (!defined('ABSPATH')) {
 					</td>
 				</tr>
 			<?php endif; ?>
+			<?php if ($premium_active): ?>
+				<tr>
+					<th scope="row">
+						<span class="dashicons dashicons-admin-site"></span>
+						<label for="email_verification_disposable"><?php echo esc_html__('Disposable email', 'wc-blacklist-manager'); ?></label>
+					</th>
+					<td>
+						<input type="checkbox" id="email_verification_disposable" name="email_verification_disposable" value="1" <?php checked(!empty($data['email_verification_disposable'])); ?>>
+						<label for="email_verification_disposable"><?php echo esc_html__('Enable detection and blocking the disposable email address', 'wc-blacklist-manager'); ?></label>
+						<?php if ($woocommerce_active): ?>
+							<p class="description"><?php echo esc_html__('Prevent the disposable email to checkout, register, and comment/review.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+						<?php else: ?>
+							<p class="description"><?php echo esc_html__('Prevent the disposable email address to register, and comment.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+						<?php endif; ?>
+					</td>
+				</tr>
+			<?php endif; ?>
+			<?php if (!$premium_active): ?>
+				<tr>
+					<th scope="row">
+						<span class="dashicons dashicons-admin-site premium-text"></span>
+						<label class="premium-text"><?php echo esc_html__('Disposable email', 'wc-blacklist-manager'); ?></label>
+					</th>
+					<td>
+						<input type="checkbox" disabled>
+						<label class="premium-text"><?php echo esc_html__('Enable detection and blocking the disposable email address', 'wc-blacklist-manager'); ?></label> <a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
+						<?php if ($woocommerce_active): ?>
+							<p class="premium-text"><?php echo esc_html__('Prevent the disposable email to checkout, register, and comment/review.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+						<?php else: ?>
+							<p class="premium-text"><?php echo esc_html__('Prevent the disposable email address to register, and comment.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+						<?php endif; ?>
+					</td>
+				</tr>
+			<?php endif; ?>
 		</table>
 
 		<?php if ($woocommerce_active): ?>
@@ -319,6 +353,32 @@ if (!defined('ABSPATH')) {
 							<input type="checkbox" id="phone_verification_country_code_disabled" name="phone_verification_country_code_disabled" value="1" <?php checked(!empty($data['phone_verification_country_code_disabled'])); ?>>
 							<label for="phone_verification_country_code_disabled"><?php echo esc_html__('Disable the country code dropdown on the checkout page', 'wc-blacklist-manager'); ?></label>
 							<p class="description"><?php echo esc_html__('The country code will be excluded from the phone number for the blacklist, verified list, and orders.', 'wc-blacklist-manager'); ?></p>
+						</td>
+					</tr>
+				<?php endif; ?>
+				<?php if ($premium_active): ?>
+					<tr>
+						<th scope="row">
+							<span class="dashicons dashicons-cart"></span>
+							<label for="phone_verification_disposable"><?php echo esc_html__('Disposable phone', 'wc-blacklist-manager'); ?></label>
+						</th>
+						<td>
+							<input type="checkbox" id="phone_verification_disposable" name="phone_verification_disposable" value="1" <?php checked(!empty($data['phone_verification_disposable'])); ?>>
+							<label for="phone_verification_disposable"><?php echo esc_html__('Enable detection and blocking the disposable phone number', 'wc-blacklist-manager'); ?></label>
+							<p class="description"><?php echo esc_html__('Prevent the disposable phone to place an order at the checkout page.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+						</td>
+					</tr>
+				<?php endif; ?>
+				<?php if (!$premium_active): ?>
+					<tr>
+						<th scope="row">
+							<span class="dashicons dashicons-cart premium-text"></span>
+							<label class="premium-text"><?php echo esc_html__('Disposable phone', 'wc-blacklist-manager'); ?></label>
+						</th>
+						<td>
+							<input type="checkbox" disabled>
+							<label class="premium-text"><?php echo esc_html__('Enable detection and blocking the disposable phone number', 'wc-blacklist-manager'); ?></label> <a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
+							<p class="premium-text"><?php echo esc_html__('Prevent the disposable phone to place an order at the checkout page.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
 						</td>
 					</tr>
 				<?php endif; ?>
@@ -587,6 +647,8 @@ if (!defined('ABSPATH')) {
 			document.addEventListener('DOMContentLoaded', function () {
 				function handleRealtimeValidateCheckbox() {
 					var realtimeValidateCheckbox = document.getElementById('email_verification_real_time_validate');
+					var disposableEmailCheckbox = document.getElementById('email_verification_disposable');
+					var disposablePhoneCheckbox = document.getElementById('phone_verification_disposable');
 
 					realtimeValidateCheckbox.addEventListener('click', function (event) {
 						var zeroBounceApiKey = <?php echo json_encode(!empty(get_option('wc_blacklist_manager_premium_zerobounce_api_key'))); ?>;
@@ -594,6 +656,26 @@ if (!defined('ABSPATH')) {
 						if (!zeroBounceApiKey) {
 							event.preventDefault();
 							alert("<?php echo esc_html__('Please set the ZeroBounce API key to allow this option to work.', 'wc-blacklist-manager'); ?>");
+							window.location.href = 'admin.php?page=wc-blacklist-manager-settings&tab=integrations';
+						}
+					});
+
+					disposableEmailCheckbox.addEventListener('click', function (event) {
+						var bigDataCloudApiKey = <?php echo json_encode(!empty(get_option('wc_blacklist_manager_premium_bigdatacloud_api_key'))); ?>;
+
+						if (!bigDataCloudApiKey) {
+							event.preventDefault();
+							alert("<?php echo esc_html__('Please set the BigDataCloud API key to allow this option to work.', 'wc-blacklist-manager'); ?>");
+							window.location.href = 'admin.php?page=wc-blacklist-manager-settings&tab=integrations';
+						}
+					});
+
+					disposablePhoneCheckbox.addEventListener('click', function (event) {
+						var numCheckRApiKey = <?php echo json_encode(!empty(get_option('wc_blacklist_manager_premium_numcheckr_api_key'))); ?>;
+
+						if (!numCheckRApiKey) {
+							event.preventDefault();
+							alert("<?php echo esc_html__('Please set the NumCheckr API token to allow this option to work.', 'wc-blacklist-manager'); ?>");
 							window.location.href = 'admin.php?page=wc-blacklist-manager-settings&tab=integrations';
 						}
 					});

@@ -47,7 +47,7 @@ class WC_Blacklist_Manager_Activity_Log {
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
             
         $message = $this->handle_form_submission();
-        $template_path = plugin_dir_path(__FILE__) . 'views/yobm-wc-blacklist-manager-activity-log.php';
+        $template_path = plugin_dir_path(__FILE__) . 'views/activity-log.php';
 
         if (file_exists($template_path)) {
             include $template_path;

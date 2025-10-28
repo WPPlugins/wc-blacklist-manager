@@ -47,14 +47,14 @@ class WC_Blacklist_Manager_Verifications_Verify_Email {
 	public function enqueue_verification_scripts() {
 		if (is_checkout() && get_option('wc_blacklist_email_verification_enabled') == '1') {
 			wp_enqueue_script(
-				'yobm-wc-blacklist-manager-verifications-email',
-				plugins_url('/../../../js/yobm-wc-blacklist-manager-verifications-email.js', __FILE__),
+				'verifications-email',
+				plugins_url('/../../../js/verifications-email.js', __FILE__),
 				['jquery'],
 				'2.0',
 				true 
 			);
 	
-			wp_localize_script('yobm-wc-blacklist-manager-verifications-email', 'wc_blacklist_manager_verification_data', [
+			wp_localize_script('verifications-email', 'wc_blacklist_manager_verification_data', [
 				'ajax_url'                  => admin_url('admin-ajax.php'),
 				'resendCooldown'            => $this->resend_cooldown_seconds,
 				'nonce'                     => wp_create_nonce('email_verification_nonce'),

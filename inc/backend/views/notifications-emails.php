@@ -193,7 +193,7 @@ if (!defined('ABSPATH')) {
 		<?php endif; ?>
 
 		<?php if ($premium_active && $form_active): ?>
-			<h2><span class="dashicons dashicons-email"></span> <?php echo esc_html__( 'Form', 'wc-blacklist-manager' ); ?></h2>
+			<h2><span class="dashicons dashicons-forms"></span> <?php echo esc_html__( 'Form', 'wc-blacklist-manager' ); ?></h2>
 			
 			<table class="form-table">
 				<tbody>
@@ -220,7 +220,7 @@ if (!defined('ABSPATH')) {
 		<?php endif; ?>
 
 		<?php if (!$premium_active && $form_active): ?>
-			<h2><span class="premium-text"><span class="dashicons dashicons-email"></span> <?php echo esc_html__( 'Form', 'wc-blacklist-manager' ); ?></span><a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a></h2>
+			<h2><span class="premium-text"><span class="dashicons dashicons-forms"></span> <?php echo esc_html__( 'Form', 'wc-blacklist-manager' ); ?></span><a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a></h2>
 			
 			<table class="form-table">
 				<tbody>

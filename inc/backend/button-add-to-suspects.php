@@ -33,7 +33,7 @@ class WC_Blacklist_Manager_Button_Add_To_Blacklist {
 			return;
 		}
 
-		$script_url = plugin_dir_url(__FILE__) . '../../js/yobm-wc-blacklist-manager-button-add-to-blacklist.js?v=' . $this->version;
+		$script_url = plugin_dir_url(__FILE__) . '../../js/button-add-to-blacklist.js?v=' . $this->version;
 		$script_url = filter_var($script_url, FILTER_SANITIZE_URL);
 		if (!filter_var($script_url, FILTER_VALIDATE_URL)) {
 			wp_die('Invalid script URL');
@@ -53,6 +53,10 @@ class WC_Blacklist_Manager_Button_Add_To_Blacklist {
 	}
 
 	public function add_button_to_order_edit($order) {
+		if ( method_exists( $order, 'get_type' ) && $order->get_type() === 'shop_subscription' ) {
+			return;
+		}
+
 		$settings_instance = new WC_Blacklist_Manager_Settings();
 		$premium_active = $settings_instance->is_premium_active();
 
@@ -293,12 +297,21 @@ class WC_Blacklist_Manager_Button_Add_To_Blacklist {
 	
 			$order->delete_meta_data('_blacklist_blocked_id');
 			$order->update_meta_data('_blacklist_suspect_id', $new_meta);
+
+			$current_user = wp_get_current_user();
+			$shop_manager = $current_user->display_name;
+
+			$order->add_order_note(
+				sprintf(
+					esc_html__('Added to the suspect list by %s.', 'wc-blacklist-manager'),
+					$shop_manager
+				),
+				false
+			);
+
 			$order->save();
 	
 			if ( $premium_active ) {
-				$current_user = wp_get_current_user();
-				$shop_manager = $current_user->display_name;
-
 				$details = 'suspected_added_to_suspects_list_by:' . $shop_manager;
 				$view_json = '';
 
@@ -313,14 +326,6 @@ class WC_Blacklist_Manager_Button_Add_To_Blacklist {
 						'view'      => $view_json,
 					],
 					[ '%s', '%s', '%s', '%s', '%s', '%s' ]
-				);
-
-				$order->add_order_note(
-					sprintf(
-						esc_html__('The customer details have been added to the suspects list by %s.', 'wc-blacklist-manager'),
-						$shop_manager
-					),
-					false
 				);
 			}
 			

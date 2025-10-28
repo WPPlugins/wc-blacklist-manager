@@ -54,7 +54,7 @@ class WC_Blacklist_Manager_Backend {
 		if ( $should_enqueue_style ) {
 			wp_enqueue_style(
 				'wc-blacklist-style',
-				plugin_dir_url( __FILE__ ) . '../../css/yobm-wc-blacklist-manager-style.css',
+				plugin_dir_url( __FILE__ ) . '../../css/style.css',
 				array(),
 				$style_ver
 			);
@@ -65,7 +65,7 @@ class WC_Blacklist_Manager_Backend {
 		if ( in_array( $hook_suffix, $plugin_pages, true ) ) {
 			wp_enqueue_script(
 				'wc-blacklist-script',
-				plugin_dir_url( __FILE__ ) . '../../js/yobm-wc-blacklist-manager-dashboard.js',
+				plugin_dir_url( __FILE__ ) . '../../js/dashboard.js',
 				array( 'jquery' ),
 				$script_ver,
 				true
@@ -80,7 +80,7 @@ class WC_Blacklist_Manager_Backend {
 			return;
 		}
 
-		wp_enqueue_script( 'yobm-dashboard-form', plugin_dir_url( __FILE__ ) . '../../js/yobm-wc-blacklist-manager-dashboard-phone-dial-code.js', array(), '1.0.0', true );
+		wp_enqueue_script( 'yobm-dashboard-form', plugin_dir_url( __FILE__ ) . '../../js/dashboard-phone-dial-code.js', array(), '1.0.0', true );
 
 		$country_code = 'us';
 
@@ -115,18 +115,18 @@ class WC_Blacklist_Manager_Backend {
 	}
 
 	private function includes() {
-		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-button-add-to-suspects.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-button-add-to-blocklist.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-dashboard.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-activity.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-verifications.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-notifications.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/yobm-wc-blacklist-manager-settings.php';
-		include_once plugin_dir_path(__FILE__) . '/api/sms/yobm-wc-blacklist-manager-update-sms-quota.php';
-		include_once plugin_dir_path(__FILE__) . '/api/yobm-wc-blacklist-manager-push-subscription.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-menu-dashboard.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-submenu-settings.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/actions/sub/yobm-wc-blacklist-manager-function-helper.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/button-add-to-suspects.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/button-add-to-blocklist.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/dashboard.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/activity.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/verifications.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/notifications.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/settings.php';
+		include_once plugin_dir_path(__FILE__) . '/api/sms/sms-quota.php';
+		include_once plugin_dir_path(__FILE__) . '/api/push-subscription.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-dashboard.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-settings.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/actions/sub/helper.php';
 	}
 }
 

@@ -16,6 +16,8 @@ class WC_Blacklist_Manager_Notifications {
 	private $default_blocked_user_notice;
 	private $default_form_notice;
 	private $default_vpn_proxy_form_notice;
+	private $default_email_notice;
+	private $default_phone_notice;
 
 	private $default_access_blocked_ip_message;
 	private $default_access_blocked_ip_country_message;
@@ -30,18 +32,20 @@ class WC_Blacklist_Manager_Notifications {
 		$this->default_email_subject = __('WARNING: Order #{order_id} from suspected customer!', 'wc-blacklist-manager');
 		$this->default_email_message = __('A customer ({first_name} {last_name}) has placed order #{order_id}. Review it carefully.', 'wc-blacklist-manager');
 		$this->default_checkout_notice = __('Sorry! You are no longer allowed to shop with us. If you think it is a mistake, please contact support.', 'wc-blacklist-manager');
-		$this->default_vpn_proxy_checkout_notice = __('Checkout from VPNs or Proxies is not allowed. Please disable your VPN or Proxy and try again.', 'wc-blacklist-manager');
+		$this->default_vpn_proxy_checkout_notice = __('Checkout from Proxy, VPN or TOR is not allowed. Please disable your Proxy, VPN or TOR and try again.', 'wc-blacklist-manager');
 		$this->default_payment_method_notice = __('Payment method you have chosen is not available, please select another and try again.', 'wc-blacklist-manager');
 		$this->default_registration_notice = __('You have been blocked from registering. Think it is a mistake? Contact the administrator.', 'wc-blacklist-manager');
-		$this->default_vpn_proxy_registration_notice = __('Registrations from VPNs or Proxies are not allowed. Please disable your VPN or Proxy and try again.', 'wc-blacklist-manager');
+		$this->default_vpn_proxy_registration_notice = __('Registrations from Proxy, VPN or TOR are not allowed. Please disable your Proxy, VPN or TOR and try again.', 'wc-blacklist-manager');
 		$this->default_comment_notice = __('Sorry! You are no longer allowed to submit a comment on our site. If you think it is a mistake, please contact support.', 'wc-blacklist-manager');
 		$this->default_blocked_user_notice = __('Your account has been blocked. Think it is a mistake? Contact the administrator.', 'wc-blacklist-manager');
 		$this->default_form_notice = __('Sorry! You are no longer allowed to submit a form. If you think it is a mistake, please contact support.', 'wc-blacklist-manager');
-		$this->default_vpn_proxy_form_notice = __('Submission from VPNs or Proxies is not allowed. Please disable your VPN or Proxy and try again.', 'wc-blacklist-manager');
+		$this->default_vpn_proxy_form_notice = __('Submission from Proxy, VPN or TOR is not allowed. Please disable your Proxy, VPN or TOR and try again.', 'wc-blacklist-manager');
+		$this->default_email_notice = __('The email address you entered appears to be invalid or temporary. Please check it and enter a valid email address before trying again.', 'wc-blacklist-manager');
+		$this->default_phone_notice = __('The phone number you entered appears to be invalid or temporary. Please check it and enter a valid number before trying again.', 'wc-blacklist-manager');
 
-		$this->default_access_blocked_ip_message = __('Unfortunately, your access to our website has been restricted.', 'wc-blacklist-manager');
-		$this->default_access_blocked_ip_country_message = __('Access to this site is restricted from your location.', 'wc-blacklist-manager');
-		$this->default_access_blocked_browser_message = __('Access to this site is restricted for users of your browser.', 'wc-blacklist-manager');
+		$this->default_access_blocked_ip_message = __('Unfortunately, your access to our website has been restricted. This may be due to security policies, policy limitations, or unusual account activity. If you believe this restriction is an error, please contact our support team for further assistance.', 'wc-blacklist-manager');
+		$this->default_access_blocked_ip_country_message = __('We’re sorry, but access to this website is not available from your current location. Regional restrictions or compliance requirements may prevent us from offering our services in certain areas. If you require further information or think this restriction may apply to you in error, please reach out to our support team.', 'wc-blacklist-manager');
+		$this->default_access_blocked_browser_message = __('Access to this website is currently restricted for users of your browser. To ensure the highest level of security and performance, we only support certain browsers. Please use a supported browser or update your current version to regain access.', 'wc-blacklist-manager');
 	}
 
 	public function add_notification_submenu() {
@@ -128,7 +132,7 @@ class WC_Blacklist_Manager_Notifications {
 		$message = $this->handle_emails_form_submission();
 		$data = $this->get_notification_emails_settings();
 		$data['message'] = $message;
-		$template_path = plugin_dir_path(__FILE__) . 'views/yobm-wc-blacklist-manager-notifications-emails.php';
+		$template_path = plugin_dir_path(__FILE__) . 'views/notifications-emails.php';
 		
 		if (file_exists($template_path)) {
 			include $template_path;
@@ -149,7 +153,7 @@ class WC_Blacklist_Manager_Notifications {
 		$message = $this->handle_notices_form_submission();
 		$data = $this->get_notification_notices_settings();
 		$data['message'] = $message;
-		$template_path = plugin_dir_path(__FILE__) . 'views/yobm-wc-blacklist-manager-notifications-notices.php';
+		$template_path = plugin_dir_path(__FILE__) . 'views/notifications-notices.php';
 
 		if (file_exists($template_path)) {
 			include $template_path;
@@ -236,6 +240,8 @@ class WC_Blacklist_Manager_Notifications {
 			'blocked_user_notice' => get_option('wc_blacklist_blocked_user_notice', $this->default_blocked_user_notice),
 			'form_notice' => get_option('wc_blacklist_form_notice', $this->default_form_notice),
 			'vpn_proxy_form_notice' => get_option('wc_blacklist_vpn_proxy_form_notice', $this->default_vpn_proxy_form_notice),
+			'email_notice' => get_option('wc_blacklist_email_notice', $this->default_email_notice),
+			'phone_notice' => get_option('wc_blacklist_phone_notice', $this->default_phone_notice),
 
 			'access_blocked_ip' => get_option('wc_blacklist_access_blocked_ip', $this->default_access_blocked_ip_message),
 			'access_blocked_ip_country' => get_option('wc_blacklist_access_blocked_ip_country', $this->default_access_blocked_ip_country_message),
@@ -253,6 +259,8 @@ class WC_Blacklist_Manager_Notifications {
 		$blocked_user_notice = isset($_POST['wc_blacklist_blocked_user_notice']) && !empty($_POST['wc_blacklist_blocked_user_notice']) ? sanitize_text_field($_POST['wc_blacklist_blocked_user_notice']) : $this->default_blocked_user_notice;
 		$form_notice = isset($_POST['wc_blacklist_form_notice']) && !empty($_POST['wc_blacklist_form_notice']) ? sanitize_text_field($_POST['wc_blacklist_form_notice']) : $this->default_form_notice;
 		$vpn_proxy_form_notice = isset($_POST['wc_blacklist_vpn_proxy_form_notice']) && !empty($_POST['wc_blacklist_vpn_proxy_form_notice']) ? sanitize_text_field($_POST['wc_blacklist_vpn_proxy_form_notice']) : $this->default_vpn_proxy_form_notice;
+		$email_notice = isset($_POST['wc_blacklist_email_notice']) && !empty($_POST['wc_blacklist_email_notice']) ? sanitize_text_field($_POST['wc_blacklist_email_notice']) : $this->default_email_notice;
+		$phone_notice = isset($_POST['wc_blacklist_phone_notice']) && !empty($_POST['wc_blacklist_phone_notice']) ? sanitize_text_field($_POST['wc_blacklist_phone_notice']) : $this->default_phone_notice;
 
 		$access_blocked_ip = isset($_POST['wc_blacklist_access_blocked_ip']) && !empty($_POST['wc_blacklist_access_blocked_ip']) ? sanitize_text_field($_POST['wc_blacklist_access_blocked_ip']) : $this->default_access_blocked_ip_message;
 		$access_blocked_ip_country = isset($_POST['wc_blacklist_access_blocked_ip_country']) && !empty($_POST['wc_blacklist_access_blocked_ip_country']) ? sanitize_text_field($_POST['wc_blacklist_access_blocked_ip_country']) : $this->default_access_blocked_ip_country_message;
@@ -267,6 +275,8 @@ class WC_Blacklist_Manager_Notifications {
 		update_option('wc_blacklist_blocked_user_notice', $blocked_user_notice);
 		update_option('wc_blacklist_form_notice', $form_notice);
 		update_option('wc_blacklist_vpn_proxy_form_notice', $vpn_proxy_form_notice);
+		update_option('wc_blacklist_email_notice', $email_notice);
+		update_option('wc_blacklist_phone_notice', $phone_notice);
 
 		update_option('wc_blacklist_access_blocked_ip', $access_blocked_ip);
 		update_option('wc_blacklist_access_blocked_ip_country', $access_blocked_ip_country);

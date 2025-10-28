@@ -46,14 +46,14 @@ class WC_Blacklist_Manager_Verifications_Verify_Phone {
 	public function enqueue_verification_scripts() {
 		if (is_checkout() && get_option('wc_blacklist_phone_verification_enabled') == '1') {
 			wp_enqueue_script(
-				'yobm-wc-blacklist-manager-verifications-phone',
-				plugins_url('/../../../js/yobm-wc-blacklist-manager-verifications-phone.js', __FILE__),
+				'verifications-phone',
+				plugins_url('/../../../js/verifications-phone.js', __FILE__),
 				['jquery'],
 				'2.0', 
 				true  
 			);
 		
-			wp_localize_script('yobm-wc-blacklist-manager-verifications-phone', 'wc_blacklist_manager_verification_data', [
+			wp_localize_script('verifications-phone', 'wc_blacklist_manager_verification_data', [
 				'ajax_url'                  => admin_url('admin-ajax.php'),
 				'resendCooldown'            => $this->resend_cooldown_seconds,
 				'resendLimit'               => $this->resend_limit,

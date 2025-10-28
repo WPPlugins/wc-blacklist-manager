@@ -100,7 +100,7 @@ if (!defined('ABSPATH')) {
 				<?php if ($form_active): ?>
 					<tr>
 						<th scope="row">
-							<span class="dashicons dashicons-email"></span>
+							<span class="dashicons dashicons-forms"></span>
 							<label for="wc_blacklist_form_notice"><?php echo esc_html__('Form', 'wc-blacklist-manager'); ?></label>
 						</th>
 						<td>
@@ -114,6 +114,50 @@ if (!defined('ABSPATH')) {
 								<p><textarea rows="3" class="regular-text" disabled><?php echo esc_textarea($data['vpn_proxy_form_notice']); ?></textarea></p>
 								<p class="premium-text"><?php echo esc_html__('Enter the notice message to display when a visitor uses Proxy or VPN to submit a form.', 'wc-blacklist-manager'); ?><a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a></p>
 							<?php endif; ?>
+						</td>
+					</tr>
+				<?php endif; ?>
+				<?php if ($premium_active): ?>
+					<tr>
+						<th scope="row">
+							<span class="dashicons dashicons-admin-site"></span>
+							<label for="wc_blacklist_email_notice"><?php echo esc_html__('Disposable email', 'wc-blacklist-manager'); ?></label>
+						</th>
+						<td>
+							<textarea id="wc_blacklist_email_notice" name="wc_blacklist_email_notice" rows="3" class="regular-text"><?php echo esc_textarea($data['email_notice']); ?></textarea>
+							<p class="description" style="margin-bottom:20px;"><?php echo esc_html__('Enter the notice message to display when disposable email is blocked.', 'wc-blacklist-manager'); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<span class="dashicons dashicons-cart"></span>
+							<label for="wc_blacklist_phone_notice"><?php echo esc_html__('Disposable phone', 'wc-blacklist-manager'); ?></label>
+						</th>
+						<td>
+							<textarea id="wc_blacklist_phone_notice" name="wc_blacklist_phone_notice" rows="3" class="regular-text"><?php echo esc_textarea($data['phone_notice']); ?></textarea>
+							<p class="description" style="margin-bottom:20px;"><?php echo esc_html__('Enter the notice message to display when disposable phone is blocked.', 'wc-blacklist-manager'); ?></p>
+						</td>
+					</tr>
+				<?php endif; ?>
+				<?php if (!$premium_active): ?>
+					<tr>
+						<th scope="row">
+							<span class="dashicons dashicons-admin-site premium-text"></span>
+							<label class="premium-text"><?php echo esc_html__('Disposable email', 'wc-blacklist-manager'); ?></label>
+						</th>
+						<td>
+							<textarea rows="3" class="regular-text" disabled><?php echo esc_textarea($data['email_notice']); ?></textarea>
+							<p class="premium-text"><?php echo esc_html__('Enter the notice message to display when disposable email is blocked..', 'wc-blacklist-manager'); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<span class="dashicons dashicons-cart premium-text"></span>
+							<label class="premium-text"><?php echo esc_html__('Disposable phone', 'wc-blacklist-manager'); ?></label>
+						</th>
+						<td>
+							<p><textarea rows="3" class="regular-text"disabled><?php echo esc_textarea($data['phone_notice']); ?></textarea></p>
+							<p class="premium-text"><?php echo esc_html__('Enter the notice message to display when disposable phone is blocked.', 'wc-blacklist-manager'); ?></p>
 						</td>
 					</tr>
 				<?php endif; ?>
