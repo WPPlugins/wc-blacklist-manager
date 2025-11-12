@@ -266,6 +266,22 @@ th.column-name {
 }
 
 /* Activity logs */
+.activity_logs th#timestamp {
+    width: 20ch;
+}
+.activity_logs th#type {
+    width: 6ch;
+}
+.activity_logs th#source {
+    width: 15ch;
+}
+.activity_logs th#action {
+    width: 10ch;
+}
+.activity_logs th#view {
+    width: 7ch;
+}
+
 .activity-log th, .activity-log td {
     vertical-align: middle !important;
     padding: 10px 0 !important;
@@ -326,4 +342,139 @@ th.column-name {
 
 .subsite-list-demo .column-actions {
     width: 8ch;
+}
+
+
+/* Mobile Screens */
+/* Responsive admin form for mobile (matches WP admin breakpoint) */
+@media screen and (max-width: 782px) {
+  /* Make each table row a block "section" */
+  .form-table,
+  .form-table tbody,
+  .form-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .form-table tr {
+    width: auto;
+    margin: 0 0 16px;
+    border: 1px solid #e2e4e7;
+    border-radius: 8px;
+    padding: 12px;
+    background: #fff;
+  }
+
+  /* Put the label above the field */
+  .form-table th {
+    display: block;
+    width: 100%;
+    padding: 0 0 6px !important;
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* Field cell becomes a simple block */
+  .form-table td {
+    display: block;
+    width: 100%;
+    padding: 0 !important;
+    margin: 0;
+  }
+
+  /* Inputs/selects span full width */
+  .form-table input[type="text"],
+  .form-table input[type="email"],
+  .form-table input[type="tel"],
+  .form-table select {
+    width: 100% !important;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* First/Last name: stack on mobile */
+  #new_first_name,
+  #new_last_name {
+    width: 100% !important;
+    margin: 0 0 8px;
+  }
+
+  /* Phone holder + hidden fields: keep visible input tidy */
+  .wc-blacklist-container .iti {
+    display: block;
+  }
+
+  /* Submit button full width */
+  .form-table input[type="submit"],
+  .form-table .button.button-primary,
+  .form-table .button.action {
+    width: 100%;
+    box-sizing: border-box;
+    height: 40px;
+  }
+  p.search-box input[type=submit] {margin-bottom:0;}
+
+  /* Tighten the final row (submit) container */
+  .form-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .wp-list-table-wrapper,
+  .wp-list-table {
+    width: 100%;
+  }
+
+  /* If you can, wrap the table in a div.wp-list-table-wrapper; if not, this still works on the table itself */
+  .bm_dashboard .wp-list-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  /* Make header stick while scrolling horizontally (optional) */
+  .bm_dashboard .wp-list-table thead th {
+    position: sticky;
+    top: 0;               /* header sticks to top of scroll container */
+    z-index: 2;
+    background: #f6f7f7;  /* match WP admin */
+  }
+
+  /* Keep the checkbox column narrow */
+  .bm_dashboard .wp-list-table .check-column {
+    width: 44px;
+    min-width: 44px;
+    text-align: center;
+  }
+
+  /* Actions column: keep buttons readable */
+  .bm_dashboard .wp-list-table td:last-child,
+  .bm_dashboard .wp-list-table th:last-child {
+    white-space: nowrap;
+  }
+
+  /* Tighter row spacing on mobile */
+  .bm_dashboard .wp-list-table td, 
+  .bm_dashboard .wp-list-table th {
+    padding: 8px 10px;
+  }
+
+  /* Make action buttons inline and touch-friendly */
+  .bm_dashboard .wp-list-table td a.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 10px;
+    margin-right: 6px;
+  }
+}
+
+/* Better spacing on desktop for the two name inputs (optional) */
+@media screen and (min-width: 783px) {
+  #new_first_name {
+    margin-right: 8px;
+  }
 }

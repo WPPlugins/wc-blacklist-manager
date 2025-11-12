@@ -54,355 +54,124 @@ $logs = $wpdb->get_results(
 		<?php endif; ?>
 	</h1>
     
-	<?php if ($premium_active): ?>
+	<?php if ( $premium_active ): ?>
 		<form method="post">
 			<?php wp_nonce_field( 'bulk_detection_log_delete', 'bulk_detection_log_nonce' ); ?>
-			<!-- Bulk Actions - Top -->
-			<div class="tablenav top">
-				<div class="alignleft actions bulkactions">
-					<select name="action" id="bulk-action-selector-top">
-						<option value="-1"><?php esc_html_e( 'Bulk actions', 'wc-blacklist-manager' ); ?></option>
-						<option value="delete"><?php esc_html_e( 'Delete', 'wc-blacklist-manager' ); ?></option>
-					</select>
-					<input type="submit" name="bulk_submit" id="doaction" class="button action" value="<?php esc_attr_e( 'Apply', 'wc-blacklist-manager' ); ?>" onclick="var action = document.getElementById('bulk-action-selector-top').value; if(action === 'delete'){ var checkboxes = document.querySelectorAll('input[name=\'bulk_ids[]\']:checked'); if(checkboxes.length > 0){ return confirm('<?php echo esc_js( __( 'Are you sure you want to delete the selected detection logs?', 'wc-blacklist-manager' ) ); ?>'); } }">
-				</div>
-				<div class="tablenav-pages">
-					<span class="displaying-num">
-						<?php echo esc_html( number_format_i18n( $total_items ) . ' ' . __( 'items', 'wc-blacklist-manager' ) ); ?>
-					</span>
-					<?php if ( $total_pages > 1 ) : ?>
-						<span class="pagination-links">
-							<?php if ( $current_page <= 1 ) : ?>
-								<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&laquo;</span>
-								<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&lsaquo;</span>
-							<?php else: ?>
-								<a class="first-page button" href="<?php echo esc_url( add_query_arg( 'paged', 1 ) ); ?>">
-									<span class="screen-reader-text"><?php esc_html_e( 'First page', 'wc-blacklist-manager' ); ?></span>
-									&laquo;
-								</a>
-								<a class="prev-page button" href="<?php echo esc_url( add_query_arg( 'paged', $current_page - 1 ) ); ?>">
-									<span class="screen-reader-text"><?php esc_html_e( 'Previous page', 'wc-blacklist-manager' ); ?></span>
-									&lsaquo;
-								</a>
-							<?php endif; ?>
 
-							<span class="paging-input">
-								<label for="current-page-selector" class="screen-reader-text"><?php esc_html_e( 'Current Page', 'wc-blacklist-manager' ); ?></label>
-								<input class="current-page" id="current-page-selector" type="text" name="paged" value="<?php echo esc_attr( $current_page ); ?>" size="2" aria-describedby="table-paging">
-								<span class="tablenav-paging-text"><?php esc_html_e( ' of ', 'wc-blacklist-manager' ); ?><span class="total-pages"><?php echo esc_html( $total_pages ); ?></span></span>
-							</span>
-
-							<?php if ( $current_page >= $total_pages ) : ?>
-								<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&rsaquo;</span>
-								<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&raquo;</span>
-							<?php else: ?>
-								<a class="next-page button" href="<?php echo esc_url( add_query_arg( 'paged', $current_page + 1 ) ); ?>">
-									<span class="screen-reader-text"><?php esc_html_e( 'Next page', 'wc-blacklist-manager' ); ?></span>
-									&rsaquo;
-								</a>
-								<a class="last-page button" href="<?php echo esc_url( add_query_arg( 'paged', $total_pages ) ); ?>">
-									<span class="screen-reader-text"><?php esc_html_e( 'Last page', 'wc-blacklist-manager' ); ?></span>
-									&raquo;
-								</a>
-							<?php endif; ?>
-						</span>
-					<?php endif; ?>
-				</div>
-			</div>
-
-			<table class="wp-list-table widefat fixed striped activity-log">
-				<thead>
-					<tr>
-						<td id="cb" class="manage-column column-cb check-column">
-							<input type="checkbox" id="cb-select-all">
-						</td>
-						<th scope="col" style="width: 14%;"><?php esc_html_e( 'Timestamp', 'wc-blacklist-manager' ); ?></th>
-						<th scope="col" style="width: 6ch;"><?php esc_html_e( 'Type', 'wc-blacklist-manager' ); ?></th>
-						<th scope="col" style="width: 15ch;"><?php esc_html_e( 'Source', 'wc-blacklist-manager' ); ?></th>
-						<th scope="col" style="width: 10ch;"><?php esc_html_e( 'Action', 'wc-blacklist-manager' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Details', 'wc-blacklist-manager' ); ?></th>
-						<th scope="col" style="width: 7ch;"><?php esc_html_e( 'View',      'wc-blacklist-manager' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php if ( ! empty( $logs ) ) : ?>
-						<?php foreach ( $logs as $log ) : ?>
-							<tr>
-								<th scope="row" class="check-column">
-									<input type="checkbox" name="bulk_ids[]" value="<?php echo esc_attr( $log->id ); ?>">
-								</th>
-								<td>
-									<?php 
-									echo esc_html( 
-										date_i18n( 
-											get_option( 'date_format' ) . ' ' . get_option( 'time_format' ),
-											strtotime( $log->timestamp )
-										) 
-									); 
-									?>
-								</td>
-								<td>
-									<?php 
-									if ( 'human' === $log->type ) {
-										echo '<img src="' . esc_url( plugins_url( '../../../img/spy.svg', __FILE__ ) ) . '" alt="' . esc_attr__( 'Human', 'wc-blacklist-manager' ) . '" width="16">';
-									} elseif ( 'bot' === $log->type ) {
-										echo '<img src="' . esc_url( plugins_url( '../../../img/user-robot.svg', __FILE__ ) ) . '" alt="' . esc_attr__( 'Bot', 'wc-blacklist-manager' ) . '" width="16">';
-									} else {
-										echo esc_html( $log->type );
-									}
-									?>
-								</td>
-								<td class="activity-log-source">
-								<?php 
-								$source = $log->source;
-								$img_html = '';
-								$text = $source;
-								$link_html = '';
-
-								// Check for our specific prefixes with an underscore separator.
-								if ( preg_match( '/^(woo|cf7|gravity|wpforms)_(.+)$/', $source, $matches ) ) {
-									$prefix = $matches[1];
-									$remainder = $matches[2];
-
-									// Pick the image according to the prefix.
-									switch ( $prefix ) {
-										case 'woo':
-											$img = 'woo.svg';
-											break;
-										case 'cf7':
-											$img = 'cf7.svg';
-											break;
-										case 'gravity':
-											$img = 'gravity.svg';
-											break;
-										case 'wpforms':
-											$img = 'wpforms.svg';
-											break;
-										default:
-											$img = '';
-											break;
-									}
-
-									if ( ! empty( $img ) ) {
-										$img_url = plugins_url( '../../../img/' . $img, __FILE__ );
-										$img_html = '<img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( ucfirst( __( $prefix, 'wc-blacklist-manager' ) ) ) . '" width="16">';
-									}
-
-									// Check for specific "woo_order_" pattern and extract order ID
-									if ( $prefix === 'woo' && preg_match( '/^order_(\d+)$/', $remainder, $id_match ) ) {
-										$order_id = absint( $id_match[1] );
-										$edit_url = admin_url( 'post.php?post=' . $order_id . '&action=edit' );
-										$text = 'Order' . '&nbsp;';
-										$link_html = '<a href="' . esc_url( $edit_url ) . '" target="_blank">#' . esc_html( $order_id ) . '</a>';
-									} else {
-										// Regular remainder formatting
-										$text = ucfirst( str_replace( '_', ' ', $remainder ) );
-									}
-
-								} elseif ( in_array( $source, array( 'access', 'register', 'login', 'checkout', 'submit', 'order', 'comment' ), true ) ) {
-									// For these specific words, use 'site.svg' and make the text translatable.
-									$img = 'site.svg';
-									$img_url = plugins_url( '../../../img/' . $img, __FILE__ );
-									$translated = ucfirst( __( $source, 'wc-blacklist-manager' ) );
-									$img_html = '<img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( $translated ) . '" width="16">';
-									$text = $translated;
-								} else {
-									// Fallback: Replace underscores with spaces and translate the result.
-									$text = ucfirst( __( str_replace( '_', ' ', $source ), 'wc-blacklist-manager' ) );
-								}
-
-								// Output the image, text, and optional link
-								echo $img_html . ' ' . esc_html( $text ) . $link_html;
-								?>
-								</td>
-								<td>
-									<?php 
-									if ( 'block' === $log->action ) {
-										echo '<span class="bm-status-block">' . esc_html__( 'Block', 'wc-blacklist-manager' ) . '</span>';
-									} elseif ( 'suspect' === $log->action ) {
-										echo '<span class="bm-status-suspect">' . esc_html__( 'Suspect', 'wc-blacklist-manager' ) . '</span>';
-									} elseif ( 'verify' === $log->action ) {
-										echo '<span class="bm-status-verify">' . esc_html__( 'Verify', 'wc-blacklist-manager' ) . '</span>';
-									} elseif ( 'remove' === $log->action ) {
-										echo '<span class="bm-status-verify">' . esc_html__( 'Remove', 'wc-blacklist-manager' ) . '</span>';
-									} elseif ( 'unblock' === $log->action ) {
-										echo '<span class="bm-status-verify">' . esc_html__( 'Unblock', 'wc-blacklist-manager' ) . '</span>';
-									} else {
-										echo esc_html( $log->action );
-									}
-									?>
-								</td>
-								<td>
-								<?php
-								// 1) Split only on ", " followed by a word and a colon (i.e., key: value pairs)
-								$entries = preg_split( '/,\s(?=\w+:)/', $log->details );
-
-								$cleaned = array();
-								foreach ( $entries as $entry ) {
-									// Split at the first ":"
-									list( $raw_key, $value ) = array_map( 'trim', explode( ':', $entry, 2 ) );
-
-									// Remove prefixes/suffixes
-									$key = str_replace(
-										array( 'suspected_', 'blocked_', 'verified_', '_attempt' ),
-										'',
-										$raw_key
-									);
-
-									// Replace underscores with spaces and capitalize
-									$label = ucfirst( str_replace( '_', ' ', $key ) );
-
-									// Special handling for "user"
-									if ( $key === 'user' && is_numeric( $value ) ) {
-										$user_id = absint( $value );
-										$user = get_userdata( $user_id );
-										if ( $user ) {
-											$user_name = $user->user_login;
-											$edit_url = esc_url( admin_url( "user-edit.php?user_id={$user_id}" ) );
-											$cleaned[] = "{$label}: <a href=\"{$edit_url}\" target=\"_blank\">" . esc_html( $user_name ) . "</a>";
-											continue;
-										}
-									}
-
-									// Reassemble
-									$cleaned[] = "{$label}: " . esc_html( $value );
-								}
-
-								// 3) Output the cleaned, joined string
-								echo implode( ', ', $cleaned );
-								?>
-								</td>
-								<td>
-									<?php if ( ! empty( trim( $log->view ) ) ) : ?>
-										<button
-											type="button"
-											class="button show-view-data icon-button"
-											data-view="<?php echo esc_attr( $log->view ); ?>"
-										>
-											<span class="dashicons dashicons-info-outline"></span>
-										</button>
-									<?php endif; ?>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-					<?php else : ?>
-						<tr>
-							<td colspan="7"><?php esc_html_e( 'No detection log entries found.', 'wc-blacklist-manager' ); ?></td>
-						</tr>
-					<?php endif; ?>
-				</tbody>
-			</table>
-
-			<!-- Bulk Actions - Bottom -->
-			<div class="tablenav bottom">
-				<div class="alignleft actions bulkactions">
-					<select name="action" id="bulk-action-selector-bottom">
-						<option value="-1"><?php esc_html_e( 'Bulk actions', 'wc-blacklist-manager' ); ?></option>
-						<option value="delete"><?php esc_html_e( 'Delete', 'wc-blacklist-manager' ); ?></option>
-					</select>
-					<input type="submit" name="bulk_submit" id="doaction2" class="button action" value="<?php esc_attr_e( 'Apply', 'wc-blacklist-manager' ); ?>">
-				</div>
-				<div class="tablenav-pages">
-					<span class="displaying-num">
-						<?php echo esc_html( number_format_i18n( $total_items ) . ' ' . __( 'items', 'wc-blacklist-manager' ) ); ?>
-					</span>
-					<?php if ( $total_pages > 1 ) : ?>
-						<span class="pagination-links">
-							<?php if ( $current_page <= 1 ) : ?>
-								<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&laquo;</span>
-								<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&lsaquo;</span>
-							<?php else: ?>
-								<a class="first-page button" href="<?php echo esc_url( add_query_arg( 'paged', 1 ) ); ?>">
-									<span class="screen-reader-text"><?php esc_html_e( 'First page', 'wc-blacklist-manager' ); ?></span>
-									&laquo;
-								</a>
-								<a class="prev-page button" href="<?php echo esc_url( add_query_arg( 'paged', $current_page - 1 ) ); ?>">
-									<span class="screen-reader-text"><?php esc_html_e( 'Previous page', 'wc-blacklist-manager' ); ?></span>
-									&lsaquo;
-								</a>
-							<?php endif; ?>
-
-							<span class="paging-input">
-								<label for="current-page-selector" class="screen-reader-text"><?php esc_html_e( 'Current Page', 'wc-blacklist-manager' ); ?></label>
-								<input class="current-page" id="current-page-selector" type="text" name="paged" value="<?php echo esc_attr( $current_page ); ?>" size="2" aria-describedby="table-paging">
-								<span class="tablenav-paging-text"><?php esc_html_e( ' of ', 'wc-blacklist-manager' ); ?><span class="total-pages"><?php echo esc_html( $total_pages ); ?></span></span>
-							</span>
-
-							<?php if ( $current_page >= $total_pages ) : ?>
-								<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&rsaquo;</span>
-								<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&raquo;</span>
-							<?php else: ?>
-								<a class="next-page button" href="<?php echo esc_url( add_query_arg( 'paged', $current_page + 1 ) ); ?>">
-									<span class="screen-reader-text"><?php esc_html_e( 'Next page', 'wc-blacklist-manager' ); ?></span>
-									&rsaquo;
-								</a>
-								<a class="last-page button" href="<?php echo esc_url( add_query_arg( 'paged', $total_pages ) ); ?>">
-									<span class="screen-reader-text"><?php esc_html_e( 'Last page', 'wc-blacklist-manager' ); ?></span>
-									&raquo;
-								</a>
-							<?php endif; ?>
-						</span>
-					<?php endif; ?>
-				</div>
-			</div>
+			<?php
+			// Build & render the List Table (this automatically prints bulk selectors + pagination top/bottom)
+			$list_table = new WC_Blacklist_Manager_Activity_Log_Table();
+			$list_table->prepare_items();
+			$list_table->display();
+			?>
 		</form>
 
 		<script>
 		document.addEventListener('DOMContentLoaded', function () {
-			document.querySelectorAll('.show-view-data').forEach(function (btn) {
-				btn.addEventListener('click', function () {
-				const raw = this.getAttribute('data-view') || '{}';
+			// Add lightweight CSS once (mobile-friendly)
+			if (!document.getElementById('bm-view-styles')) {
+				const style = document.createElement('style');
+				style.id = 'bm-view-styles';
+				style.textContent = `
+					#bm-view-overlay {
+						position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000;
+					}
+					#bm-view-popup {
+						position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+						background: #fff; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+						max-width: 840px; width: 40vw; max-height: 80vh; overflow: auto; border-radius: 10px; z-index: 10001;
+					}
+					#bm-view-popup pre {
+						white-space: pre-wrap; word-break: break-word; margin: 0;
+					}
+					#bm-view-popup .bm-close {
+						margin-top: 12px; padding: 10px 16px; background: #007cba; color: #fff; border: none;
+						border-radius: 6px; cursor: pointer;
+					}
+					/* Mobile tweaks */
+					@media (max-width: 782px) {
+						#bm-view-popup {
+							width: 92vw; padding: 16px; border-radius: 12px;
+							left: 50%; top: 50%; transform: translate(-50%, -50%);
+						}
+						#bm-view-popup pre { font-size: 13px; line-height: 1.4; }
+						#bm-view-popup .bm-close { width: 100%; }
+					}
+				`;
+				document.head.appendChild(style);
+			}
+
+			function openPopup(raw) {
 				let content;
+				try { content = JSON.stringify(JSON.parse(raw || '{}'), null, 2); } catch (e) { content = raw || ''; }
 
-				try {
-					content = JSON.stringify(JSON.parse(raw), null, 2);
-				} catch (e) {
-					content = raw;
-				}
-
-				// Build overlay + popup
+				// Build overlay
 				const overlay = document.createElement('div');
 				overlay.id = 'bm-view-overlay';
-				Object.assign(overlay.style, {
-					position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-					background: 'rgba(0,0,0,0.5)', zIndex: 10000
-				});
 
+				// Build popup
 				const popup = document.createElement('div');
 				popup.id = 'bm-view-popup';
-				Object.assign(popup.style, {
-					position: 'fixed', top: '50%', left: '50%',
-					transform: 'translate(-50%,-50%)',
-					background: '#fff', padding: '20px',
-					boxShadow: '0 5px 15px rgba(0,0,0,0.3)',
-					maxWidth: '90%', maxHeight: '80%', overflow: 'auto', borderRadius: '8px',
-					zIndex: 10001
-				});
+				popup.setAttribute('role', 'dialog');
+				popup.setAttribute('aria-modal', 'true');
+				popup.setAttribute('aria-label', '<?php echo esc_js( __( 'Activity log details', 'wc-blacklist-manager' ) ); ?>');
 
 				const pre = document.createElement('pre');
-				pre.style.whiteSpace = 'pre-wrap';
 				pre.textContent = content;
 
 				const closeBtn = document.createElement('button');
+				closeBtn.type = 'button';
+				closeBtn.className = 'bm-close';
 				closeBtn.textContent = '<?php echo esc_js( __( 'Close', 'wc-blacklist-manager' ) ); ?>';
-				Object.assign(closeBtn.style, {
-					marginTop: '10px', padding: '8px 16px',
-					background: '#007cba', color: '#fff', border: 'none',
-					borderRadius: '4px', cursor: 'pointer'
-				});
+
+				// Close helper
+				function removePopup() {
+					document.body.classList.remove('bm-no-scroll');
+					window.removeEventListener('keydown', onKeyDown);
+					if (popup.parentNode) popup.parentNode.removeChild(popup);
+					if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+					// Return focus to the last trigger if available
+					if (openPopup.lastTrigger && openPopup.lastTrigger.focus) {
+						openPopup.lastTrigger.focus();
+					}
+				}
+
+				// Keyboard: Esc to close
+				function onKeyDown(e) {
+					if (e.key === 'Escape') {
+						e.preventDefault();
+						removePopup();
+					}
+				}
 
 				closeBtn.addEventListener('click', removePopup);
 				overlay.addEventListener('click', removePopup);
+				window.addEventListener('keydown', onKeyDown);
 
 				popup.appendChild(pre);
 				popup.appendChild(closeBtn);
 				document.body.appendChild(overlay);
 				document.body.appendChild(popup);
 
-				function removePopup() {
-					document.body.removeChild(popup);
-					document.body.removeChild(overlay);
-				}
+				// Prevent background scroll
+				document.body.classList.add('bm-no-scroll');
+
+				// Focus management
+				closeBtn.focus();
+			}
+
+			// Add small CSS rule to lock scroll when popup is open
+			if (!document.getElementById('bm-no-scroll-style')) {
+				const lockStyle = document.createElement('style');
+				lockStyle.id = 'bm-no-scroll-style';
+				lockStyle.textContent = 'body.bm-no-scroll { overflow: hidden !important; }';
+				document.head.appendChild(lockStyle);
+			}
+
+			document.querySelectorAll('.show-view-data').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					openPopup.lastTrigger = this;
+					openPopup(this.getAttribute('data-view') || '{}');
 				});
 			});
 		});
@@ -412,9 +181,10 @@ $logs = $wpdb->get_results(
 		<span class="yo-premium" style="margin-top: 20px;">
 			<span class="dashicons dashicons-lock"></span>
 			To record and see the activity logs, please upgrade to the premium version.
-			<a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a><br>
-	</span>
-	<p><a href='https://yoohw.com/docs/woocommerce-blacklist-manager/activity-logs/activity-logs/' target='_blank'>Find out how it performs here</a></p>
+			<a href="<?php echo esc_url( $unlock_url ); ?>" target="_blank" class="premium-label">Unlock</a><br>
+		</span>
+		<p><a href="https://yoohw.com/docs/woocommerce-blacklist-manager/activity-logs/activity-logs/" target="_blank">Find out how it performs here</a></p>
+
 		<div class="tablenav top">
 			<div class="alignleft actions bulkactions">
 				<select name="action" disabled>
@@ -423,25 +193,176 @@ $logs = $wpdb->get_results(
 				<input type="submit" class="button action" value="<?php esc_attr_e( 'Apply', 'wc-blacklist-manager' ); ?>" disabled>
 			</div>
 		</div>
+
 		<table class="wp-list-table widefat fixed striped activity-log-demo">
 			<thead>
 				<tr>
 					<td id="cb" class="manage-column column-cb check-column">
 						<input type="checkbox" disabled>
 					</td>
-					<th scope="col"><?php esc_html_e( 'Timestamp', 'wc-blacklist-manager' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Type', 'wc-blacklist-manager' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Source', 'wc-blacklist-manager' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Action', 'wc-blacklist-manager' ); ?></th>
+					<th scope="col" style="width:14%;"><?php esc_html_e( 'Timestamp', 'wc-blacklist-manager' ); ?></th>
+					<th scope="col" style="width:6ch;"><?php esc_html_e( 'Type', 'wc-blacklist-manager' ); ?></th>
+					<th scope="col" style="width:15ch;"><?php esc_html_e( 'Source', 'wc-blacklist-manager' ); ?></th>
+					<th scope="col" style="width:10ch;"><?php esc_html_e( 'Action', 'wc-blacklist-manager' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Details', 'wc-blacklist-manager' ); ?></th>
+					<th scope="col" style="width:7ch;"><?php esc_html_e( 'View', 'wc-blacklist-manager' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
-				<tr>
-					<td colspan="6"><?php esc_html_e('No detection log entries found.', 'wc-blacklist-manager'); ?></td>
-				</tr>
+				<?php
+				$now = current_time( 'timestamp' );
+				$demo_rows = [
+					[
+						'offset_min' => 5,
+						'type'       => 'human',
+						'source'     => 'woo_order_1307',
+						'action'     => 'block',
+						'details'    => 'ip: 203.0.113.25, email: fraud@example.com, user: 0, reason: Disposable email detected',
+						'view'       => wp_json_encode( [ 'ip' => '203.0.113.25', 'score' => 92, 'rules' => [ 'disposable_domain', 'ip_proxy' ] ] ),
+					],
+					[
+						'offset_min' => 18,
+						'type'       => 'bot',
+						'source'     => 'access',
+						'action'     => 'block',
+						'details'    => 'ip: 198.51.100.44, user_agent: python-requests, reason: Rate limit exceeded',
+						'view'       => wp_json_encode( [ 'ip' => '198.51.100.44', 'attempts' => 184, 'window' => '10m' ] ),
+					],
+					[
+						'offset_min' => 42,
+						'type'       => 'human',
+						'source'     => 'login',
+						'action'     => 'suspect',
+						'details'    => 'ip: 2001:db8::1, username: test_user, reason: Too many attempts',
+						'view'       => wp_json_encode( [ 'username' => 'test_user', 'failed' => 7, 'captcha' => 'passed' ] ),
+					],
+					[
+						'offset_min' => 69,
+						'type'       => 'human',
+						'source'     => 'woo_order_1299',
+						'action'     => 'verify',
+						'details'    => 'ip: 192.0.2.9, email: buyer@example.com, method: Email OTP, result: Passed',
+						'view'       => wp_json_encode( [ 'otp_method' => 'email', 'attempts' => 1, 'verified_at' => current_time( 'mysql' ) ] ),
+					],
+					[
+						'offset_min' => 135,
+						'type'       => 'bot',
+						'source'     => 'cf7_contact_form_7',
+						'action'     => 'block',
+						'details'    => 'ip: 203.0.113.77, reason: CAPTCHA failed',
+						'view'       => wp_json_encode( [ 'captcha' => 'failed', 'threshold' => 'strict' ] ),
+					],
+					[
+						'offset_min' => 182,
+						'type'       => 'human',
+						'source'     => 'wpforms_quote_request',
+						'action'     => 'suspect',
+						'details'    => 'ip: 198.51.100.88, email: temp@mailinator.com, reason: Disposable domain',
+						'view'       => wp_json_encode( [ 'email' => 'temp@mailinator.com', 'mx' => 'mailinator.com', 'risk' => 'high' ] ),
+					],
+					[
+						'offset_min' => 267,
+						'type'       => 'human',
+						'source'     => 'register',
+						'action'     => 'verify',
+						'details'    => 'ip: 192.0.2.50, phone: +1 555-0100, method: SMS OTP, result: Passed',
+						'view'       => wp_json_encode( [ 'otp_method' => 'sms', 'phone' => '+1 555-0100', 'latency_ms' => 820 ] ),
+					],
+					[
+						'offset_min' => 305,
+						'type'       => 'human',
+						'source'     => 'woo_order_1288',
+						'action'     => 'remove',
+						'details'    => 'ip: 203.0.113.200, email: legit@customer.com, note: Removed from suspect list',
+						'view'       => wp_json_encode( [ 'moderator' => 'admin', 'note' => 'whitelisted after review' ] ),
+					],
+				];
+
+				$icon_map = [
+					'human' => plugins_url( '../../../img/spy.svg', __FILE__ ),
+					'bot'   => plugins_url( '../../../img/user-robot.svg', __FILE__ ),
+				];
+
+				function bm_demo_source_cell( $source ) {
+					$base = plugins_url( '../../../img/', __FILE__ );
+					$img  = ''; $text = $source;
+
+					if ( preg_match( '/^(woo|cf7|gravity|wpforms)_(.+)$/', $source, $m ) ) {
+						$map = [ 'woo' => 'woo.svg', 'cf7' => 'cf7.svg', 'gravity' => 'gravity.svg', 'wpforms' => 'wpforms.svg' ];
+						if ( isset( $map[ $m[1] ] ) ) {
+							$img = '<img src="' . esc_url( $base . $map[ $m[1] ] ) . '" alt="' . esc_attr( ucfirst( $m[1] ) ) . '" width="16">';
+						}
+						if ( 'woo' === $m[1] && preg_match( '/^order_(\d+)$/', $m[2], $idm ) ) {
+							$text = 'Order&nbsp;#' . absint( $idm[1] ); // no link in demo
+						} else {
+							$text = ucfirst( str_replace( '_', ' ', $m[2] ) );
+						}
+					} elseif ( in_array( $source, [ 'access','register','login','checkout','submit','order','comment' ], true ) ) {
+						$img  = '<img src="' . esc_url( $base . 'site.svg' ) . '" alt="' . esc_attr( ucfirst( $source ) ) . '" width="16">';
+						$text = ucfirst( __( $source, 'wc-blacklist-manager' ) );
+					} else {
+						$text = ucfirst( __( str_replace( '_', ' ', $source ), 'wc-blacklist-manager' ) );
+					}
+
+					return $img . ' ' . esc_html( $text );
+				}
+
+				function bm_demo_action_badge( $action ) {
+					$map = [
+						'block'   => [ 'bm-status-block',   __( 'Block', 'wc-blacklist-manager' ) ],
+						'suspect' => [ 'bm-status-suspect', __( 'Suspect', 'wc-blacklist-manager' ) ],
+						'verify'  => [ 'bm-status-verify',  __( 'Verify', 'wc-blacklist-manager' ) ],
+						'remove'  => [ 'bm-status-verify',  __( 'Remove', 'wc-blacklist-manager' ) ],
+						'unblock' => [ 'bm-status-verify',  __( 'Unblock', 'wc-blacklist-manager' ) ],
+					];
+					return isset( $map[ $action ] )
+						? '<span class="' . esc_attr( $map[ $action ][0] ) . '">' . esc_html( $map[ $action ][1] ) . '</span>'
+						: esc_html( $action );
+				}
+
+				foreach ( $demo_rows as $row ) :
+					$ts = $now - ( absint( $row['offset_min'] ) * MINUTE_IN_SECONDS );
+					?>
+					<tr>
+						<td class="check-column"><input type="checkbox" disabled></td>
+						<td><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $ts ) ); ?></td>
+						<td>
+							<?php
+							$t = $row['type'];
+							if ( isset( $icon_map[ $t ] ) ) {
+								echo '<img src="' . esc_url( $icon_map[ $t ] ) . '" alt="' . esc_attr( ucfirst( $t ) ) . '" width="16">';
+							} else {
+								echo esc_html( $t );
+							}
+							?>
+						</td>
+						<td class="activity-log-source"><?php echo wp_kses_post( bm_demo_source_cell( $row['source'] ) ); ?></td>
+						<td><?php echo wp_kses_post( bm_demo_action_badge( $row['action'] ) ); ?></td>
+						<td>
+							<?php
+							$entries = preg_split( '/,\s(?=\w+:)/', (string) $row['details'] );
+							$out = [];
+							foreach ( $entries as $entry ) {
+								list( $k, $v ) = array_map( 'trim', explode( ':', $entry, 2 ) + [ '', '' ] );
+								$k = str_replace( [ 'suspected_', 'blocked_', 'verified_', '_attempt' ], '', $k );
+								$label = ucfirst( str_replace( '_', ' ', $k ) );
+								$out[] = esc_html( $label . ': ' . $v );
+							}
+							echo implode( ', ', $out );
+							?>
+						</td>
+						<td>
+							<?php if ( ! empty( $row['view'] ) ) : ?>
+								<button type="button" class="button show-view-data icon-button" data-view="<?php echo esc_attr( $row['view'] ); ?>">
+									<span class="dashicons dashicons-info-outline"></span>
+								</button>
+							<?php endif; ?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
 			</tbody>
 		</table>
+
 		<div class="tablenav bottom">
 			<div class="alignleft actions bulkactions">
 				<select name="action" disabled>
@@ -450,5 +371,63 @@ $logs = $wpdb->get_results(
 				<input type="submit" class="button action" value="<?php esc_attr_e( 'Apply', 'wc-blacklist-manager' ); ?>" disabled>
 			</div>
 		</div>
+
+		<!-- Reuse the same mobile-friendly popup for demo -->
+		<script>
+		(function(){
+			if (!document.getElementById('bm-view-styles')) {
+				const style = document.createElement('style');
+				style.id = 'bm-view-styles';
+				style.textContent = `
+					#bm-view-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000; }
+					#bm-view-popup { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; padding: 20px;
+						box-shadow: 0 5px 15px rgba(0,0,0,0.3); max-width: 840px; width: 40vw; max-height: 80vh; overflow: auto; border-radius: 10px; z-index: 10001; }
+					#bm-view-popup pre { white-space: pre-wrap; word-break: break-word; margin: 0; }
+					#bm-view-popup .bm-close { margin-top: 12px; padding: 10px 16px; background: #007cba; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+					@media (max-width: 782px) {
+						#bm-view-popup { width: 92vw; padding: 16px; border-radius: 12px; }
+						#bm-view-popup pre { font-size: 13px; line-height: 1.4; }
+						#bm-view-popup .bm-close { width: 100%; }
+					}
+					body.bm-no-scroll { overflow: hidden !important; }
+				`;
+				document.head.appendChild(style);
+			}
+
+			function openPopup(raw) {
+				let content;
+				try { content = JSON.stringify(JSON.parse(raw || '{}'), null, 2); } catch (e) { content = raw || ''; }
+
+				const overlay = document.createElement('div'); overlay.id = 'bm-view-overlay';
+				const popup = document.createElement('div'); popup.id = 'bm-view-popup';
+				popup.setAttribute('role', 'dialog'); popup.setAttribute('aria-modal', 'true');
+				popup.setAttribute('aria-label', '<?php echo esc_js( __( 'Activity log details', 'wc-blacklist-manager' ) ); ?>');
+
+				const pre = document.createElement('pre'); pre.textContent = content;
+				const closeBtn = document.createElement('button'); closeBtn.type = 'button'; closeBtn.className = 'bm-close';
+				closeBtn.textContent = '<?php echo esc_js( __( 'Close', 'wc-blacklist-manager' ) ); ?>';
+
+				function removePopup(){ document.body.classList.remove('bm-no-scroll'); window.removeEventListener('keydown', onKeyDown);
+					popup.remove(); overlay.remove(); if (openPopup.lastTrigger && openPopup.lastTrigger.focus) openPopup.lastTrigger.focus(); }
+				function onKeyDown(e){ if (e.key === 'Escape'){ e.preventDefault(); removePopup(); } }
+
+				closeBtn.addEventListener('click', removePopup);
+				overlay.addEventListener('click', removePopup);
+				window.addEventListener('keydown', onKeyDown);
+
+				popup.append(pre, closeBtn); document.body.append(overlay, popup);
+				document.body.classList.add('bm-no-scroll'); closeBtn.focus();
+			}
+
+			document.addEventListener('DOMContentLoaded', function(){
+				document.querySelectorAll('.show-view-data').forEach(function(btn){
+					btn.addEventListener('click', function(){
+						openPopup.lastTrigger = this;
+						openPopup(this.getAttribute('data-view') || '{}');
+					});
+				});
+			});
+		})();
+		</script>
 	<?php endif; ?>
 </div>

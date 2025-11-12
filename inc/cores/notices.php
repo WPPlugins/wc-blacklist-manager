@@ -17,7 +17,7 @@ class WC_Blacklist_Manager_Notices {
 	public function display_notices() {
 		$this->review_notice();
 		$this->first_time_notice();
-		$this->ads_notice_advanced_accounts_plugin();
+		$this->bm_ads_notice();
 		$this->premium_update_notice(); 
 	}
 
@@ -101,42 +101,52 @@ class WC_Blacklist_Manager_Notices {
 		}
 	}
 
-	public function ads_notice_advanced_accounts_plugin() {
+	public function bm_ads_notice() {
 		$settings_instance = new WC_Blacklist_Manager_Settings();
 		$premium_active = $settings_instance->is_premium_active();
 		$woocommerce_active = class_exists( 'WooCommerce' );
 
 		$user_id = get_current_user_id();
+		$last_shown_time = get_user_meta( $user_id, 'blacklist_manager_premium_ads_time', true );
+        $current_time    = current_time( 'timestamp' );
+        $delay_seconds   = 30 * DAY_IN_SECONDS;
+
+        $should_show = false;
+
+		if ( ! $last_shown_time ) {
+            // Never seen before -> show now
+            $should_show = true;
+        } else {
+            $time_since = $current_time - (int) $last_shown_time;
+            if ( $time_since >= $delay_seconds ) {
+                $should_show = true;
+            }
+        }
 	  
-		// Check if user is administrator and notice hasn't been dismissed
-		if (!$premium_active && $woocommerce_active && current_user_can('administrator') && get_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_8925', true) !== 'yes') {
-		    echo '<div class="notice notice-info yobm-ads is-dismissible">
-				  <p><b>🚀 Blacklist Manager Premium — Total Fraud & Spam Defence for WooCommerce</b></p>
-					
-				  <p>
-					Unlock advanced blocking (Customer name & address), disposable email/phone & VPN detection, AI-driven bot shield, risk-score automation, multi-site blacklist sync, and forensic activity logs — everything you need to keep scammers out and revenue in.
-				  </p>
+		if ( $should_show ) {
+			// Check if user is administrator and notice hasn't been dismissed
+			if (!$premium_active && $woocommerce_active) {
+				echo '<div class="notice notice-info yobm-ads is-dismissible">
+					<p><b>🚀 Blacklist Manager Premium — Total Fraud & Spam Defence for WooCommerce</b></p>
+						
+					<p>
+						Unlock advanced blocking (Customer name & address), disposable email/phone & VPN detection, AI-driven bot shield, risk-score automation, multi-site blacklist sync, power payment protection, and forensic activity logs — everything you need to keep scammers out and revenue in.
+					</p>
 
-				  <p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" class="button-secondary">Dismiss</a> <a href="https://yoohw.com/product/woocommerce-blacklist-manager-premium/" class="button-primary">🌟 Unlock Premium Now</a></p>
-			    </div>';
-		}
+					<p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" class="button-secondary">Dismiss</a> <a href="https://yoohw.com/product/woocommerce-blacklist-manager-premium/" class="button-primary">🌟 Unlock Premium Now</a></p>
+					</div>';
+			}
 
-		if (!$premium_active && !$woocommerce_active && current_user_can('administrator') && get_user_meta($user_id, 'wc_blacklist_manager_for_forms_ads_notice_dismissed_7825', true) !== 'yes') {
-			echo '<div class="notice notice-info yobm-ads is-dismissible">
-				<p>🛡️ <strong>Protect Every Form Submission — Instantly</strong></p>
-				<p>Upgrade to <strong>Blacklist&nbsp;Manager&nbsp;Premium&nbsp;for Forms</strong> and unlock IP blocking, disposable-email & domain filters, automatic user blacklisting, linked up with powerful third party services, and more.</p>
-				<p>
-					<a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" style="margin-right:10px;">Dismiss</a>
-					<a href="https://yoohw.com/product/blacklist-manager-premium-for-forms/" target="_blank" class="button button-primary">Upgrade&nbsp;Now</a>
-				</p>
-			</div>';
-		}
-
-		if ($premium_active && current_user_can('administrator') && get_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_7325_pro', true) !== 'yes') {
-			echo '<div class="notice notice-info yobm-ads is-dismissible" style="display: none;">
-					<p><strong>Introducing Blacklist Connection!</strong> Easily link blacklists from multiple stores into one central system. <strong>Available now in version 1.6</strong>. Update today and boost your security! <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/settings/connection/" target="_blank"><strong>Learn More</strong></a></p>
-					<p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()">Dismiss</a></p>
+			if (!$premium_active && !$woocommerce_active) {
+				echo '<div class="notice notice-info yobm-ads is-dismissible">
+					<p>🛡️ <strong>Protect Every Form Submission — Instantly</strong></p>
+					<p>Upgrade to <strong>Blacklist&nbsp;Manager&nbsp;Premium&nbsp;for Forms</strong> and unlock IP blocking, disposable-email & domain filters, automatic user blacklisting, linked up with powerful third party services, and more.</p>
+					<p>
+						<a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" style="margin-right:10px;">Dismiss</a>
+						<a href="https://yoohw.com/product/blacklist-manager-premium-for-forms/" target="_blank" class="button button-primary">Upgrade&nbsp;Now</a>
+					</p>
 				</div>';
+			}
 		}
 	}
 
@@ -207,9 +217,9 @@ class WC_Blacklist_Manager_Notices {
 	public function dismiss_ads_notice() {
 		check_ajax_referer('dismiss_ads_notice_nonce', 'security');
 		$user_id = get_current_user_id();
-		update_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_8925', 'yes');
-		update_user_meta($user_id, 'wc_blacklist_manager_for_forms_ads_notice_dismissed_7825', 'yes');
-		update_user_meta($user_id, 'wc_blacklist_manager_ads_notice_dismissed_7325_pro', 'yes');
+		$current_time = current_time( 'timestamp' );
+
+        update_user_meta( $user_id, 'blacklist_manager_premium_ads_time', $current_time );
 	}
 }
 
@@ -232,7 +242,7 @@ class WC_Blacklist_Manager_Alert {
 	const SPIKE_TTL                = WEEK_IN_SECONDS;    // 0 = never auto-expire
 
 	public function __construct() {
-		add_action( 'woocommerce_order_status_changed', [ $this, 'track_order_streak' ], 10, 4 );
+		add_action( 'woocommerce_order_status_failed', [ $this, 'track_order_streak' ], 10, 1 );
 
 		add_action( 'admin_notices', [ $this, 'display_notices' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'conditionally_enqueue_inline_scripts' ] );
@@ -244,28 +254,25 @@ class WC_Blacklist_Manager_Alert {
 	 * Order Tracking
 	 * ======================================================= */
 
-	public function track_order_streak( $order_id, $old_status, $new_status, $order ) {
+	public function track_order_streak( $order_id ) {
 		$streak = (int) get_option( self::OPTION_FAIL_STREAK, 0 );
 		$times  = json_decode( (string) get_option( self::OPTION_FAIL_STREAK_TIME, '[]' ), true );
 		$times  = is_array( $times ) ? $times : [];
 
-		if ( 'failed' === $new_status ) {
-			$streak++;
-			$times[] = time();
+		$streak++;
+		$times[] = time();
 
-			// Arm ONCE when the spike episode starts (exactly when we hit the threshold).
-			if ( $streak === self::FAIL_THRESHOLD ) {
-				update_option( self::OPTION_SPIKE_ARMED, time(), false );
-			}
-		} elseif ( in_array( $new_status, [ 'processing', 'completed' ], true ) ) {
-			// A successful payment resets the rolling streak and window,
-			// but DOES NOT clear the spike flag (admin must resolve).
-			$streak = 0;
-			$times  = [];
+		// Arm ONCE when the spike episode starts
+		if ( $streak === self::FAIL_THRESHOLD ) {
+			update_option( self::OPTION_SPIKE_ARMED, time(), false );
 		}
 
 		update_option( self::OPTION_FAIL_STREAK, $streak, false );
-		update_option( self::OPTION_FAIL_STREAK_TIME, wp_json_encode( array_slice( $times, - self::MAX_TIMESTAMPS_STORED ) ), false );
+		update_option(
+			self::OPTION_FAIL_STREAK_TIME,
+			wp_json_encode( array_slice( $times, - self::MAX_TIMESTAMPS_STORED ) ),
+			false
+		);
 	}
 
 	/* =========================================================

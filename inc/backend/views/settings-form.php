@@ -211,6 +211,7 @@ if (!defined('ABSPATH')) {
 				<!-- Prevent Access -->
 				<tr>
 					<th scope="row">
+						<span class="dashicons dashicons-admin-site premium-text"></span>
 						<label class="premium-text"><?php echo esc_html__('Country prevention', 'wc-blacklist-manager'); ?></label>
 					</th>
 					<td>
@@ -220,7 +221,6 @@ if (!defined('ABSPATH')) {
 				</tr>
 				<tr>
 					<th scope="row">
-						<span class="dashicons dashicons-admin-site label_child premium-text"></span>
 						<label class="premium-text"><?php esc_html_e('Select countries', 'wc-blacklist-manager'); ?></label>
 					</th>
 					<td>
@@ -230,7 +230,6 @@ if (!defined('ABSPATH')) {
 				</tr>
 				<tr>
 					<th scope="row">
-						<span class="dashicons dashicons-admin-site label_child premium-text"></span>
 						<label class="premium-text"><?php echo esc_html__('Access action', 'wc-blacklist-manager'); ?></label>
 					</th>
 					<td>
@@ -304,6 +303,16 @@ if (!defined('ABSPATH')) {
 						<label for="domain_blocking_enabled"><?php echo esc_html__('Enable email domain blocking', 'wc-blacklist-manager'); ?></label>
 					</td>
 				</tr>
+				<tr id="domain_top_level_domains_row">
+					<th scope="row">
+						<span class="dashicons dashicons-admin-site label_child premium-text"></span>
+						<label class="premium-text"><?php esc_html_e('Top-level domains', 'wc-blacklist-manager'); ?></label>
+					</th>
+					<td>
+						<input type="text" class="regular-text" disabled/>
+						<p class="premium-text"><?php echo esc_html__('Type a TLD and press Space or comma. Examples: .abc, .xyz', 'wc-blacklist-manager'); ?></p>
+					</td>
+				</tr>
 				<?php if ($woocommerce_active): ?>
 					<tr id="domain_blocking_action_row" style="<?php echo ($settings['domain_blocking_enabled']) ? '' : 'display: none;'; ?>">
 						<th scope="row">
@@ -364,7 +373,7 @@ if (!defined('ABSPATH')) {
 						<td>
 							<input type="checkbox" id="enable_user_blocking" name="enable_user_blocking" value="1" <?php checked($settings['enable_user_blocking']); ?>>
 							<label for="enable_user_blocking"><?php echo esc_html__('Block user when add to blocklist the order placed by that user', 'wc-blacklist-manager'); ?></label>
-							<p class="premium-text"><?php echo esc_html__('Users can be blocked or unblocked through different methods.', 'wc-blacklist-manager-premium'); ?><a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a></p>
+							<p class="premium-text"><?php echo esc_html__('Users can be blocked or unblocked through different methods by upgrade to Premium.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/blacklist-management/user-blocking/" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a><a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a></p>
 						</td>
 					</tr>
 				</table>
@@ -380,7 +389,7 @@ if (!defined('ABSPATH')) {
 						<td>
 							<input type="checkbox" disabled>
 							<label class="premium-text"><?php echo esc_html__('Enable user blocking', 'wc-blacklist-manager'); ?></label><a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
-							<p class="premium-text"><?php echo esc_html__('Users can be blocked or unblocked through different methods.', 'wc-blacklist-manager-premium'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/blacklist-management/user-blocking/" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager-premium'); ?></a></p>
+							<p class="premium-text"><?php echo esc_html__('Users can be blocked or unblocked through different methods.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/blacklist-management/user-blocking/" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 						</td>
 					</tr>
 				</table>
@@ -429,6 +438,7 @@ if (!defined('ABSPATH')) {
 					});
 
 					var domainBlockingEnabledCheckbox = document.getElementById('domain_blocking_enabled');
+					var domainTopLevelDomainsRow = document.getElementById('domain_top_level_domains_row');
 					<?php if ($woocommerce_active): ?>
 						var domainBlockingActionRow = document.getElementById('domain_blocking_action_row');
 					<?php endif; ?>
@@ -438,6 +448,7 @@ if (!defined('ABSPATH')) {
 
 					domainBlockingEnabledCheckbox.addEventListener('change', function () {
 						var isChecked = this.checked;
+						toggleDisplay(domainTopLevelDomainsRow, this.checked);
 						<?php if ($woocommerce_active): ?>
 							toggleDisplay(domainBlockingActionRow, this.checked);
 						<?php endif; ?>
@@ -643,7 +654,7 @@ if (!defined('ABSPATH')) {
 						</th>
 						<td>
 							<input type="checkbox" disabled>
-							<label class="premium-text"><?php echo esc_html__('Action if the Address Verification Service checks are not pass', 'wc-blacklist-manager'); ?> <a href="https://stripe.com/resources/more/what-is-address-verification-service" target="_blank"><?php esc_html_e('Know more about AVS?', 'wc-blacklist-manager'); ?></a></label>
+							<label class="premium-text"><?php echo esc_html__('Action if the Address Verification Service checks are not pass', 'wc-blacklist-manager'); ?> <a href="https://stripe.com/resources/more/what-is-address-verification-service" target="_blank"><?php esc_html_e('Learn more about AVS?', 'wc-blacklist-manager'); ?></a></label>
 								<p class="premium-text"><?php echo esc_html__('Take appropriate action if the Address Verification Service (AVS) checks fail, such as flagging the order for review.', 'wc-blacklist-manager'); ?></p>
 						</td>
 					</tr>

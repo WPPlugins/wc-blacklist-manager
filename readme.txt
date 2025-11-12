@@ -4,8 +4,8 @@ Tags: blacklist customers, spam prevention, fraud prevention, woocommerce anti f
 Requires at least: 6.3
 Tested up to: 6.8
 WC tested up to: 10.3
-Requires PHP: 7.4
-Stable tag: 2.1.2
+Requires PHP: 7.2
+Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,11 @@ A: There is no set limit within the plugin, but practical limitations depend on 
 A: No, the plugin is optimized for performance. It performs blacklist checks efficiently and only at appropriate times (like form submission or checkout), so it won’t noticeably impact your site speed.
 
 == Changelog ==
+
+= 2.1.3 (Nov 12, 2025) =
+* Update: The dashboard now performs smoothly on mobile devices.
+* Update: Replaced the activity log table with `WP_List_Table` for better performance, especially on mobile.
+* Update: Added new styles to make the activity log table look nicer.
 
 = 2.1.2 (Oct 28, 2025) =
 * Update: Do not appear the blacklist actions for subscription orders.

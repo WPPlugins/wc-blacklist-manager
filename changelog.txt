@@ -2,6 +2,11 @@
 
 == Changelog ==
 
+= 2.1.3 (Nov 12, 2025) =
+* Update: The dashboard now performs smoothly on mobile devices.
+* Update: Replaced the activity log table with `WP_List_Table` for better performance, especially on mobile.
+* Update: Added new styles to make the activity log table look nicer.
+
 = 2.1.2 (Oct 28, 2025) =
 * Update: Do not appear the blacklist actions for subscription orders.
 * Fix: Did not add the order note during add the customer to the suspect list.

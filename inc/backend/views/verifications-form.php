@@ -86,7 +86,7 @@ if (!defined('ABSPATH')) {
 							<label for="email_verification_real_time_validate"><?php echo esc_html__('Enable real-time automatic email address validation on the register page', 'wc-blacklist-manager'); ?></label>
 						<?php endif; ?>
 
-						<p class="description"><?php echo esc_html__('Avoid bounces, spam complaints, spam traps, or wrong types in the email address field by mistake.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/email-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+						<p class="description"><?php echo esc_html__('Avoid bounces, spam complaints, spam traps, or wrong types in the email address field by mistake.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/email-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 					</td>
 				</tr>
 			<?php endif; ?>
@@ -99,7 +99,7 @@ if (!defined('ABSPATH')) {
 					<td>
 						<input type="checkbox" disabled>
 						<label class="premium-text"><?php echo esc_html__('Enable real-time automatic email address validation on the register and checkout pages', 'wc-blacklist-manager'); ?></label> <a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
-						<p class="premium-text"><?php echo esc_html__('Avoid bounces, spam complaints, spam traps, or wrong types in the email address field by mistake.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/email-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+						<p class="premium-text"><?php echo esc_html__('Avoid bounces, spam complaints, spam traps, or wrong types in the email address field by mistake.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/email-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 					</td>
 				</tr>
 			<?php endif; ?>
@@ -113,9 +113,9 @@ if (!defined('ABSPATH')) {
 						<input type="checkbox" id="email_verification_disposable" name="email_verification_disposable" value="1" <?php checked(!empty($data['email_verification_disposable'])); ?>>
 						<label for="email_verification_disposable"><?php echo esc_html__('Enable detection and blocking the disposable email address', 'wc-blacklist-manager'); ?></label>
 						<?php if ($woocommerce_active): ?>
-							<p class="description"><?php echo esc_html__('Prevent the disposable email to checkout, register, and comment/review.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+							<p class="description"><?php echo esc_html__('Prevent the disposable email to checkout, register, and comment/review.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/email-verification/#disposable_email" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 						<?php else: ?>
-							<p class="description"><?php echo esc_html__('Prevent the disposable email address to register, and comment.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+							<p class="description"><?php echo esc_html__('Prevent the disposable email address to register, and comment.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/email-verification/#disposable_email" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 						<?php endif; ?>
 					</td>
 				</tr>
@@ -130,9 +130,9 @@ if (!defined('ABSPATH')) {
 						<input type="checkbox" disabled>
 						<label class="premium-text"><?php echo esc_html__('Enable detection and blocking the disposable email address', 'wc-blacklist-manager'); ?></label> <a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
 						<?php if ($woocommerce_active): ?>
-							<p class="premium-text"><?php echo esc_html__('Prevent the disposable email to checkout, register, and comment/review.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+							<p class="premium-text"><?php echo esc_html__('Prevent the disposable email to checkout, register, and comment/review.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/email-verification/#disposable_email" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 						<?php else: ?>
-							<p class="premium-text"><?php echo esc_html__('Prevent the disposable email address to register, and comment.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+							<p class="premium-text"><?php echo esc_html__('Prevent the disposable email address to register, and comment.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/email-verification/#disposable_email" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 						<?php endif; ?>
 					</td>
 				</tr>
@@ -316,7 +316,7 @@ if (!defined('ABSPATH')) {
 						<td>
 							<input type="checkbox" id="phone_verification_real_time_validate" name="phone_verification_real_time_validate" value="1" <?php checked(!empty($data['phone_verification_real_time_validate'])); ?>>
 							<label for="phone_verification_real_time_validate"><?php echo esc_html__('Enable real-time automatic phone number format validation on the checkout page', 'wc-blacklist-manager'); ?></label>
-							<p class="description"><?php echo esc_html__('Avoid wrong types by mistake, automatically corrected in the phone number field.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/phone-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></p>
+							<p class="description"><?php echo esc_html__('Avoid wrong types by mistake, automatically corrected in the phone number field.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/phone-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></p>
 						</td>
 					</tr>
 					<tr id="phone_verification_format_validate_row" style="<?php echo (!empty($data['phone_verification_real_time_validate'])) ? '' : 'display: none;'; ?>">
@@ -339,7 +339,33 @@ if (!defined('ABSPATH')) {
 						<td>
 							<input type="checkbox" disabled>
 							<label class="premium-text"><?php echo esc_html__('Enable real-time automatic phone number format validation on the checkout page', 'wc-blacklist-manager'); ?></label> <a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
-							<p class="premium-text"><?php echo esc_html__('Avoid wrong types by mistake, automatically corrected in the phone number field.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/phone-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+							<p class="premium-text"><?php echo esc_html__('Avoid wrong types by mistake, automatically corrected in the phone number field.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/phone-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
+						</td>
+					</tr>
+				<?php endif; ?>
+				<?php if ($premium_active): ?>
+					<tr>
+						<th scope="row">
+							<span class="dashicons dashicons-cart"></span>
+							<label for="phone_verification_disposable"><?php echo esc_html__('Disposable phone', 'wc-blacklist-manager'); ?></label>
+						</th>
+						<td>
+							<input type="checkbox" id="phone_verification_disposable" name="phone_verification_disposable" value="1" <?php checked(!empty($data['phone_verification_disposable'])); ?>>
+							<label for="phone_verification_disposable"><?php echo esc_html__('Enable detection and blocking the disposable phone number', 'wc-blacklist-manager'); ?></label>
+							<p class="description"><?php echo esc_html__('Prevent the disposable phone to place an order at the checkout page.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/phone-verification/#disposable_phone" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
+						</td>
+					</tr>
+				<?php endif; ?>
+				<?php if (!$premium_active): ?>
+					<tr>
+						<th scope="row">
+							<span class="dashicons dashicons-cart premium-text"></span>
+							<label class="premium-text"><?php echo esc_html__('Disposable phone', 'wc-blacklist-manager'); ?></label>
+						</th>
+						<td>
+							<input type="checkbox" disabled>
+							<label class="premium-text"><?php echo esc_html__('Enable detection and blocking the disposable phone number', 'wc-blacklist-manager'); ?></label> <a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
+							<p class="premium-text"><?php echo esc_html__('Prevent the disposable phone to place an order at the checkout page.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/phone-verification/#disposable_phone" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 						</td>
 					</tr>
 				<?php endif; ?>
@@ -353,32 +379,6 @@ if (!defined('ABSPATH')) {
 							<input type="checkbox" id="phone_verification_country_code_disabled" name="phone_verification_country_code_disabled" value="1" <?php checked(!empty($data['phone_verification_country_code_disabled'])); ?>>
 							<label for="phone_verification_country_code_disabled"><?php echo esc_html__('Disable the country code dropdown on the checkout page', 'wc-blacklist-manager'); ?></label>
 							<p class="description"><?php echo esc_html__('The country code will be excluded from the phone number for the blacklist, verified list, and orders.', 'wc-blacklist-manager'); ?></p>
-						</td>
-					</tr>
-				<?php endif; ?>
-				<?php if ($premium_active): ?>
-					<tr>
-						<th scope="row">
-							<span class="dashicons dashicons-cart"></span>
-							<label for="phone_verification_disposable"><?php echo esc_html__('Disposable phone', 'wc-blacklist-manager'); ?></label>
-						</th>
-						<td>
-							<input type="checkbox" id="phone_verification_disposable" name="phone_verification_disposable" value="1" <?php checked(!empty($data['phone_verification_disposable'])); ?>>
-							<label for="phone_verification_disposable"><?php echo esc_html__('Enable detection and blocking the disposable phone number', 'wc-blacklist-manager'); ?></label>
-							<p class="description"><?php echo esc_html__('Prevent the disposable phone to place an order at the checkout page.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
-						</td>
-					</tr>
-				<?php endif; ?>
-				<?php if (!$premium_active): ?>
-					<tr>
-						<th scope="row">
-							<span class="dashicons dashicons-cart premium-text"></span>
-							<label class="premium-text"><?php echo esc_html__('Disposable phone', 'wc-blacklist-manager'); ?></label>
-						</th>
-						<td>
-							<input type="checkbox" disabled>
-							<label class="premium-text"><?php echo esc_html__('Enable detection and blocking the disposable phone number', 'wc-blacklist-manager'); ?></label> <a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
-							<p class="premium-text"><?php echo esc_html__('Prevent the disposable phone to place an order at the checkout page.', 'wc-blacklist-manager'); ?> <a href="#" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
 						</td>
 					</tr>
 				<?php endif; ?>
@@ -402,7 +402,7 @@ if (!defined('ABSPATH')) {
 						<td>
 							<input type="checkbox" id="name_verification_auto_capitalization" name="name_verification_auto_capitalization" value="1" <?php checked(!empty($data['name_verification_auto_capitalization'])); ?>>
 							<label for="name_verification_auto_capitalization"><?php echo esc_html__('Enable automatic capitalization of the customer first and last name', 'wc-blacklist-manager'); ?></label>
-							<p class="description"><?php echo esc_html__('It will be auto-capitalized on the customer name on the checkout and edit account pages.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+							<p class="description"><?php echo esc_html__('It will be auto-capitalized on the customer name on the checkout and edit account pages.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 						</td>
 					</tr>
 					<tr>
@@ -413,7 +413,7 @@ if (!defined('ABSPATH')) {
 						<td>
 							<input type="checkbox" id="name_verification_real_time_validate" name="name_verification_real_time_validate" value="1" <?php checked(!empty($data['name_verification_real_time_validate'])); ?>>
 							<label for="name_verification_real_time_validate"><?php echo esc_html__('Enable real-time automatic customer name format validation on the checkout page', 'wc-blacklist-manager'); ?></label>
-							<p class="description"><?php echo esc_html__('Avoid meaningless, spammy names in the first and last name fields.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification#real-time-validation" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></p>
+							<p class="description"><?php echo esc_html__('Avoid meaningless, spammy names in the first and last name fields.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification#real-time-validation" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></p>
 						</td>
 					</tr>
 					<tr id="name_verification_format_validate_row" style="<?php echo (!empty($data['name_verification_real_time_validate'])) ? '' : 'display: none;'; ?>">
@@ -436,7 +436,7 @@ if (!defined('ABSPATH')) {
 						<td>
 							<input type="checkbox" disabled>
 							<label class="premium-text"><?php echo esc_html__('Enable automatic capitalization of the customer first and last name', 'wc-blacklist-manager'); ?></label> <a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
-							<p class="premium-text"><?php echo esc_html__('It will be auto-capitalized on the customer name on the checkout and edit account pages.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+							<p class="premium-text"><?php echo esc_html__('It will be auto-capitalized on the customer name on the checkout and edit account pages.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 						</td>
 					</tr>
 					<tr>
@@ -447,7 +447,7 @@ if (!defined('ABSPATH')) {
 						<td>
 							<input type="checkbox" disabled>
 							<label class="premium-text"><?php echo esc_html__('Enable real-time automatic customer name format validation on the checkout page', 'wc-blacklist-manager'); ?></label> <a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
-							<p class="premium-text"><?php echo esc_html__('Avoid meaningless, spammy names in the first and last name fields.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Know more', 'wc-blacklist-manager'); ?></a></p>
+							<p class="premium-text"><?php echo esc_html__('Avoid meaningless, spammy names in the first and last name fields.', 'wc-blacklist-manager'); ?> <a href="https://yoohw.com/docs/woocommerce-blacklist-manager/verifications/name-verification/#real-time-validation" target="_blank"><?php echo esc_html__('Learn more', 'wc-blacklist-manager'); ?></a></p>
 						</td>
 					</tr>
 				<?php endif; ?>
