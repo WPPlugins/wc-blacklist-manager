@@ -1,0 +1,410 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Hook global blacklist checks into new orders (classic + blocks checkout),
+ * controlled by:
+ *
+ * - wc_blacklist_enable_global_blacklist (1 = enabled)
+ * - wc_blacklist_global_blacklist_decision_mode:
+ *      light    → notes only
+ *      moderate → notes + status changes
+ *      strict   → notes + status changes + hard block at checkout for "block"
+ */
+final class YOGB_BM_Check_Orders {
+
+	const META_DECISION = '_yogb_gbl_decision';
+	const META_TIER     = '_yogb_gbl_tier';
+	const META_REASONS  = '_yogb_gbl_reasons';
+	const META_RAW      = '_yogb_gbl_raw';
+
+	/**
+	 * Bootstrap.
+	 */
+	public static function init() : void {
+
+		// Only run if global blacklist feature is enabled.
+		$enabled = (int) get_option( 'wc_blacklist_enable_global_blacklist', 0 );
+		if ( 1 !== $enabled ) {
+			return;
+		}
+
+		$mode = self::get_decision_mode();
+
+		// Classic checkout (shortcode / PHP form).
+		add_action(
+			'woocommerce_checkout_order_processed',
+			[ __CLASS__, 'maybe_run_global_check' ],
+			20,
+			3
+		);
+
+		// Blocks / Store API checkout (HPOS-safe).
+		add_action(
+			'woocommerce_store_api_checkout_order_processed',
+			[ __CLASS__, 'maybe_run_global_check' ],
+			20,
+			1
+		);
+
+		// Extra strict behavior: prevent placing order for block decisions.
+		if ( 'strict' === $mode ) {
+
+			// Classic checkout pre-validation: add checkout error on "block".
+			add_action(
+				'woocommerce_after_checkout_validation',
+				[ __CLASS__, 'validate_classic_strict' ],
+				20,
+				2
+			);
+
+			// Store API / Blocks: run check during checkout and throw on "block".
+			add_action(
+				'woocommerce_store_api_checkout_update_order_meta',
+				[ __CLASS__, 'validate_store_api_strict' ],
+				20,
+				1
+			);
+		}
+	}
+
+	/**
+	 * Get decision mode: light | moderate | strict
+	 */
+	private static function get_decision_mode() : string {
+		$mode = get_option( 'wc_blacklist_global_blacklist_decision_mode', 'light' );
+		$mode = is_string( $mode ) ? strtolower( trim( $mode ) ) : 'light';
+
+		if ( ! in_array( $mode, [ 'light', 'moderate', 'strict' ], true ) ) {
+			$mode = 'light';
+		}
+
+		return $mode;
+	}
+
+	/**
+	 * STRICT MODE (classic checkout):
+	 * Validate before the order is created. If decision is "block", add an error
+	 * and prevent the order from being placed.
+	 *
+	 * @param array              $fields
+	 * @param WP_Error|WC_Errors $errors
+	 */
+	public static function validate_classic_strict( $fields, $errors ) : void {
+		if ( ! class_exists( 'YOGB_BM_Check' ) ) {
+			return;
+		}
+
+		// Double-check feature + mode in case options changed mid-request.
+		$enabled = (int) get_option( 'wc_blacklist_enable_global_blacklist', 0 );
+		if ( 1 !== $enabled || 'strict' !== self::get_decision_mode() ) {
+			return;
+		}
+
+		$order = self::build_ephemeral_order_from_fields( (array) $fields );
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		$resp     = YOGB_BM_Check::check_order( $order );
+		$decision = YOGB_BM_Check::get_overall_decision( $resp );
+
+		if ( 'block' === $decision ) {
+			$message = __(
+				'Your order cannot be placed at this time due to our fraud protection rules. Please contact the store owner for assistance.',
+				'wc-blacklist-manager'
+			);
+
+			if ( is_object( $errors ) && method_exists( $errors, 'add' ) ) {
+				$errors->add( 'yogb_gbl_blocked', $message );
+			} else {
+				// Fallback, just in case.
+				wc_add_notice( $message, 'error' );
+			}
+		}
+	}
+
+	/**
+	 * Build a temporary WC_Order object from checkout fields for strict validation.
+	 * This order is NOT saved; it only exists so we can reuse YOGB_BM_Check::check_order().
+	 */
+	private static function build_ephemeral_order_from_fields( array $fields ) : ?WC_Order {
+		if ( ! class_exists( 'WC_Order' ) ) {
+			return null;
+		}
+
+		$order = new WC_Order();
+
+		// Billing.
+		if ( isset( $fields['billing_first_name'] ) ) {
+			$order->set_billing_first_name( wc_clean( $fields['billing_first_name'] ) );
+		}
+		if ( isset( $fields['billing_last_name'] ) ) {
+			$order->set_billing_last_name( wc_clean( $fields['billing_last_name'] ) );
+		}
+		if ( isset( $fields['billing_email'] ) ) {
+			$order->set_billing_email( sanitize_email( $fields['billing_email'] ) );
+		}
+		if ( isset( $fields['billing_phone'] ) ) {
+			$order->set_billing_phone( wc_clean( $fields['billing_phone'] ) );
+		}
+		if ( isset( $fields['billing_address_1'] ) ) {
+			$order->set_billing_address_1( wc_clean( $fields['billing_address_1'] ) );
+		}
+		if ( isset( $fields['billing_address_2'] ) ) {
+			$order->set_billing_address_2( wc_clean( $fields['billing_address_2'] ) );
+		}
+		if ( isset( $fields['billing_city'] ) ) {
+			$order->set_billing_city( wc_clean( $fields['billing_city'] ) );
+		}
+		if ( isset( $fields['billing_state'] ) ) {
+			$order->set_billing_state( wc_clean( $fields['billing_state'] ) );
+		}
+		if ( isset( $fields['billing_postcode'] ) ) {
+			$order->set_billing_postcode( wc_clean( $fields['billing_postcode'] ) );
+		}
+		if ( isset( $fields['billing_country'] ) ) {
+			$order->set_billing_country( wc_clean( $fields['billing_country'] ) );
+		}
+
+		// Shipping (if provided).
+		if ( isset( $fields['ship_to_different_address'] ) && $fields['ship_to_different_address'] ) {
+			if ( isset( $fields['shipping_first_name'] ) ) {
+				$order->set_shipping_first_name( wc_clean( $fields['shipping_first_name'] ) );
+			}
+			if ( isset( $fields['shipping_last_name'] ) ) {
+				$order->set_shipping_last_name( wc_clean( $fields['shipping_last_name'] ) );
+			}
+			if ( isset( $fields['shipping_address_1'] ) ) {
+				$order->set_shipping_address_1( wc_clean( $fields['shipping_address_1'] ) );
+			}
+			if ( isset( $fields['shipping_address_2'] ) ) {
+				$order->set_shipping_address_2( wc_clean( $fields['shipping_address_2'] ) );
+			}
+			if ( isset( $fields['shipping_city'] ) ) {
+				$order->set_shipping_city( wc_clean( $fields['shipping_city'] ) );
+			}
+			if ( isset( $fields['shipping_state'] ) ) {
+				$order->set_shipping_state( wc_clean( $fields['shipping_state'] ) );
+			}
+			if ( isset( $fields['shipping_postcode'] ) ) {
+				$order->set_shipping_postcode( wc_clean( $fields['shipping_postcode'] ) );
+			}
+			if ( isset( $fields['shipping_country'] ) ) {
+				$order->set_shipping_country( wc_clean( $fields['shipping_country'] ) );
+			}
+		}
+
+		// IP address.
+		if ( function_exists( 'WC_Geolocation' ) ) {
+			$order->set_customer_ip_address( WC_Geolocation::get_ip_address() );
+		} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$order->set_customer_ip_address( wc_clean( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) ); // phpcs:ignore
+		}
+
+		return $order;
+	}
+
+	/**
+	 * STRICT MODE (blocks checkout):
+	 * Run the check during Store API checkout and throw an exception if "block".
+	 * This prevents the order from being placed.
+	 *
+	 * @param WC_Order $order
+	 *
+	 * @throws Exception When order is blocked.
+	 */
+	public static function validate_store_api_strict( $order ) : void {
+		if ( ! class_exists( 'YOGB_BM_Check' ) ) {
+			return;
+		}
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		$enabled = (int) get_option( 'wc_blacklist_enable_global_blacklist', 0 );
+		if ( 1 !== $enabled || 'strict' !== self::get_decision_mode() ) {
+			return;
+		}
+
+		$resp     = YOGB_BM_Check::check_order( $order );
+		$decision = YOGB_BM_Check::get_overall_decision( $resp );
+
+		if ( 'block' === $decision ) {
+			$message = __(
+				'Your order cannot be placed at this time due to our fraud protection rules. Please contact the store owner for assistance.',
+				'wc-blacklist-manager'
+			);
+			// Throwing a generic Exception here is supported by Store API examples.
+			throw new Exception( $message );
+		}
+	}
+
+	/**
+	 * Run the global blacklist check for a newly created order
+	 * (classic + blocks) and apply decision according to mode.
+	 *
+	 * Classic checkout:
+	 *   maybe_run_global_check( int $order_id, array $posted_data, WC_Order $order )
+	 *
+	 * Blocks checkout:
+	 *   maybe_run_global_check( WC_Order $order )
+	 *
+	 * @param mixed      $order_or_id  Order ID (classic) or WC_Order (blocks).
+	 * @param array      $posted_data  Classic checkout POST data (unused).
+	 * @param WC_Order   $legacy_order Classic order object (when provided).
+	 */
+	public static function maybe_run_global_check( $order_or_id, $posted_data = [], $legacy_order = null ) : void {
+		if ( ! class_exists( 'YOGB_BM_Check' ) ) {
+			return;
+		}
+
+		// Re-check feature flag in case it changed.
+		$enabled = (int) get_option( 'wc_blacklist_enable_global_blacklist', 0 );
+		if ( 1 !== $enabled ) {
+			return;
+		}
+
+		$mode     = self::get_decision_mode();
+		$order    = null;
+		$order_id = 0;
+
+		// Blocks / Store API: first param is WC_Order.
+		if ( $order_or_id instanceof WC_Order ) {
+			$order    = $order_or_id;
+			$order_id = $order->get_id();
+
+		// Classic checkout: first param is order ID, third is WC_Order.
+		} else {
+			$order_id = (int) $order_or_id;
+
+			if ( $legacy_order instanceof WC_Order ) {
+				$order = $legacy_order;
+			} elseif ( $order_id > 0 ) {
+				$order = wc_get_order( $order_id );
+			}
+		}
+
+		if ( ! $order || ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		// Run the check via your client.
+		$resp      = YOGB_BM_Check::check_order( $order );
+		$decision  = YOGB_BM_Check::get_overall_decision( $resp ); // allow | challenge | block
+		$reasons   = YOGB_BM_Check::get_reasons( $resp );
+		$tier      = isset( $resp['tier'] ) ? (string) $resp['tier'] : '';
+		$http_code = isset( $resp['code'] ) ? (int) $resp['code'] : 0;
+
+		// Persist meta for later use / UI.
+		$order->update_meta_data( self::META_DECISION, $decision );
+		$order->update_meta_data( self::META_TIER, $tier );
+
+		if ( ! empty( $reasons ) ) {
+			$order->update_meta_data( self::META_REASONS, $reasons );
+		}
+
+		if ( isset( $resp['body'] ) && $resp['body'] !== '' ) {
+			$order->update_meta_data( self::META_RAW, wp_trim_words( $resp['body'], 80 ) );
+		}
+
+		// Handle local rate-limit explicitly.
+		if ( ! $resp['ok'] && 429 === $http_code ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: tier, 2: HTTP status code */
+					__( 'YoOhw Global Blacklist check skipped: monthly limit exceeded for tier "%1$s" (HTTP %2$d).', 'wc-blacklist-manager' ),
+					$tier ?: 'free',
+					$http_code
+				)
+			);
+			$order->save();
+			return;
+		}
+
+		// If check failed for other reasons, just log and allow.
+		if ( ! $resp['ok'] ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: HTTP status code */
+					__( 'YoOhw Global Blacklist check could not be completed (HTTP %1$d). Order allowed by default.', 'wc-blacklist-manager' ),
+					$http_code
+				)
+			);
+			$order->save();
+			return;
+		}
+
+		// Valid response; apply decision per mode.
+		self::apply_decision_to_order( $order, $decision, $reasons, $tier, $mode );
+		$order->save();
+	}
+
+	/**
+	 * Map global decision to WooCommerce order status / notes.
+	 *
+	 * Decision: 'allow' | 'challenge' | 'block'
+	 * Mode:     'light' | 'moderate' | 'strict'
+	 */
+	private static function apply_decision_to_order( WC_Order $order, string $decision, array $reasons, string $tier, string $mode ) : void {
+
+		$note_lines   = [];
+		$note_lines[] = sprintf(
+			/* translators: 1: decision, 2: tier */
+			__( 'YoOhw Global Blacklist decision: %1$s (tier: %2$s).', 'wc-blacklist-manager' ),
+			$decision,
+			$tier ?: 'free'
+		);
+
+		if ( ! empty( $reasons ) ) {
+			$note_lines[] = __( 'Reasons:', 'wc-blacklist-manager' );
+			foreach ( $reasons as $r ) {
+				$note_lines[] = ' - ' . $r;
+			}
+		}
+
+		$note = implode( "\n", $note_lines );
+
+		// LIGHT: note only, never change status.
+		if ( 'light' === $mode ) {
+			$order->add_order_note( $note );
+			return;
+		}
+
+		// MODERATE / STRICT: status changes allowed.
+		switch ( $decision ) {
+			case 'block':
+				// In strict mode, block is already handled pre-checkout where possible,
+				// but we still cancel here as a safety net.
+				$order->set_status(
+					'cancelled',
+					__( 'Order cancelled: blocked by YoOhw Global Blacklist.', 'wc-blacklist-manager' )
+				);
+				$order->add_order_note( $note );
+				$order->update_meta_data( '_yogb_gbl_blocked', '1' );
+				break;
+
+			case 'challenge':
+				// Put order on-hold for manual review (both moderate + strict).
+				if ( $order->has_status( [ 'pending', 'processing' ] ) ) {
+					$order->set_status(
+						'on-hold',
+						__( 'Order placed on hold: requires review by YoOhw Global Blacklist.', 'wc-blacklist-manager' )
+					);
+				}
+				$order->add_order_note( $note );
+				$order->update_meta_data( '_yogb_gbl_challenged', '1' );
+				break;
+
+			case 'allow':
+			default:
+				$order->add_order_note( $note );
+				break;
+		}
+	}
+
+}
+
+YOGB_BM_Check_Orders::init();

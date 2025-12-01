@@ -158,7 +158,7 @@ if ( ! class_exists( 'YoOhw_News' ) ) {
 		* Show only latest notice in admin_notices
 		* ------------------------------------------------------------ */
 		public function maybe_show_latest_notice() {
-			if ( ! current_user_can( 'administrator' ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 			

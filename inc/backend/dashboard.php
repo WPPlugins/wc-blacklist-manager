@@ -22,6 +22,7 @@ class WC_Blacklist_Manager_Dashboard {
 
 	public function init_hooks() {
 		add_action('admin_menu', array($this, 'add_admin_menus'));
+		add_action('admin_post_enable_global_blacklist', array($this, 'handle_enable_global_blacklist'));
 		add_action('admin_post_handle_bulk_action', array($this, 'handle_bulk_action_callback'));
 		add_action('admin_post_handle_bulk_action_address', array($this, 'handle_bulk_action_address_callback'));
 		add_action('admin_post_add_ip_address_action', array($this, 'handle_add_ip_address'));
@@ -35,7 +36,7 @@ class WC_Blacklist_Manager_Dashboard {
 		$premium_active = $settings_instance->is_premium_active();
 		
 		$user_has_permission = false;
-			if ($premium_active) {
+		if ($premium_active) {
 			$allowed_roles = get_option('wc_blacklist_dashboard_permission', []);
 			if (is_array($allowed_roles) && !empty($allowed_roles)) {
 				foreach ($allowed_roles as $role) {
@@ -162,6 +163,30 @@ class WC_Blacklist_Manager_Dashboard {
 
 		// Clear the message after displaying it
 		unset($_SESSION['wc_blacklist_manager_messages']);
+	}
+
+	public function handle_enable_global_blacklist() {
+		// Capability check
+		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to perform this action.', 'wc-blacklist-manager' ) );
+		}
+
+		// Nonce check
+		check_admin_referer( 'enable_global_blacklist' );
+
+		// Set the option to "1"
+		update_option( 'wc_blacklist_enable_global_blacklist', '1' );
+
+		// "Refresh" the page: redirect back to where the request came from
+		$redirect = wp_get_referer();
+
+		if ( ! $redirect ) {
+			// Very rare case, but keep a safe fallback
+			$redirect = admin_url();
+		}
+
+		wp_safe_redirect( $redirect );
+		exit;
 	}
 
 	private function handle_search() {

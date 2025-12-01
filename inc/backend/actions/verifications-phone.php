@@ -203,6 +203,9 @@ class WC_Blacklist_Manager_Verifications_Verify_Phone {
 	}
 
 	private function send_verification_code($phone) {
+		$settings_instance = new WC_Blacklist_Manager_Settings();
+		$premium_active = $settings_instance->is_premium_active();
+
 		$verification_settings = get_option('wc_blacklist_phone_verification', [
 			'code_length' => 4
 		]);
@@ -229,12 +232,10 @@ class WC_Blacklist_Manager_Verifications_Verify_Phone {
 		$service = get_option( 'yoohw_sms_service', 'yo_credits' );
 		if ( $service === 'yo_credits' ) {
 			$this->send_verification_sms($phone, $verification_code);
-		} elseif ( $service === 'twilio' ) {
+		} elseif ( $service === 'twilio' && $premium_active ) {
 			WC_Blacklist_Manager_Premium_Verifications_Service::send_verification_sms_twilio($phone, $verification_code);
-		} elseif ($service === 'textmagic') {
+		} elseif ($service === 'textmagic' && $premium_active) {
 			WC_Blacklist_Manager_Premium_Verifications_Service::send_verification_sms_textmagic($phone, $verification_code);
-		} elseif ($service === 'blackleaf') {
-			WC_Blacklist_Manager_Premium_Verifications_Service::send_verification_sms_blackleaf($phone, $verification_code);
 		}
 	}
 

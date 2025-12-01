@@ -28,7 +28,10 @@ class WC_Blacklist_Manager_DB {
         $this->install_count_options();
         $this->create_trigger();
         $this->create_delete_trigger();
-		WC_Blacklist_Manager_Push_Subscription::push_subscription();
+
+		update_option( 'wc_blacklist_manager_version', $this->version );
+
+		WC_Blacklist_Manager_Push_Subscription::maybe_push_subscription();
     }
 
     public function check_version() {
@@ -38,7 +41,10 @@ class WC_Blacklist_Manager_DB {
             $this->install_count_options();
             $this->create_trigger();
             $this->create_delete_trigger();
-			WC_Blacklist_Manager_Push_Subscription::push_subscription();
+
+			update_option( 'wc_blacklist_manager_version', $this->version );
+
+			WC_Blacklist_Manager_Push_Subscription::maybe_push_subscription();
         }
     }	
 
@@ -173,6 +179,10 @@ class WC_Blacklist_Manager_DB {
 
 		if ( false === get_option( 'wc_blacklist_email_form_suspect' ) ) {
 			add_option( 'wc_blacklist_email_form_suspect', 'yes' );
+		}
+
+		if ( false === get_option( 'wc_blacklist_enable_global_blacklist' ) ) {
+			add_option( 'wc_blacklist_enable_global_blacklist', '1' );
 		}
 	}
 

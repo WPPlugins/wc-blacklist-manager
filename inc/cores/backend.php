@@ -24,7 +24,7 @@ class WC_Blacklist_Manager_Backend {
 	}
 
 	public function enqueue_assets( $hook_suffix ) {
-		$style_ver  = '1.5.1';
+		$style_ver  = '1.5.2';
 		$script_ver = '1.2';
 
 		// Determine current admin screen context
@@ -122,6 +122,7 @@ class WC_Blacklist_Manager_Backend {
 		include_once plugin_dir_path(__FILE__) . '../backend/verifications.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/notifications.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/settings.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/order-risk-score.php';
 		include_once plugin_dir_path(__FILE__) . '/api/sms/sms-quota.php';
 		include_once plugin_dir_path(__FILE__) . '/api/push-subscription.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-dashboard.php';

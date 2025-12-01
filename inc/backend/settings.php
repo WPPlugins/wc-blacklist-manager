@@ -64,6 +64,8 @@ class WC_Blacklist_Manager_Settings {
 			'domain_blocking_action' => get_option('wc_blacklist_domain_action', 'none'),
 			'domain_registration' => get_option('wc_blacklist_domain_registration', 0),
 			'enable_user_blocking' => get_option('wc_blacklist_enable_user_blocking', 0),
+			'enable_global_blacklist' => get_option('wc_blacklist_enable_global_blacklist', 0),
+			'global_blacklist_decision_mode' => get_option('wc_blacklist_global_blacklist_decision_mode', 'light'),
 			'roles' => $roles, // Add the roles to the settings array
 			'selected_dashboard_roles' => get_option('wc_blacklist_dashboard_permission', []),
 		];
@@ -98,6 +100,8 @@ class WC_Blacklist_Manager_Settings {
 			update_option('wc_blacklist_domain_action', sanitize_text_field($_POST['domain_blocking_action'] ?? 'none'));
 			update_option('wc_blacklist_domain_registration', isset($_POST['domain_registration']) ? 1 : 0);
 			update_option('wc_blacklist_enable_user_blocking', isset($_POST['enable_user_blocking']) ? 1 : 0);
+			update_option('wc_blacklist_enable_global_blacklist', isset($_POST['enable_global_blacklist']) ? 1 : 0);
+			update_option('wc_blacklist_global_blacklist_decision_mode', sanitize_text_field($_POST['global_blacklist_decision_mode'] ?? 'light'));
 
 			echo '<div class="updated notice is-dismissible"><p>' . esc_html__('Settings saved.', 'wc-blacklist-manager') . '</p></div>';
 		}
@@ -113,6 +117,7 @@ class WC_Blacklist_Manager_Settings {
 		include_once plugin_dir_path(__FILE__) . '/actions/form/gravity-forms.php';
 		include_once plugin_dir_path(__FILE__) . '/actions/form/wp-forms.php';
 		include_once plugin_dir_path(__FILE__) . '/actions/sub/send-email.php';
+		include_once plugin_dir_path(__FILE__) . '/actions/yogb-check-orders.php';
 	}
 
 	public function is_premium_active() {

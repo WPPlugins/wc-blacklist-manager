@@ -5,7 +5,7 @@ Requires at least: 6.3
 Tested up to: 6.8
 WC tested up to: 10.3
 Requires PHP: 7.2
-Stable tag: 2.1.3
+Stable tag: 2.1.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,10 @@ Building on the robust features of the free version, the premium version offers 
 * **Prevent Disposable Emails**: Block orders and registration if the customer uses a disposable email address.
 * **Prevent Disposable Phones**: Block orders and automate adding to the blocklist  if the customer is using a disposable phone number.
 * **Optional Payment Methods**: Disable the payment methods for the customers are in the Suspects list.
+
+**Global Blacklist Detection**
+
+The Global Blacklist service helps protect your store by checking customer email, IP, phone, and address against a shared fraud-prevention database. It identifies suspicious or high-risk identities used in fraudulent activity across multiple merchants, giving you real-time warnings before the order is processed. This reduces payment fraud, prevents stolen-card testing, and lowers the risk of chargebacks, helping your business stay safe without slowing down checkout.
 
 **Fully Automation**
 
@@ -155,10 +159,11 @@ Our premier solution for combating fraud and unauthorized transactions: we've in
 
 = Service integrations =
 
+* [Global Blacklist](https://yoohw.com/global-blacklist-plan/)
 * [Cloudflare](https://www.cloudflare.com/)
 * [reCaptcha v3/v2](https://www.google.com/recaptcha/about/)
 * [hCaptcha](https://www.hcaptcha.com/)
-* [ip-api](https://ip-api.com/)
+* [IP-api](https://ip-api.com/)
 * [BigDataCloud](https://www.bigdatacloud.com/)
 * [ZeroBounce](https://www.zerobounce.net?ref=owqwzgy) 
 * [NumCheckr](https://numcheckr.com/)
@@ -219,6 +224,14 @@ A: There is no set limit within the plugin, but practical limitations depend on 
 A: No, the plugin is optimized for performance. It performs blacklist checks efficiently and only at appropriate times (like form submission or checkout), so it won’t noticeably impact your site speed.
 
 == Changelog ==
+
+= 2.1.4 (Dec 1, 2025) =
+* New: Introduced Global Blacklist integration with full settings panel, including Site Global ID, API key, and Secret key.
+* New: Added tier detection (Free, Basic, Pro, Enterprise) with badge display and monthly usage counter.
+* New: Added “Enable Global Blacklist” activation banner with instant activation action.
+* New: Added Order Risk Score metabox showing order tier, decision (allow, challenge, block), and raw Global Blacklist results.
+* New: Added detailed identity cards (email, phone, IP, address) with risk level, report count, score, and last reported timestamp.
+* Improve: Some minor improvements.
 
 = 2.1.3 (Nov 12, 2025) =
 * Update: The dashboard now performs smoothly on mobile devices.

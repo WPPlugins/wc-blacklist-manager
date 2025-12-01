@@ -372,8 +372,8 @@ class WC_Blacklist_Manager_Button_Add_To_Blocklist {
 
 			$order->save();
 
-			if ( YOGB_BM_Client::is_ready() ) {
-				YOGB_BM_Client::queue_report_from_order( $order, $reason_code, $description );
+			if ( YOGB_BM_Report::is_ready() ) {
+				YOGB_BM_Report::queue_report_from_order( $order, $reason_code, $description );
 			}
 
 			if ( $premium_active ) {
@@ -534,8 +534,8 @@ class WC_Blacklist_Manager_Button_Add_To_Blocklist {
 				
 				$order->save();
 
-				if ( YOGB_BM_Client::is_ready() ) {
-					YOGB_BM_Client::queue_report_from_order( $order, $reason_code, $description );
+				if ( YOGB_BM_Report::is_ready() ) {
+					YOGB_BM_Report::queue_report_from_order( $order, $reason_code, $description );
 				}
 		
 				if ( $premium_active ) {

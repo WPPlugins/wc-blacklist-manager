@@ -202,10 +202,71 @@ if (!defined('ABSPATH')) {
 
 					<hr>
 
-					<span class="bm-notice" style="display: none;">
-						<img src="<?php echo plugins_url('../../../img/shield-slash.svg', __FILE__); ?>" width="14" height="14" alt="<?php esc_attr_e('BMC Protection disabled', 'wc-blacklist-manager'); ?>">
-						<?php echo esc_html__('BMC protection is not active yet.', 'wc-blacklist-manager'); ?> <a href=""><?php echo esc_html__('[Enable]', 'wc-blacklist-manager'); ?></a>
-					</span>
+					<?php
+					$is_global_enabled = ( '1' === get_option( 'wc_blacklist_enable_global_blacklist', '0' ) );
+
+					// Build enable URL (admin-post handler with nonce)
+					$enable_url = wp_nonce_url(
+						admin_url( 'admin-post.php?action=enable_global_blacklist' ),
+						'enable_global_blacklist'
+					);
+
+					// Tier (default to "free")
+					$tier          = get_option( 'yogb_bm_tier', 'free' );
+					$allowed_tiers = array( 'free', 'basic', 'pro', 'enterprise' );
+					if ( ! in_array( $tier, $allowed_tiers, true ) ) {
+						$tier = 'free';
+					}
+
+					// Pretty label
+					switch ( $tier ) {
+						case 'basic':
+							$tier_label = __( 'Basic', 'wc-blacklist-manager' );
+							break;
+						case 'pro':
+							$tier_label = __( 'Pro', 'wc-blacklist-manager' );
+							break;
+						case 'enterprise':
+							$tier_label = __( 'Enterprise', 'wc-blacklist-manager' );
+							break;
+						case 'free':
+						default:
+							$tier_label = __( 'Free', 'wc-blacklist-manager' );
+							break;
+					}
+					?>
+
+					<?php if ( ! $is_global_enabled ) : ?>
+						<span class="bm-notice">
+							<img
+								src="<?php echo esc_url( plugins_url( '../../../img/shield-slash.svg', __FILE__ ) ); ?>"
+								width="16"
+								height="16"
+								alt="<?php esc_attr_e( 'Global Blacklist disabled', 'wc-blacklist-manager' ); ?>"
+							/>
+							<?php echo esc_html__( 'Global Blacklist is not active yet.', 'wc-blacklist-manager' ); ?>
+							<a href="<?php echo esc_url( $enable_url ); ?>">
+								<?php echo esc_html__( '[Enable]', 'wc-blacklist-manager' ); ?>
+							</a>
+						</span>
+					<?php else : ?>
+						<span class="bm-notice bm-notice--active">
+							<img
+								src="<?php echo esc_url( plugins_url( '../../../img/globe-shield.svg', __FILE__ ) ); ?>"
+								width="16"
+								height="16"
+								alt="<?php esc_attr_e( 'Global Blacklist enabled', 'wc-blacklist-manager' ); ?>"
+							/>
+							<?php echo esc_html__( 'Your site is protected by the global blacklist.', 'wc-blacklist-manager' ); ?>
+
+							<span class="yogb-tier-badge yogb-tier-<?php echo esc_attr( $tier ); ?>">
+								<span class="yogb-tier-dot"></span>
+								<span class="yogb-tier-text">
+									<?php echo esc_html( $tier_label ); ?>
+								</span>
+							</span>
+						</span>
+					<?php endif; ?>
 
 				</div>
 				<div class="attempts-column">

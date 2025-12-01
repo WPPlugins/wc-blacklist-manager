@@ -25,7 +25,7 @@ class WC_Blacklist_Manager_Notices {
      * Show an error if the Premium plugin is active but below the required version.
      */
     public function premium_update_notice() {
-        if ( ! current_user_can( 'administrator' ) ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
 
@@ -81,7 +81,7 @@ class WC_Blacklist_Manager_Notices {
 		$time_since_activation = $current_time - $activation_time;
 		$days_since_activation = floor($time_since_activation / DAY_IN_SECONDS);
 	
-		if (current_user_can('administrator') && $days_since_activation >= 1) {
+		if (current_user_can('manage_options') && $days_since_activation >= 1) {
 			echo '<div class="notice notice-info yobm-review is-dismissible">
 					<p>Thank you for using Blacklist Manager! Please support us by <a href="https://wordpress.org/support/plugin/wc-blacklist-manager/reviews/#new-post" target="_blank">leaving a review</a> <span style="color: #e26f56;">&#9733;&#9733;&#9733;&#9733;&#9733;</span> to keep updating & improving.</p>
 					<p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissForever()">Never show this again</a></p>
@@ -93,7 +93,7 @@ class WC_Blacklist_Manager_Notices {
 		$user_id = get_current_user_id();
 	  
 		// Check if user is administrator and notice hasn't been dismissed
-		if (current_user_can('administrator') && get_user_meta($user_id, 'wc_blacklist_manager_first_time_notice_dismissed', true) !== 'yes') {
+		if (current_user_can('manage_options') && get_user_meta($user_id, 'wc_blacklist_manager_first_time_notice_dismissed', true) !== 'yes') {
 		    echo '<div class="notice error yobm-first-time is-dismissible">
 				  <p style="color:#d63638;">Blacklist Manager is a security and guardian plugin! Kindly read our <a href="https://yoohw.com/docs/category/woocommerce-blacklist-manager/" target="_blank">Documentation</a> carefully before <a href="' . esc_url(admin_url('admin.php?page=wc-blacklist-manager-settings')) . '">visiting the Settings page</a> to configure the plugin.<br>To avoid unexpected workflows or any help needed, please reach out to our technique support team.</p>
 				  <p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissFirstTimeNotice()">I understand and do not show this notice again!</a></p>
@@ -102,6 +102,10 @@ class WC_Blacklist_Manager_Notices {
 	}
 
 	public function bm_ads_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+		
 		$settings_instance = new WC_Blacklist_Manager_Settings();
 		$premium_active = $settings_instance->is_premium_active();
 		$woocommerce_active = class_exists( 'WooCommerce' );
@@ -240,6 +244,7 @@ class WC_Blacklist_Manager_Alert {
 	const MAX_TIMESTAMPS_STORED    = 10;                 // how many fail times to keep (for “between A and B” window)
 	const SNOOZE_SECONDS           = DAY_IN_SECONDS;     // per-user “I’ll do it later”
 	const SPIKE_TTL                = WEEK_IN_SECONDS;    // 0 = never auto-expire
+	const SPIKE_WINDOW_SECONDS = 15 * MINUTE_IN_SECONDS;
 
 	public function __construct() {
 		add_action( 'woocommerce_order_status_failed', [ $this, 'track_order_streak' ], 10, 1 );
@@ -259,20 +264,37 @@ class WC_Blacklist_Manager_Alert {
 		$times  = json_decode( (string) get_option( self::OPTION_FAIL_STREAK_TIME, '[]' ), true );
 		$times  = is_array( $times ) ? $times : [];
 
+		$now      = time();
 		$streak++;
-		$times[] = time();
+		$times[]  = $now;
 
-		// Arm ONCE when the spike episode starts
-		if ( $streak === self::FAIL_THRESHOLD ) {
-			update_option( self::OPTION_SPIKE_ARMED, time(), false );
+		// Keep only the latest MAX_TIMESTAMPS_STORED timestamps
+		$times = array_slice( $times, - self::MAX_TIMESTAMPS_STORED );
+
+		// Count failures in the recent window
+		$recent_count = $this->count_recent_failures( $times, self::SPIKE_WINDOW_SECONDS );
+
+		// Arm ONCE when the spike episode starts (based on recent window, not just raw streak)
+		if ( $recent_count >= self::FAIL_THRESHOLD && ! get_option( self::OPTION_SPIKE_ARMED, 0 ) ) {
+			update_option( self::OPTION_SPIKE_ARMED, $now, false );
 		}
 
 		update_option( self::OPTION_FAIL_STREAK, $streak, false );
-		update_option(
-			self::OPTION_FAIL_STREAK_TIME,
-			wp_json_encode( array_slice( $times, - self::MAX_TIMESTAMPS_STORED ) ),
-			false
-		);
+		update_option( self::OPTION_FAIL_STREAK_TIME, wp_json_encode( $times ), false );
+	}
+
+	private function count_recent_failures( array $timestamps, int $window_seconds ): int {
+		$cutoff = time() - $window_seconds;
+		$count  = 0;
+
+		foreach ( $timestamps as $ts ) {
+			$ts = (int) $ts;
+			if ( $ts >= $cutoff ) {
+				$count++;
+			}
+		}
+
+		return $count;
 	}
 
 	/* =========================================================
@@ -284,7 +306,7 @@ class WC_Blacklist_Manager_Alert {
 	}
 
 	public function notice_suggest_enable_captcha() {
-		if ( ! current_user_can( 'administrator' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
@@ -304,19 +326,23 @@ class WC_Blacklist_Manager_Alert {
 		$streak   = (int) get_option( self::OPTION_FAIL_STREAK, 0 );
 		$armed_at = (int) get_option( self::OPTION_SPIKE_ARMED, 0 );
 
-		// Optional TTL for the spike flag
+		$times = json_decode( (string) get_option( self::OPTION_FAIL_STREAK_TIME, '[]' ), true );
+		$times = is_array( $times ) ? $times : [];
+
+		// Failures in the recent window (e.g. last 15 minutes)
+		$recent_count = $this->count_recent_failures( $times, self::SPIKE_WINDOW_SECONDS );
+
+		// TTL cleanup
 		if ( $armed_at && self::SPIKE_TTL > 0 && ( time() - $armed_at ) > self::SPIKE_TTL ) {
 			delete_option( self::OPTION_SPIKE_ARMED );
 			$armed_at = 0;
 		}
 
-		// Gate: show if current streak is at/above threshold OR a spike was armed and not resolved.
-		if ( $streak < self::FAIL_THRESHOLD && ! $armed_at ) {
+		// Gate: show if either the recent window is hot OR spike is armed
+		if ( $recent_count < self::FAIL_THRESHOLD && ! $armed_at ) {
 			return;
 		}
 
-		$times      = json_decode( (string) get_option( self::OPTION_FAIL_STREAK_TIME, '[]' ), true );
-		$times      = is_array( $times ) ? $times : [];
 		$first_time = ! empty( $times ) ? (int) reset( $times ) : 0;
 		$last_time  = ! empty( $times ) ? (int) end( $times )   : 0;
 
@@ -331,9 +357,10 @@ class WC_Blacklist_Manager_Alert {
 		}
 
 		$headline    = esc_html__( '⚠️ Unusual spike of failed payments detected', 'wc-blacklist-manager' );
-		$details     = sprintf(
-			esc_html__( '%d failed orders in a row %s.', 'wc-blacklist-manager' ),
-			max( $streak, self::FAIL_THRESHOLD ), // show at least threshold when spike is armed but streak may have reset
+		$details = sprintf(
+			/* translators: 1: number of failed orders, 2: time window string */
+			esc_html__( '%1$d failed orders in a short period %2$s.', 'wc-blacklist-manager' ),
+			max( $recent_count, self::FAIL_THRESHOLD ),
 			$window_str ? esc_html( $window_str ) : ''
 		);
 		$para_text   = esc_html__( 'Bots may be testing stolen cards (CVC/CVV).', 'wc-blacklist-manager' ) . ' '
@@ -355,7 +382,7 @@ class WC_Blacklist_Manager_Alert {
 	}
 
 	public function conditionally_enqueue_inline_scripts( $hook ) {
-		if ( ! current_user_can( 'administrator' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		if ( $this->premium_is_activated() ) {
@@ -368,11 +395,20 @@ class WC_Blacklist_Manager_Alert {
 			return;
 		}
 
-		$streak   = (int) get_option( self::OPTION_FAIL_STREAK, 0 );
 		$armed_at = (int) get_option( self::OPTION_SPIKE_ARMED, 0 );
+		$times    = json_decode( (string) get_option( self::OPTION_FAIL_STREAK_TIME, '[]' ), true );
+		$times    = is_array( $times ) ? $times : [];
 
-		// Only enqueue if we would show the notice.
-		if ( $streak < self::FAIL_THRESHOLD && ! $armed_at ) {
+		$recent_count = $this->count_recent_failures( $times, self::SPIKE_WINDOW_SECONDS );
+
+		// TTL cleanup
+		if ( $armed_at && self::SPIKE_TTL > 0 && ( time() - $armed_at ) > self::SPIKE_TTL ) {
+			delete_option( self::OPTION_SPIKE_ARMED );
+			$armed_at = 0;
+		}
+
+		// Only enqueue if we would show the notice (same gate as notice_suggest_enable_captcha)
+		if ( $recent_count < self::FAIL_THRESHOLD && ! $armed_at ) {
 			return;
 		}
 

@@ -1,0 +1,265 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Global blacklist check client.
+ *
+ * Uses the same identities (email, phone, IP, billing & shipping address)
+ * as YOGB_BM_Report uses when reporting, but applies tier-based limits.
+ */
+final class YOGB_BM_Check {
+
+	/**
+	 * Main entry: call global server /check for this order’s identities,
+	 * applying package limits (which identity types + how many calls).
+	 *
+	 * Returns:
+	 * [
+	 *   'ok'   => bool,
+	 *   'code' => int HTTP status,
+	 *   'body' => string raw response body,
+	 *   'json' => array|null decoded JSON,
+	 *   'tier' => string package tier used,
+	 * ]
+	 */
+	public static function check_order( WC_Order $order ) : array {
+		if ( ! YOGB_BM_Report::is_ready() ) {
+			return [
+				'ok'   => false,
+				'code' => 0,
+				'body' => '',
+				'json' => null,
+				'tier' => self::get_tier(),
+			];
+		}
+
+		$tier = self::get_tier();
+
+		// 1) Rate limit per tier (monthly)
+		$rl = self::enforce_rate_limit( $tier );
+		if ( ! $rl['allowed'] ) {
+			return [
+				'ok'   => false,
+				'code' => 429,
+				'body' => '',
+				'json' => null,
+				'tier' => $tier,
+			];
+		}
+
+		// 2) Build identities from order (email, phone, ip, billing & shipping address)
+		$idents = YOGB_BM_Report::build_identities_from_order( $order );
+		if ( empty( $idents ) ) {
+			return [
+				'ok'   => false,
+				'code' => 0,
+				'body' => '',
+				'json' => null,
+				'tier' => $tier,
+			];
+		}
+
+		// 3) Filter identities by tier (e.g. free does not include address)
+		$idents = self::filter_identities_for_tier( $idents, $tier );
+		if ( empty( $idents ) ) {
+			// Nothing allowed to send for this tier → treat as "no check"
+			return [
+				'ok'   => false,
+				'code' => 0,
+				'body' => '',
+				'json' => null,
+				'tier' => $tier,
+			];
+		}
+
+		$payload = [ 'identities' => $idents ];
+
+		$res = YOGB_BM_Report::post_json_signed(
+			YOGB_BM_Report::REST_ROUTE . '/check',
+			$payload
+		);
+
+		$json = null;
+		if ( ! empty( $res['body'] ) ) {
+			$decoded = json_decode( $res['body'], true );
+			if ( is_array( $decoded ) ) {
+				$json = $decoded;
+			}
+		}
+
+		return [
+			'ok'   => ! empty( $res['ok'] ),
+			'code' => $res['code'] ?? 0,
+			'body' => $res['body'] ?? '',
+			'json' => $json,
+			'tier' => $tier,
+		];
+	}
+
+	/**
+	 * Convenience helper: extract overall decision from a /check response.
+	 *
+	 * Returns 'allow' | 'challenge' | 'block'
+	 */
+	public static function get_overall_decision( array $resp ) : string {
+		if ( empty( $resp['ok'] ) || ! isset( $resp['json'] ) || ! is_array( $resp['json'] ) ) {
+			return 'allow';
+		}
+
+		$json = $resp['json'];
+
+		if ( isset( $json['decision']['overall'] ) && is_string( $json['decision']['overall'] ) ) {
+			return $json['decision']['overall'];
+		}
+
+		return 'allow';
+	}
+
+	/**
+	 * Optional: helper to log or render reasons for a decision.
+	 *
+	 * Returns an array of human-readable reason strings from the server:
+	 * e.g. ["email: high (3 reports, score 25)", "address: medium (1 reports, score 12)"]
+	 */
+	public static function get_reasons( array $resp ) : array {
+		if ( empty( $resp['ok'] ) || ! isset( $resp['json'] ) || ! is_array( $resp['json'] ) ) {
+			return [];
+		}
+		$json = $resp['json'];
+
+		if ( ! empty( $json['decision']['reasons'] ) && is_array( $json['decision']['reasons'] ) ) {
+			return array_map( 'strval', $json['decision']['reasons'] );
+		}
+
+		return [];
+	}
+
+	// ---------------------------------------------------------------------
+	// Package tier helpers
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Get current package tier for this site.
+	 *
+	 * Source: 'yogb_bm_tier' (synced from server via webhook)
+	 *
+	 * Default: 'free'
+	 */
+	public static function get_tier() : string {
+		$tier = get_option( 'yogb_bm_tier', 'free' );
+
+		$tier = is_string( $tier ) ? strtolower( trim( $tier ) ) : 'free';
+
+		if ( ! in_array( $tier, [ 'free', 'basic', 'pro' ], true ) ) {
+			$tier = 'free';
+		}
+
+		return $tier;
+	}
+
+	/**
+	 * Per-tier identity types allowed to be sent to /check.
+	 *
+	 * free  → email + ip
+	 * basic → email + phone + ip
+	 * pro   → email + phone + ip + address
+	 */
+	private static function get_allowed_types_for_tier( string $tier ) : array {
+		switch ( $tier ) {
+			case 'basic':
+				return [ 'email', 'phone', 'ip' ];
+			case 'pro':
+				return [ 'email', 'phone', 'ip', 'address' ];
+			case 'free':
+			default:
+				return [ 'email', 'ip' ];
+		}
+	}
+
+	/**
+	 * Filter the identities list according to the current tier.
+	 */
+	private static function filter_identities_for_tier( array $idents, string $tier ) : array {
+		$allowed = self::get_allowed_types_for_tier( $tier );
+		$out     = [];
+
+		foreach ( $idents as $ident ) {
+			if ( ! is_array( $ident ) ) {
+				continue;
+			}
+			$type = isset( $ident['type'] ) ? strtolower( (string) $ident['type'] ) : '';
+			if ( $type && in_array( $type, $allowed, true ) ) {
+				$out[] = $ident;
+			}
+		}
+
+		return $out;
+	}
+
+	// ---------------------------------------------------------------------
+	// Rate limiting per tier (local client-side)
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Enforce simple monthly check limits per tier.
+	 *
+	 * Returns:
+	 * [
+	 *   'allowed' => bool,
+	 *   'reason'  => string|null, // 'rate_month' if exceeded
+	 * ]
+	 */
+	private static function enforce_rate_limit( string $tier ) : array {
+		// Monthly limits per tier
+		switch ( $tier ) {
+			case 'basic':
+				$limit = 150;
+				break;
+			case 'pro':
+				$limit = 1000;
+				break;
+			case 'free':
+			default:
+				$limit = 20;
+				break;
+		}
+
+		// If limit <= 0, treat as unlimited (defensive)
+		if ( $limit <= 0 ) {
+			return [
+				'allowed' => true,
+				'reason'  => null,
+			];
+		}
+
+		// Use UTC calendar month as bucket (YYYYMM)
+		$month_key = gmdate( 'Ym' ); // e.g. 202511
+		$opt_name  = 'yogb_bm_chk_month_' . $tier . '_' . $month_key;
+
+		$used = (int) get_option( $opt_name, 0 );
+
+		// Already exceeded this month
+		if ( $used >= $limit ) {
+			return [
+				'allowed' => false,
+				'reason'  => 'rate_month',
+			];
+		}
+
+		// Increment and persist (not autoloaded)
+		$used++;
+		if ( get_option( $opt_name, null ) === null ) {
+			add_option( $opt_name, $used, '', false );
+		} else {
+			update_option( $opt_name, $used, false );
+		}
+
+		return [
+			'allowed' => true,
+			'reason'  => null,
+		];
+	}
+
+}
