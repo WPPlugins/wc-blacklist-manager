@@ -69,9 +69,9 @@ final class YOGB_BM_Report {
 		}
 
 		// Optional: log for visibility in debug.log
-		if ( defined('WP_DEBUG') && WP_DEBUG ) {
-			error_log( '[YOGB] report sent code=' . ($res['code'] ?? 0) . ' ok=' . (!empty($res['ok']) ? '1':'0') );
-		}
+		//if ( defined('WP_DEBUG') && WP_DEBUG ) {
+		//	error_log( '[YOGB] report sent code=' . ($res['code'] ?? 0) . ' ok=' . (!empty($res['ok']) ? '1':'0') );
+		//}
 	}
 
 	/** True if we have credentials. */

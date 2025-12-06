@@ -265,6 +265,24 @@ class WC_Blacklist_Manager_Blocklisted_Actions {
 			$phones_to_email = array_filter( [ $billing_phone, $shipping_phone ] );
 			$blocked_phone_for_email = implode( ', ', array_unique( $phones_to_email ) );
 			WC_Blacklist_Manager_Email::send_email_order_block( $blocked_phone_for_email, $billing_email );
+
+			// HARD BLOCK: abort WooCommerce checkout immediately
+			if ( defined( 'WOOCOMMERCE_CHECKOUT' ) && WOOCOMMERCE_CHECKOUT ) {
+				// This will be caught by WC_Checkout::process_checkout() and no order will be created.
+				throw new \Exception( $checkout_notice );
+			}
+
+			// Fallback: if for some reason this is called in AJAX context
+			if ( wp_doing_ajax() ) {
+				wp_send_json(
+					[
+						'result'   => 'failure',
+						'messages' => wc_print_notices( true ),
+						'refresh'  => true,
+						'reload'   => false,
+					]
+				);
+			}
 		}
 	}
 

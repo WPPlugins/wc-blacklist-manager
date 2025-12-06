@@ -72,9 +72,9 @@ final class YOGB_BM_Tier_Webhook {
 		);
 
 		if ( ! hash_equals( $expected, $sig_header ) ) {
-			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( '[YOGB-Client] tier-webhook bad signature' );
-			}
+			//if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			//	error_log( '[YOGB-Client] tier-webhook bad signature' );
+			//}
 			return new WP_REST_Response(
 				[ 'error' => 'bad_signature' ],
 				401
@@ -110,15 +110,15 @@ final class YOGB_BM_Tier_Webhook {
 		$local_host   = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 		if ( $their_domain && $local_host && $their_domain !== $local_host ) {
 			// If you prefer "soft" behavior you can log and still accept.
-			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log(
-					sprintf(
-						'[YOGB-Client] tier-webhook domain mismatch: server=%s local=%s',
-						$their_domain,
-						$local_host
-					)
-				);
-			}
+			//if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			//	error_log(
+			//		sprintf(
+			//			'[YOGB-Client] tier-webhook domain mismatch: server=%s local=%s',
+			//			$their_domain,
+			//			$local_host
+			//		)
+			//	);
+			//}
 			// return new WP_REST_Response( [ 'error' => 'domain_mismatch' ], 409 );
 		}
 
@@ -129,9 +129,9 @@ final class YOGB_BM_Tier_Webhook {
 		// update_option( 'yogb_bm_check_month_ym', '' );
 		// update_option( 'yogb_bm_check_month_count', 0 );
 
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( '[YOGB-Client] tier updated to ' . $tier );
-		}
+		//if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+		//	error_log( '[YOGB-Client] tier updated to ' . $tier );
+		//}
 
 		return new WP_REST_Response(
 			[ 'ok' => true, 'tier' => $tier ],

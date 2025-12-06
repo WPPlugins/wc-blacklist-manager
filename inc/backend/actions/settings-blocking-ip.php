@@ -72,6 +72,11 @@ class WC_Blacklist_Manager_IP_Blacklisted {
 		if ( $is_banned > 0 ) {
 			$this->add_checkout_notice();
 
+			$checkout_notice = get_option(
+				'wc_blacklist_checkout_notice',
+				__( 'Sorry! You are no longer allowed to shop with us. If you think it is a mistake, please contact support.', 'wc-blacklist-manager' )
+			);
+
 			$sum_block_ip = get_option('wc_blacklist_sum_block_ip', 0);
 			update_option('wc_blacklist_sum_block_ip', $sum_block_ip + 1);
 			$sum_block_total = get_option('wc_blacklist_sum_block_total', 0);
@@ -81,9 +86,27 @@ class WC_Blacklist_Manager_IP_Blacklisted {
 				$reason_ip = 'blocked_ip_attempt: ' . $ip_value;
 				WC_Blacklist_Manager_Premium_Activity_Logs_Insert::checkout_block('', '', '', $reason_ip);
 			}
+
+			WC_Blacklist_Manager_Email::send_email_order_block('', '', $ip_value);
+
+			// HARD BLOCK: abort WooCommerce checkout immediately.
+			if ( defined( 'WOOCOMMERCE_CHECKOUT' ) && WOOCOMMERCE_CHECKOUT ) {
+				// WC_Checkout::process_checkout() will catch this and return an AJAX failure.
+				throw new \Exception( $checkout_notice );
+			}
+
+			// Fallback for any unexpected context (non-standard AJAX, etc.).
+			if ( wp_doing_ajax() ) {
+				wp_send_json(
+					[
+						'result'   => 'failure',
+						'messages' => wc_print_notices( true ),
+						'refresh'  => true,
+						'reload'   => false,
+					]
+				);
+			}
 		}
-	
-		WC_Blacklist_Manager_Email::send_email_order_block('', '', $ip_value);
 	}
 
 	public function check_customer_ip_against_blacklist_blocks( \WC_Order $order ) {

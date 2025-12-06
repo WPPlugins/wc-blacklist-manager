@@ -2,6 +2,12 @@
 
 == Changelog ==
 
+= 2.1.5 (Dec 6, 2025) =
+* New: Flagged identities are now clickable and open a detailed popup showing full risk summaries and report history.
+* Update: Classic shortcode checkout now fully hard-blocks bots via exceptions.
+* Fix: Called `send_email_order_block` even when the identities are not blocked.
+* Improve: Improved admin UX with clearer risk indicators and structured detail display.
+
 = 2.1.4 (Dec 1, 2025) =
 * New: Introduced Global Blacklist integration with full settings panel, including Site Global ID, API key, and Secret key.
 * New: Added tier detection (Free, Basic, Pro, Enterprise) with badge display and monthly usage counter.

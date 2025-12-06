@@ -123,12 +123,16 @@ class WC_Blacklist_Manager_Backend {
 		include_once plugin_dir_path(__FILE__) . '../backend/notifications.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/settings.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/order-risk-score.php';
-		include_once plugin_dir_path(__FILE__) . '/api/sms/sms-quota.php';
-		include_once plugin_dir_path(__FILE__) . '/api/push-subscription.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-dashboard.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-news.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-settings.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/actions/sub/helper.php';
+		require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-register.php';
+		require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-reports.php';
+		require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-check.php';
+		require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-tier.php';
+		include_once plugin_dir_path(__FILE__) . '/api/sms/sms-quota.php';
+		include_once plugin_dir_path(__FILE__) . '/api/push-subscription.php';
 	}
 }
 

@@ -152,7 +152,8 @@ final class YOGB_BM_Check {
 
 		$tier = is_string( $tier ) ? strtolower( trim( $tier ) ) : 'free';
 
-		if ( ! in_array( $tier, [ 'free', 'basic', 'pro' ], true ) ) {
+		// Allow: free, basic, pro, enterprise
+		if ( ! in_array( $tier, [ 'free', 'basic', 'pro', 'enterprise' ], true ) ) {
 			$tier = 'free';
 		}
 
@@ -162,16 +163,20 @@ final class YOGB_BM_Check {
 	/**
 	 * Per-tier identity types allowed to be sent to /check.
 	 *
-	 * free  → email + ip
-	 * basic → email + phone + ip
-	 * pro   → email + phone + ip + address
+	 * free       → email + ip
+	 * basic      → email + phone + ip
+	 * pro        → email + phone + ip + address
+	 * enterprise → email + phone + ip + address (unlimited checks)
 	 */
 	private static function get_allowed_types_for_tier( string $tier ) : array {
 		switch ( $tier ) {
 			case 'basic':
 				return [ 'email', 'phone', 'ip' ];
+
 			case 'pro':
+			case 'enterprise':
 				return [ 'email', 'phone', 'ip', 'address' ];
+
 			case 'free':
 			default:
 				return [ 'email', 'ip' ];
@@ -217,9 +222,16 @@ final class YOGB_BM_Check {
 			case 'basic':
 				$limit = 150;
 				break;
+
 			case 'pro':
 				$limit = 1000;
 				break;
+
+			case 'enterprise':
+				// Unlimited checks for Enterprise.
+				$limit = 0;
+				break;
+
 			case 'free':
 			default:
 				$limit = 20;
@@ -261,5 +273,4 @@ final class YOGB_BM_Check {
 			'reason'  => null,
 		];
 	}
-
 }

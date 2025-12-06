@@ -15,10 +15,32 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class YOGB_BM_Check_Orders {
 
-	const META_DECISION = '_yogb_gbl_decision';
-	const META_TIER     = '_yogb_gbl_tier';
-	const META_REASONS  = '_yogb_gbl_reasons';
-	const META_RAW      = '_yogb_gbl_raw';
+	const META_DECISION         = '_yogb_gbl_decision';
+	const META_TIER             = '_yogb_gbl_tier';
+	const META_REASONS          = '_yogb_gbl_reasons';
+	const META_RAW              = '_yogb_gbl_raw';
+	const META_REASON_SUMMARIES = '_yogb_gbl_reason_summaries';
+	const META_REPORT_SUMMARIES = '_yogb_gbl_report_summaries';
+
+	/**
+	 * Simple debug logger.
+	 */
+	private static function debug_log( string $message, array $context = [] ) : void {
+		if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
+			return;
+		}
+
+		$line = '[YOGB][gbl-check] ' . $message;
+
+		if ( ! empty( $context ) ) {
+			$json = wp_json_encode( $context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+			if ( false !== $json ) {
+				$line .= ' ' . $json;
+			}
+		}
+
+		error_log( $line );
+	}
 
 	/**
 	 * Bootstrap.
@@ -291,12 +313,30 @@ final class YOGB_BM_Check_Orders {
 			return;
 		}
 
-		// Run the check via your client.
+		// Run the check via the client.
 		$resp      = YOGB_BM_Check::check_order( $order );
 		$decision  = YOGB_BM_Check::get_overall_decision( $resp ); // allow | challenge | block
 		$reasons   = YOGB_BM_Check::get_reasons( $resp );
 		$tier      = isset( $resp['tier'] ) ? (string) $resp['tier'] : '';
 		$http_code = isset( $resp['code'] ) ? (int) $resp['code'] : 0;
+
+		// Extract identity-level details from the raw server payload.
+		$details          = self::extract_identity_details_from_response( $resp );
+		$reason_summaries = $details['reason_summaries'];
+		$report_summaries = $details['report_summaries'];
+
+		// Debug log what we got back (already present in your version).
+		self::debug_log(
+			'server_response',
+			[
+				'order_id'  => $order->get_id(),
+				'ok'        => $resp['ok'] ?? null,
+				'code'      => $http_code,
+				'decision'  => $decision,
+				'tier'      => $tier,
+				'body_snip' => isset( $resp['body'] ) ? substr( (string) $resp['body'], 0, 300 ) : '',
+			]
+		);
 
 		// Persist meta for later use / UI.
 		$order->update_meta_data( self::META_DECISION, $decision );
@@ -304,6 +344,14 @@ final class YOGB_BM_Check_Orders {
 
 		if ( ! empty( $reasons ) ) {
 			$order->update_meta_data( self::META_REASONS, $reasons );
+		}
+
+		if ( ! empty( $reason_summaries ) ) {
+			$order->update_meta_data( self::META_REASON_SUMMARIES, $reason_summaries );
+		}
+
+		if ( ! empty( $report_summaries ) ) {
+			$order->update_meta_data( self::META_REPORT_SUMMARIES, $report_summaries );
 		}
 
 		if ( isset( $resp['body'] ) && $resp['body'] !== '' ) {
@@ -315,7 +363,7 @@ final class YOGB_BM_Check_Orders {
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: tier, 2: HTTP status code */
-					__( 'YoOhw Global Blacklist check skipped: monthly limit exceeded for tier "%1$s" (HTTP %2$d).', 'wc-blacklist-manager' ),
+					__( 'Global Blacklist check skipped: monthly limit exceeded for tier "%1$s" (HTTP %2$d).', 'wc-blacklist-manager' ),
 					$tier ?: 'free',
 					$http_code
 				)
@@ -329,7 +377,7 @@ final class YOGB_BM_Check_Orders {
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: HTTP status code */
-					__( 'YoOhw Global Blacklist check could not be completed (HTTP %1$d). Order allowed by default.', 'wc-blacklist-manager' ),
+					__( 'Global Blacklist check could not be completed (HTTP %1$d). Order allowed by default.', 'wc-blacklist-manager' ),
 					$http_code
 				)
 			);
@@ -337,9 +385,155 @@ final class YOGB_BM_Check_Orders {
 			return;
 		}
 
-		// Valid response; apply decision per mode.
-		self::apply_decision_to_order( $order, $decision, $reasons, $tier, $mode );
+		// Valid response; apply decision per mode (now with extra detail arrays).
+		self::apply_decision_to_order(
+			$order,
+			$decision,
+			$reasons,
+			$tier,
+			$mode,
+			$reason_summaries,
+			$report_summaries
+		);
 		$order->save();
+	}
+
+	/**
+	 * Parse the raw server response and extract:
+	 *  - reason_summaries: "Reasons (all time, phone): Chargeback — 1"
+	 *  - report_summaries: "Report (phone): Chargeback — y*****.com (active, 2025-11-27 08:38:49)"
+	 *
+	 * It is tolerant to different shapes:
+	 *  - prefers $resp['json']
+	 *  - falls back to json_decode( $resp['body'] )
+	 *
+	 * @param array $resp Response from YOGB_BM_Check::check_order()
+	 * @return array{reason_summaries: string[], report_summaries: string[]}
+	 */
+	private static function extract_identity_details_from_response( array $resp ) : array {
+		$reason_summaries = [];
+		$report_summaries = [];
+
+		$payload = $resp['json'] ?? null;
+
+		// Fallback: try to decode the raw body.
+		if ( ! is_array( $payload ) && ! empty( $resp['body'] ) && is_string( $resp['body'] ) ) {
+			$decoded = json_decode( $resp['body'], true );
+			if ( is_array( $decoded ) ) {
+				$payload = $decoded;
+			} else {
+				self::debug_log( 'JSON decode failed for payload body.' );
+			}
+		}
+
+		if ( ! is_array( $payload ) || empty( $payload['results'] ) || ! is_array( $payload['results'] ) ) {
+			self::debug_log(
+				'No results[] in payload.',
+				[
+					'has_payload' => is_array( $payload ),
+					'keys'        => is_array( $payload ) ? array_keys( $payload ) : [],
+				]
+			);
+
+			return [
+				'reason_summaries' => $reason_summaries,
+				'report_summaries' => $report_summaries,
+			];
+		}
+
+		foreach ( $payload['results'] as $res ) {
+			if ( ! is_array( $res ) ) {
+				continue;
+			}
+
+			$type = isset( $res['type'] ) ? (string) $res['type'] : 'unknown';
+
+			// ---- Reason summaries ----
+			$chunks = [];
+
+			// 1) Old-style: reason_stats (map of code => {label, total})
+			if ( ! empty( $res['reason_stats'] ) && is_array( $res['reason_stats'] ) ) {
+				foreach ( $res['reason_stats'] as $code => $info ) {
+					if ( ! is_array( $info ) ) {
+						continue;
+					}
+
+					$label = isset( $info['label'] ) && is_string( $info['label'] )
+						? $info['label']
+						: ucfirst( str_replace( '_', ' ', (string) $code ) );
+
+					$total = isset( $info['total'] ) ? (int) $info['total'] : 0;
+
+					$chunks[] = sprintf(
+						/* translators: 1: reason label, 2: count */
+						__( '%1$s — %2$d', 'wc-blacklist-manager' ),
+						$label,
+						$total
+					);
+				}
+			}
+			// 2) New-style: reasons_all_time (array of human-readable strings)
+			elseif ( ! empty( $res['reasons_all_time'] ) && is_array( $res['reasons_all_time'] ) ) {
+				foreach ( $res['reasons_all_time'] as $item ) {
+					if ( ! is_string( $item ) ) {
+						continue;
+					}
+					// Already formatted like "Chargeback — 1"
+					$chunks[] = $item;
+				}
+			}
+
+			if ( ! empty( $chunks ) ) {
+				$reason_summaries[] = sprintf(
+					/* translators: 1: identity type, 2: list of reasons with counts */
+					__( 'Reasons (all time, %1$s): %2$s', 'wc-blacklist-manager' ),
+					$type,
+					implode( ', ', $chunks )
+				);
+			}
+
+			// ---- Individual report lines ----
+			if ( ! empty( $res['reports'] ) && is_array( $res['reports'] ) ) {
+				foreach ( $res['reports'] as $row ) {
+					if ( ! is_array( $row ) ) {
+						continue;
+					}
+
+					$reason_label = '';
+					if ( ! empty( $row['reason'] ) ) {
+						$reason_label = (string) $row['reason'];
+					} elseif ( ! empty( $row['reason_code'] ) ) {
+						$reason_label = ucfirst( str_replace( '_', ' ', (string) $row['reason_code'] ) );
+					}
+
+					$reporter = isset( $row['reporter'] ) ? (string) $row['reporter'] : '';
+					$status   = isset( $row['status'] ) ? (string) $row['status'] : 'active';
+					$created  = isset( $row['created_at'] ) ? (string) $row['created_at'] : '';
+
+					$base = sprintf(
+						/* translators: 1: identity type, 2: reason, 3: reporter masked domain, 4: status */
+						__( 'Report (%1$s): %2$s — %3$s (%4$s', 'wc-blacklist-manager' ),
+						$type,
+						$reason_label,
+						$reporter, // already masked like y*****.com from server
+						$status
+					);
+
+					if ( $created !== '' ) {
+						$base .= ', ' . $created;
+					}
+
+					$base .= ')';
+
+					$report_summaries[] = $base;
+				}
+			}
+		}
+
+		return [
+			'reason_summaries' => $reason_summaries,
+			'report_summaries' => $report_summaries,
+		];
 	}
 
 	/**
@@ -347,20 +541,53 @@ final class YOGB_BM_Check_Orders {
 	 *
 	 * Decision: 'allow' | 'challenge' | 'block'
 	 * Mode:     'light' | 'moderate' | 'strict'
+	 *
+	 * @param WC_Order $order
+	 * @param string   $decision
+	 * @param array    $reasons           Overall reasons from YOGB_BM_Check::get_reasons()
+	 * @param string   $tier
+	 * @param string   $mode
+	 * @param array    $reason_summaries  Identity-level reason summaries
+	 * @param array    $report_summaries  Individual report lines
 	 */
-	private static function apply_decision_to_order( WC_Order $order, string $decision, array $reasons, string $tier, string $mode ) : void {
+	private static function apply_decision_to_order(
+		WC_Order $order,
+		string $decision,
+		array $reasons,
+		string $tier,
+		string $mode,
+		array $reason_summaries = [],
+		array $report_summaries = []
+	) : void {
 
 		$note_lines   = [];
 		$note_lines[] = sprintf(
 			/* translators: 1: decision, 2: tier */
-			__( 'YoOhw Global Blacklist decision: %1$s (tier: %2$s).', 'wc-blacklist-manager' ),
+			__( 'Global Blacklist decision: %1$s (tier: %2$s).', 'wc-blacklist-manager' ),
 			$decision,
 			$tier ?: 'free'
 		);
 
+		// Overall reasons from the decision logic.
 		if ( ! empty( $reasons ) ) {
-			$note_lines[] = __( 'Reasons:', 'wc-blacklist-manager' );
+			$note_lines[] = __( 'Decision reasons:', 'wc-blacklist-manager' );
 			foreach ( $reasons as $r ) {
+				$note_lines[] = ' - ' . $r;
+			}
+		}
+
+		// Identity-level aggregates (all-time reasons per email/phone/ip/address).
+		if ( ! empty( $reason_summaries ) ) {
+			$note_lines[] = __( 'Identity risk summary:', 'wc-blacklist-manager' );
+			foreach ( $reason_summaries as $r ) {
+				$note_lines[] = ' - ' . $r;
+			}
+		}
+
+		// Individual reports (reason, masked reporter, status, created_at).
+		if ( ! empty( $report_summaries ) ) {
+			$note_lines[] = __( 'Individual reports:', 'wc-blacklist-manager' );
+			foreach ( $report_summaries as $r ) {
 				$note_lines[] = ' - ' . $r;
 			}
 		}
@@ -380,7 +607,7 @@ final class YOGB_BM_Check_Orders {
 				// but we still cancel here as a safety net.
 				$order->set_status(
 					'cancelled',
-					__( 'Order cancelled: blocked by YoOhw Global Blacklist.', 'wc-blacklist-manager' )
+					__( 'Order cancelled: blocked by Global Blacklist.', 'wc-blacklist-manager' )
 				);
 				$order->add_order_note( $note );
 				$order->update_meta_data( '_yogb_gbl_blocked', '1' );
@@ -391,7 +618,7 @@ final class YOGB_BM_Check_Orders {
 				if ( $order->has_status( [ 'pending', 'processing' ] ) ) {
 					$order->set_status(
 						'on-hold',
-						__( 'Order placed on hold: requires review by YoOhw Global Blacklist.', 'wc-blacklist-manager' )
+						__( 'Order placed on hold: requires review by Global Blacklist.', 'wc-blacklist-manager' )
 					);
 				}
 				$order->add_order_note( $note );
@@ -404,7 +631,6 @@ final class YOGB_BM_Check_Orders {
 				break;
 		}
 	}
-
 }
 
 YOGB_BM_Check_Orders::init();

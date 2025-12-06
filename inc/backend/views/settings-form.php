@@ -484,7 +484,7 @@ if (!defined('ABSPATH')) {
 
 			// Upgrade button: all tiers except Enterprise.
 			$can_upgrade   = ( 'enterprise' !== $tier );
-			$upgrade_url   = 'https://yoohw.com/product/global-blacklist-tier';
+			$upgrade_url   = 'https://yoohw.com/global-blacklist-plan/';
 
 			$retry_url = wp_nonce_url(
 				admin_url( 'admin-post.php?action=yogb_bm_retry_registration' ),

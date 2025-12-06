@@ -2,10 +2,10 @@
 Contributors: yoohw, baonguyen0310
 Tags: blacklist customers, spam prevention, fraud prevention, woocommerce anti fraud, Prevent fake orders
 Requires at least: 6.3
-Tested up to: 6.8
+Tested up to: 6.9
 WC tested up to: 10.3
-Requires PHP: 7.2
-Stable tag: 2.1.4
+Requires PHP: 7.4
+Stable tag: 2.1.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ Easily blacklist **phone numbers**, **email addresses**, **IP addresses**, and *
 
 Originally built for WooCommerce, it now extends its protection to popular form plugins including **Contact Form 7**, **Gravity Forms**, and **WPForms**.
 
-[Premium version](https://yoohw.com/product/woocommerce-blacklist-manager-premium/) | [Premium for Forms](https://yoohw.com/product/blacklist-manager-premium-for-forms/) | [Documentation](https://yoohw.com/docs/category/woocommerce-blacklist-manager/) | [Support](https://yoohw.com/support/)  | [Demo](https://sandbox.yoohw.com/demo/yobm_demo.html)
+[Global Blacklist](https://yoohw.com/global-blacklist-plan/) | [Premium version](https://yoohw.com/product/woocommerce-blacklist-manager-premium/) | [Premium for Forms](https://yoohw.com/product/blacklist-manager-premium-for-forms/) | [Documentation](https://yoohw.com/docs/category/woocommerce-blacklist-manager/) | [Support](https://yoohw.com/support/)  | [Demo](https://sandbox.yoohw.com/demo/yobm_demo.html)
 
 == Features ==
 
@@ -55,6 +55,8 @@ Building on the robust features of the free version, the premium version offers 
 **Global Blacklist Detection**
 
 The Global Blacklist service helps protect your store by checking customer email, IP, phone, and address against a shared fraud-prevention database. It identifies suspicious or high-risk identities used in fraudulent activity across multiple merchants, giving you real-time warnings before the order is processed. This reduces payment fraud, prevents stolen-card testing, and lowers the risk of chargebacks, helping your business stay safe without slowing down checkout.
+
+[Know more about the Global Blacklist](https://yoohw.com/global-blacklist-plan/)
 
 **Fully Automation**
 
@@ -224,6 +226,12 @@ A: There is no set limit within the plugin, but practical limitations depend on 
 A: No, the plugin is optimized for performance. It performs blacklist checks efficiently and only at appropriate times (like form submission or checkout), so it won’t noticeably impact your site speed.
 
 == Changelog ==
+
+= 2.1.5 (Dec 6, 2025) =
+* New: Flagged identities are now clickable and open a detailed popup showing full risk summaries and report history.
+* Update: Classic shortcode checkout now fully hard-blocks bots via exceptions.
+* Fix: Called `send_email_order_block` even when the identities are not blocked.
+* Improve: Improved admin UX with clearer risk indicators and structured detail display.
 
 = 2.1.4 (Dec 1, 2025) =
 * New: Introduced Global Blacklist integration with full settings panel, including Site Global ID, API key, and Secret key.

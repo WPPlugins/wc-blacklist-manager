@@ -196,7 +196,7 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 
 		// Upgrade badge for free/basic/pro only.
 		$can_upgrade   = in_array( $tier, array( 'free', 'basic', 'pro' ), true );
-		$upgrade_url   = 'https://yoohw.com/product/global-blacklist-tier';
+		$upgrade_url   = 'https://yoohw.com/global-blacklist-plan/';
 		$upgrade_label = __( 'Upgrade', 'wc-blacklist-manager' );
 
 		// ---------------------------------------------------------------------
@@ -249,6 +249,12 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 				$coverage_message = '';
 				break;
 		}
+
+		// Extra details from Global Blacklist metas.
+		$reason_summaries = (array) $order->get_meta( '_yogb_gbl_reason_summaries', true );
+		$report_summaries = (array) $order->get_meta( '_yogb_gbl_report_summaries', true );
+		$has_details      = ! empty( $reason_summaries ) || ! empty( $report_summaries );
+		
 		?>
 		<div class="bm-order-risk-meta bm-order-risk-meta--enabled">
 			<p class="bm-order-risk-tier">
@@ -369,13 +375,19 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 								$last_label    = $last ? $last : '—';
 
 								// Flag card if this identity has any reports / score > 0.
-								$is_flagged = ( $reports > 0 || $score > 0 );
+								$is_flagged   = ( $reports > 0 || $score > 0 );
 								$card_classes = 'bm-gbl-identity bm-gbl-identity-' . strtolower( $type );
 								if ( $is_flagged ) {
 									$card_classes .= ' bm-gbl-identity--flagged';
+									if ( $has_details ) {
+										$card_classes .= ' bm-gbl-identity--clickable';
+									}
 								}
 							?>
-								<div class="<?php echo esc_attr( $card_classes ); ?>">
+								<div
+									class="<?php echo esc_attr( $card_classes ); ?>"
+									<?php echo ( $is_flagged && $has_details ) ? 'data-bm-gbl-open-modal="1"' : ''; ?>
+								>
 									<div class="bm-gbl-identity-header">
 										<span class="bm-gbl-identity-type">
 											<?php echo esc_html( $type_label ); ?>
@@ -391,9 +403,51 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 										<span>·</span>
 										<span><?php printf( esc_html__( 'Last: %s', 'wc-blacklist-manager' ), esc_html( $last_label ) ); ?></span>
 									</div>
+
+									<?php if ( $is_flagged && $has_details ) : ?>
+										<div class="bm-gbl-identity-hint">
+											<?php esc_html_e( 'Click for full details', 'wc-blacklist-manager' ); ?>
+										</div>
+									<?php endif; ?>
 								</div>
+
 							<?php endforeach; ?>
 						</div>
+
+						<?php if ( $has_details ) : ?>
+							<div class="bm-gbl-details-modal-backdrop" id="bm-gbl-details-modal-backdrop" style="display:none;"></div>
+							<div class="bm-gbl-details-modal" id="bm-gbl-details-modal" style="display:none;">
+								<div class="bm-gbl-details-modal-inner">
+									<button type="button" class="bm-gbl-details-close" id="bm-gbl-details-close" aria-label="<?php esc_attr_e( 'Close', 'wc-blacklist-manager' ); ?>">×</button>
+									<h3><?php esc_html_e( 'Global Blacklist details', 'wc-blacklist-manager' ); ?></h3>
+
+									<?php if ( ! empty( $reason_summaries ) ) : ?>
+										<h4><?php esc_html_e( 'Identity risk summary', 'wc-blacklist-manager' ); ?></h4>
+										<ul class="bm-gbl-details-list">
+											<?php foreach ( $reason_summaries as $line ) : ?>
+												<li><?php echo esc_html( $line ); ?></li>
+											<?php endforeach; ?>
+										</ul>
+									<?php endif; ?>
+
+									<?php if ( ! empty( $report_summaries ) ) : ?>
+										<h4><?php esc_html_e( 'Individual reports', 'wc-blacklist-manager' ); ?></h4>
+										<ul class="bm-gbl-details-list">
+											<?php foreach ( $report_summaries as $line ) : ?>
+												<li><?php echo esc_html( $line ); ?></li>
+											<?php endforeach; ?>
+										</ul>
+									<?php endif; ?>
+
+									<p class="bm-gbl-details-footer">
+										<button type="button" class="button button-secondary" id="bm-gbl-details-close-btn">
+											<?php esc_html_e( 'Close', 'wc-blacklist-manager' ); ?>
+										</button>
+									</p>
+								</div>
+							</div>
+						<?php endif; ?>
+
 					<?php else : ?>
 						<p class="description">
 							<?php esc_html_e( 'No identity-level details were returned for this order.', 'wc-blacklist-manager' ); ?>
@@ -437,6 +491,113 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 			} // has raw_json
 			?>
 		</div>
+
+		<?php if ( $has_details ) : ?>
+			<style>
+				.bm-gbl-identity--clickable {
+					cursor: pointer;
+				}
+				.bm-gbl-identity-hint {
+					margin-top: 4px;
+					font-size: 11px;
+					color: #666;
+				}
+				.bm-gbl-details-modal-backdrop {
+					position: fixed;
+					inset: 0;
+					background: rgba(0, 0, 0, 0.4);
+					z-index: 100001;
+				}
+				.bm-gbl-details-modal {
+					position: fixed;
+					inset: 0;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					z-index: 100002;
+				}
+				.bm-gbl-details-modal-inner {
+					background: #fff;
+					padding: 16px 18px;
+					max-width: 640px;
+					width: 100%;
+					max-height: 80vh;
+					overflow-y: auto;
+					box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+					border-radius: 4px;
+				}
+				.bm-gbl-details-modal-inner h3 {
+					margin-top: 0;
+				}
+				.bm-gbl-details-list {
+					margin-left: 18px;
+					list-style: disc;
+				}
+				.bm-gbl-details-footer {
+					margin-top: 12px;
+					text-align: right;
+				}
+				.bm-gbl-details-close {
+					position: absolute;
+					right: 10px;
+					top: 8px;
+					border: none;
+					background: transparent;
+					font-size: 20px;
+					line-height: 1;
+					cursor: pointer;
+				}
+			</style>
+			<script>
+				(function() {
+					document.addEventListener('DOMContentLoaded', function() {
+						var cards    = document.querySelectorAll('.bm-gbl-identity--clickable[data-bm-gbl-open-modal="1"]');
+						var backdrop = document.getElementById('bm-gbl-details-modal-backdrop');
+						var modal    = document.getElementById('bm-gbl-details-modal');
+						var closeX   = document.getElementById('bm-gbl-details-close');
+						var closeBtn = document.getElementById('bm-gbl-details-close-btn');
+
+						if (!cards.length || !backdrop || !modal) {
+							return;
+						}
+
+						function openModal() {
+							backdrop.style.display = 'block';
+							modal.style.display    = 'flex';
+						}
+
+						function closeModal() {
+							backdrop.style.display = 'none';
+							modal.style.display    = 'none';
+						}
+
+						cards.forEach(function(card) {
+							card.addEventListener('click', function(e) {
+								e.preventDefault();
+								openModal();
+							});
+						});
+
+						if (backdrop) {
+							backdrop.addEventListener('click', closeModal);
+						}
+						if (closeX) {
+							closeX.addEventListener('click', closeModal);
+						}
+						if (closeBtn) {
+							closeBtn.addEventListener('click', closeModal);
+						}
+
+						document.addEventListener('keydown', function(e) {
+							if (e.key === 'Escape') {
+								closeModal();
+							}
+						});
+					});
+				})();
+			</script>
+		<?php endif; ?>
+
 		<?php
 	}
 }

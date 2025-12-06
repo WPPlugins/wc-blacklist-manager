@@ -2,20 +2,20 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Blacklist Manager 2.1.1.2\n"
+"Project-Id-Version: Blacklist Manager 2.1.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wc-blacklist-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-10-26T02:59:33+00:00\n"
+"POT-Creation-Date: 2025-12-06T10:36:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: wc-blacklist-manager\n"
 
 #. Plugin Name of the plugin
-#: inc/backend/dashboard.php:53
+#: inc/backend/dashboard.php:54
 msgid "Blacklist Manager"
 msgstr ""
 
@@ -56,37 +56,39 @@ msgstr ""
 msgid "Invalid email domain."
 msgstr ""
 
-#: inc/backend/actions/settings-blocking-domain.php:244
-#: inc/backend/actions/settings-blocking-ip.php:141
+#: inc/backend/actions/settings-blocking-domain.php:112
+#: inc/backend/actions/settings-blocking-domain.php:267
+#: inc/backend/actions/settings-blocking-ip.php:77
+#: inc/backend/actions/settings-blocking-ip.php:164
 #: inc/backend/actions/settings-blocklist.php:167
-#: inc/backend/actions/settings-blocklist.php:375
+#: inc/backend/actions/settings-blocklist.php:393
 #: inc/backend/notifications.php:34
 #: inc/backend/notifications.php:291
 msgid "Sorry! You are no longer allowed to shop with us. If you think it is a mistake, please contact support."
 msgstr ""
 
-#: inc/backend/actions/settings-blocking-domain.php:284
+#: inc/backend/actions/settings-blocking-domain.php:307
 msgid "Invalid email address."
 msgstr ""
 
-#: inc/backend/actions/settings-blocking-domain.php:290
+#: inc/backend/actions/settings-blocking-domain.php:313
 msgid "Invalid email domain provided."
 msgstr ""
 
-#: inc/backend/actions/settings-blocking-domain.php:471
-#: inc/backend/actions/settings-blocking-ip.php:284
-#: inc/backend/actions/settings-blocklist.php:788
+#: inc/backend/actions/settings-blocking-domain.php:494
+#: inc/backend/actions/settings-blocking-ip.php:307
+#: inc/backend/actions/settings-blocklist.php:806
 #: inc/backend/notifications.php:39
 msgid "Sorry! You are no longer allowed to submit a comment on our site. If you think it is a mistake, please contact support."
 msgstr ""
 
-#: inc/backend/actions/settings-blocking-domain.php:477
-#: inc/backend/actions/settings-blocking-ip.php:291
-#: inc/backend/actions/settings-blocklist.php:796
+#: inc/backend/actions/settings-blocking-domain.php:500
+#: inc/backend/actions/settings-blocking-ip.php:314
+#: inc/backend/actions/settings-blocklist.php:814
 msgid "Comment Blocked"
 msgstr ""
 
-#: inc/backend/actions/settings-blocking-ip.php:181
+#: inc/backend/actions/settings-blocking-ip.php:204
 msgid "Error retrieving IP address."
 msgstr ""
 
@@ -100,8 +102,8 @@ msgid "Blocking management"
 msgstr ""
 
 #: inc/backend/actions/settings-blocking-user.php:110
-#: inc/backend/views/settings-form.php:362
-#: inc/backend/views/settings-form.php:378
+#: inc/backend/views/settings-form.php:371
+#: inc/backend/views/settings-form.php:387
 msgid "User blocking"
 msgstr ""
 
@@ -113,11 +115,11 @@ msgstr ""
 msgid "Cannot block the administrator %s."
 msgstr ""
 
-#: inc/backend/actions/settings-blocklist.php:709
+#: inc/backend/actions/settings-blocklist.php:727
 msgid "Order cancelled due to blacklist match."
 msgstr ""
 
-#: inc/backend/actions/settings-blocklist.php:717
+#: inc/backend/actions/settings-blocklist.php:735
 msgid "Order cancelled due to blocklist match."
 msgstr ""
 
@@ -310,7 +312,8 @@ msgstr ""
 #: inc/backend/actions/verifications-email.php:62
 #: inc/backend/actions/verifications-phone.php:62
 #: inc/backend/verifications.php:75
-#: inc/backend/views/activity-log.php:225
+#: inc/backend/views/activity-log.php:314
+#: inc/backend/views/table/activity-log.php:135
 msgid "Verify"
 msgstr ""
 
@@ -357,7 +360,7 @@ msgid "Too many attempts. Please try again later."
 msgstr ""
 
 #: inc/backend/actions/verifications-email.php:244
-#: inc/backend/actions/verifications-phone.php:325
+#: inc/backend/actions/verifications-phone.php:326
 msgid "Code expired. Please request a new one."
 msgstr ""
 
@@ -366,7 +369,7 @@ msgid "Your email has been successfully verified!"
 msgstr ""
 
 #: inc/backend/actions/verifications-email.php:320
-#: inc/backend/actions/verifications-phone.php:405
+#: inc/backend/actions/verifications-phone.php:406
 msgid "Invalid code. Please try again."
 msgstr ""
 
@@ -379,7 +382,7 @@ msgid "A new code has been sent to your phone."
 msgstr ""
 
 #: inc/backend/actions/verifications-phone.php:69
-#: inc/backend/actions/verifications-phone.php:504
+#: inc/backend/actions/verifications-phone.php:505
 msgid "You have reached the resend limit. Please contact support."
 msgstr ""
 
@@ -400,63 +403,126 @@ msgstr ""
 msgid "Please verify your phone number before proceeding with the checkout."
 msgstr ""
 
-#: inc/backend/actions/verifications-phone.php:403
+#: inc/backend/actions/verifications-phone.php:404
 msgid "Your phone number has been successfully verified!"
 msgstr ""
 
-#: inc/backend/actions/verifications-phone.php:511
+#: inc/backend/actions/verifications-phone.php:512
 msgid "Unable to resend the verification code. Phone number not found."
 msgstr ""
 
-#: inc/backend/activity.php:32
-#: inc/backend/activity.php:33
+#: inc/backend/actions/yogb-check-orders.php:137
+#: inc/backend/actions/yogb-check-orders.php:258
+msgid "Your order cannot be placed at this time due to our fraud protection rules. Please contact the store owner for assistance."
+msgstr ""
+
+#. translators: 1: tier, 2: HTTP status code
+#: inc/backend/actions/yogb-check-orders.php:366
+msgid "Global Blacklist check skipped: monthly limit exceeded for tier \"%1$s\" (HTTP %2$d)."
+msgstr ""
+
+#. translators: 1: HTTP status code
+#: inc/backend/actions/yogb-check-orders.php:380
+msgid "Global Blacklist check could not be completed (HTTP %1$d). Order allowed by default."
+msgstr ""
+
+#. translators: 1: reason label, 2: count
+#: inc/backend/actions/yogb-check-orders.php:469
+msgid "%1$s — %2$d"
+msgstr ""
+
+#. translators: 1: identity type, 2: list of reasons with counts
+#: inc/backend/actions/yogb-check-orders.php:489
+msgid "Reasons (all time, %1$s): %2$s"
+msgstr ""
+
+#. translators: 1: identity type, 2: reason, 3: reporter masked domain, 4: status
+#: inc/backend/actions/yogb-check-orders.php:515
+msgid "Report (%1$s): %2$s — %3$s (%4$s"
+msgstr ""
+
+#. translators: 1: decision, 2: tier
+#: inc/backend/actions/yogb-check-orders.php:566
+msgid "Global Blacklist decision: %1$s (tier: %2$s)."
+msgstr ""
+
+#: inc/backend/actions/yogb-check-orders.php:573
+msgid "Decision reasons:"
+msgstr ""
+
+#: inc/backend/actions/yogb-check-orders.php:581
+msgid "Identity risk summary:"
+msgstr ""
+
+#: inc/backend/actions/yogb-check-orders.php:589
+msgid "Individual reports:"
+msgstr ""
+
+#: inc/backend/actions/yogb-check-orders.php:610
+msgid "Order cancelled: blocked by Global Blacklist."
+msgstr ""
+
+#: inc/backend/actions/yogb-check-orders.php:621
+msgid "Order placed on hold: requires review by Global Blacklist."
+msgstr ""
+
+#: inc/backend/activity.php:34
+#: inc/backend/activity.php:35
 #: inc/backend/views/activity-log.php:45
-#: inc/backend/views/settings-form.php:1262
+#: inc/backend/views/settings-form.php:1547
 msgid "Activity logs"
 msgstr ""
 
-#: inc/backend/activity.php:75
+#: inc/backend/activity.php:104
+msgid "No items selected."
+msgstr ""
+
+#: inc/backend/activity.php:115
+msgid "No valid items selected."
+msgstr ""
+
+#: inc/backend/activity.php:127
 msgid "Selected detection log entries have been deleted."
 msgstr ""
 
-#: inc/backend/activity.php:77
+#: inc/backend/activity.php:129
 msgid "There was an error deleting the selected entries."
 msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:53
-#: inc/backend/button-add-to-blocklist.php:285
-#: inc/backend/dashboard.php:153
+#: inc/backend/button-add-to-blocklist.php:281
+#: inc/backend/dashboard.php:154
 msgid "Stolen card"
 msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:54
-#: inc/backend/button-add-to-blocklist.php:286
-#: inc/backend/dashboard.php:154
+#: inc/backend/button-add-to-blocklist.php:282
+#: inc/backend/dashboard.php:155
 msgid "Chargeback"
 msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:55
-#: inc/backend/button-add-to-blocklist.php:287
-#: inc/backend/dashboard.php:155
+#: inc/backend/button-add-to-blocklist.php:283
+#: inc/backend/dashboard.php:156
 msgid "Fraud network"
 msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:56
-#: inc/backend/button-add-to-blocklist.php:288
-#: inc/backend/dashboard.php:156
+#: inc/backend/button-add-to-blocklist.php:284
+#: inc/backend/dashboard.php:157
 msgid "Spam"
 msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:57
-#: inc/backend/button-add-to-blocklist.php:289
-#: inc/backend/dashboard.php:157
+#: inc/backend/button-add-to-blocklist.php:285
+#: inc/backend/dashboard.php:158
 msgid "Policy abuse"
 msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:58
-#: inc/backend/button-add-to-blocklist.php:290
-#: inc/backend/dashboard.php:158
-#: inc/backend/views/dashboard-form.php:279
+#: inc/backend/button-add-to-blocklist.php:286
+#: inc/backend/dashboard.php:159
+#: inc/backend/views/dashboard-form.php:340
 msgid "Other"
 msgstr ""
 
@@ -465,9 +531,9 @@ msgid "Block customer"
 msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:62
-#: inc/backend/views/dashboard-form.php:462
-#: inc/backend/views/dashboard-form.php:609
-#: inc/backend/views/dashboard-form.php:849
+#: inc/backend/views/dashboard-form.php:523
+#: inc/backend/views/dashboard-form.php:670
+#: inc/backend/views/dashboard-form.php:910
 msgid "Reason"
 msgstr ""
 
@@ -503,63 +569,66 @@ msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:118
 #: inc/backend/button-add-to-suspects.php:152
-#: inc/backend/views/settings-form.php:563
+#: inc/backend/views/settings-form.php:848
 msgid "Add to blocklist"
 msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:118
 #: inc/backend/button-add-to-suspects.php:152
-#: inc/backend/views/activity-log.php:221
+#: inc/backend/order-risk-score.php:222
+#: inc/backend/views/activity-log.php:312
+#: inc/backend/views/table/activity-log.php:129
 msgid "Block"
 msgstr ""
 
 #: inc/backend/button-add-to-blocklist.php:119
 #: inc/backend/button-add-to-blocklist.php:127
-#: inc/backend/views/activity-log.php:227
+#: inc/backend/views/activity-log.php:315
+#: inc/backend/views/table/activity-log.php:138
 msgid "Remove"
 msgstr ""
 
-#: inc/backend/button-add-to-blocklist.php:295
+#: inc/backend/button-add-to-blocklist.php:291
 msgid "Please provide a description for “Other”."
 msgstr ""
 
-#: inc/backend/button-add-to-blocklist.php:300
+#: inc/backend/button-add-to-blocklist.php:296
 #: inc/backend/button-add-to-suspects.php:182
 msgid "Invalid order ID."
 msgstr ""
 
-#: inc/backend/button-add-to-blocklist.php:310
+#: inc/backend/button-add-to-blocklist.php:306
 msgid "System"
 msgstr ""
 
-#: inc/backend/button-add-to-blocklist.php:349
+#: inc/backend/button-add-to-blocklist.php:345
 msgid "Moved to the blocklist successfully."
 msgstr ""
 
 #. translators: 1: manager name, 2: reason label, 3: optional description
-#: inc/backend/button-add-to-blocklist.php:369
+#: inc/backend/button-add-to-blocklist.php:365
 msgid "Moved to blocklist by %1$s. Reason: %2$s%3$s"
 msgstr ""
 
-#: inc/backend/button-add-to-blocklist.php:413
+#: inc/backend/button-add-to-blocklist.php:409
 #: inc/backend/button-add-to-suspects.php:199
 msgid "Order ID: %d"
 msgstr ""
 
 #. translators: 1: manager name, 2: reason label, 3: optional description
-#: inc/backend/button-add-to-blocklist.php:531
+#: inc/backend/button-add-to-blocklist.php:527
 msgid "Added to blocklist by %1$s. Reason: %2$s%3$s"
 msgstr ""
 
-#: inc/backend/button-add-to-blocklist.php:573
+#: inc/backend/button-add-to-blocklist.php:569
 msgid "Added to blocklist successfully."
 msgstr ""
 
-#: inc/backend/button-add-to-blocklist.php:575
+#: inc/backend/button-add-to-blocklist.php:571
 msgid "Nothing to add to the blocklist."
 msgstr ""
 
-#: inc/backend/button-add-to-blocklist.php:581
+#: inc/backend/button-add-to-blocklist.php:577
 #: inc/backend/button-add-to-suspects.php:340
 msgid "Order ID: %d | Shipping"
 msgstr ""
@@ -573,10 +642,11 @@ msgid "Add to the suspects list"
 msgstr ""
 
 #: inc/backend/button-add-to-suspects.php:151
-#: inc/backend/views/activity-log.php:223
+#: inc/backend/views/activity-log.php:313
 #: inc/backend/views/dashboard-form.php:106
-#: inc/backend/views/dashboard-form.php:677
-#: inc/backend/views/dashboard-form.php:911
+#: inc/backend/views/dashboard-form.php:738
+#: inc/backend/views/dashboard-form.php:972
+#: inc/backend/views/table/activity-log.php:132
 #: inc/backend/views/verifications-form.php:35
 #: inc/backend/views/verifications-form.php:164
 msgid "Suspect"
@@ -624,107 +694,112 @@ msgstr ""
 msgid "This order's %s in the suspect list."
 msgstr ""
 
-#: inc/backend/dashboard.php:52
+#: inc/backend/dashboard.php:53
 msgid "Blacklist Management"
 msgstr ""
 
-#: inc/backend/dashboard.php:63
 #: inc/backend/dashboard.php:64
-#: inc/backend/views/settings-form.php:1231
+#: inc/backend/dashboard.php:65
+#: inc/backend/views/settings-form.php:1516
 msgid "Dashboard"
 msgstr ""
 
-#: inc/backend/dashboard.php:86
-#: inc/backend/dashboard.php:213
-#: inc/backend/dashboard.php:593
-#: inc/backend/dashboard.php:710
-#: inc/backend/dashboard.php:764
-#: inc/backend/dashboard.php:832
-#: inc/backend/dashboard.php:905
+#: inc/backend/dashboard.php:87
+#: inc/backend/dashboard.php:238
+#: inc/backend/dashboard.php:618
+#: inc/backend/dashboard.php:735
+#: inc/backend/dashboard.php:789
+#: inc/backend/dashboard.php:857
+#: inc/backend/dashboard.php:930
 #: inc/backend/verifications.php:370
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: inc/backend/dashboard.php:233
+#: inc/backend/dashboard.php:171
+#: inc/cores/api/yogb/yogb-register.php:401
+msgid "You are not allowed to perform this action."
+msgstr ""
+
+#: inc/backend/dashboard.php:258
 msgid "There is nothing to add."
 msgstr ""
 
-#: inc/backend/dashboard.php:281
+#: inc/backend/dashboard.php:306
 msgid "Entry has been added to the suspected list."
 msgstr ""
 
-#: inc/backend/dashboard.php:306
+#: inc/backend/dashboard.php:331
 msgid "Both Phone and Email already exist in blacklist."
 msgstr ""
 
-#: inc/backend/dashboard.php:308
+#: inc/backend/dashboard.php:333
 msgid "Either Phone or Email exists in the blacklist."
 msgstr ""
 
-#: inc/backend/dashboard.php:310
+#: inc/backend/dashboard.php:335
 msgid "New Phone or Email added to the blacklist."
 msgstr ""
 
-#: inc/backend/dashboard.php:321
-#: inc/backend/dashboard.php:374
+#: inc/backend/dashboard.php:346
+#: inc/backend/dashboard.php:399
 msgid "Security check failed. Please try again."
 msgstr ""
 
-#: inc/backend/dashboard.php:360
+#: inc/backend/dashboard.php:385
 msgid "Entry moved to blocked list successfully."
 msgstr ""
 
-#: inc/backend/dashboard.php:469
+#: inc/backend/dashboard.php:494
 msgid "Entry removed successfully."
 msgstr ""
 
-#: inc/backend/dashboard.php:717
+#: inc/backend/dashboard.php:742
 msgid "No IP addresses were added. Please provide valid IP addresses."
 msgstr ""
 
-#: inc/backend/dashboard.php:722
+#: inc/backend/dashboard.php:747
 msgid "Submission failed: You can only add up to 50 IP addresses at a time."
 msgstr ""
 
-#: inc/backend/dashboard.php:742
+#: inc/backend/dashboard.php:767
 msgid "One IP address added."
 msgid_plural "%s IP addresses added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/backend/dashboard.php:781
+#: inc/backend/dashboard.php:806
 msgid "No address provided. Please fill in at least one field."
 msgstr ""
 
-#: inc/backend/dashboard.php:813
+#: inc/backend/dashboard.php:838
 msgid "Address added successfully."
 msgstr ""
 
-#: inc/backend/dashboard.php:836
+#: inc/backend/dashboard.php:861
 msgid "Sorry, your nonce did not verify."
 msgstr ""
 
-#: inc/backend/dashboard.php:843
+#: inc/backend/dashboard.php:868
 msgid "No domains were provided."
 msgstr ""
 
-#: inc/backend/dashboard.php:848
+#: inc/backend/dashboard.php:873
 msgid "Submission failed: You can only add up to 50 domains at a time."
 msgstr ""
 
-#: inc/backend/dashboard.php:874
+#: inc/backend/dashboard.php:899
 msgid "One domain added."
 msgid_plural "%s domains added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/backend/dashboard.php:877
+#: inc/backend/dashboard.php:902
 msgid "One domain was not added because it is not in the right format."
 msgid_plural "%s domains were not added because they are not in the right format."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/backend/dashboard.php:881
+#: inc/backend/dashboard.php:906
 msgid "No new domains were added."
 msgstr ""
 
@@ -775,7 +850,7 @@ msgstr ""
 #: inc/backend/notifications.php:71
 #: inc/backend/notifications.php:72
 #: inc/backend/notifications.php:91
-#: inc/backend/views/settings-form.php:1248
+#: inc/backend/views/settings-form.php:1533
 msgid "Notifications"
 msgstr ""
 
@@ -798,13 +873,194 @@ msgstr ""
 msgid "Changes saved."
 msgstr ""
 
+#: inc/backend/order-risk-score.php:48
+msgid "Order risk score"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:83
+msgid "Order not found."
+msgstr ""
+
+#: inc/backend/order-risk-score.php:100
+msgid "Global Blacklist is currently disabled."
+msgstr ""
+
+#: inc/backend/order-risk-score.php:103
+msgid "Enable the Global Blacklist to start checking orders against your site’s global reputation data."
+msgstr ""
+
+#: inc/backend/order-risk-score.php:107
+msgid "Enable Global Blacklist"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:131
+#: inc/backend/views/dashboard-form.php:224
+#: inc/backend/views/settings-form.php:431
+msgid "Basic"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:134
+#: inc/backend/views/dashboard-form.php:227
+#: inc/backend/views/settings-form.php:434
+msgid "Pro"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:137
+#: inc/backend/views/dashboard-form.php:230
+#: inc/backend/views/settings-form.php:437
+msgid "Enterprise"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:141
+#: inc/backend/views/dashboard-form.php:234
+#: inc/backend/views/settings-form.php:441
+#: inc/backend/views/settings-form.php:1354
+#: inc/backend/views/settings-form.php:1389
+#: inc/backend/views/settings-form.php:1404
+#: inc/backend/views/settings-form.php:1428
+msgid "Free"
+msgstr ""
+
+#. translators: 1: used checks, 2: monthly limit
+#: inc/backend/order-risk-score.php:174
+msgid "%1$d / %2$d checks used this month. You have reached your monthly limit. Upgrade your tier to unlock more checks."
+msgstr ""
+
+#. translators: 1: used checks, 2: monthly limit
+#: inc/backend/order-risk-score.php:184
+msgid "%1$d / %2$d checks used this month."
+msgstr ""
+
+#. translators: 1: used checks
+#: inc/backend/order-risk-score.php:192
+msgid "%1$d checks used this month (unlimited tier)."
+msgstr ""
+
+#: inc/backend/order-risk-score.php:200
+#: inc/backend/views/settings-form.php:592
+msgid "Upgrade"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:211
+msgid "No record"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:216
+msgid "Allow"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:219
+msgid "Challenge"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:232
+msgid "This order is checked against email and IP only on the Free tier."
+msgstr ""
+
+#: inc/backend/order-risk-score.php:239
+msgid "This order is checked against email, phone and IP on the Basic tier."
+msgstr ""
+
+#: inc/backend/order-risk-score.php:284
+msgid "Global Blacklist decision"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:291
+msgid "Allow: order passes Global Blacklist checks. Challenge: order is allowed but should be reviewed or additional checks applied. Block: order should be rejected based on Global Blacklist risk."
+msgstr ""
+
+#. translators: %s: risk percentage
+#: inc/backend/order-risk-score.php:316
+msgid "%s%% estimated risk"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:332
+msgid "This percentage is the overall estimated Global Blacklist risk for this order, combining all identities. The cards below show per-identity details: risk level, total report count, score, and last reported time."
+msgstr ""
+
+#: inc/backend/order-risk-score.php:353
+msgid "Email"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:356
+msgid "Phone"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:359
+#: inc/backend/views/dashboard-form.php:160
+#: inc/backend/views/dashboard-form.php:305
+#: inc/backend/views/dashboard-form.php:667
+#: inc/backend/views/settings-form.php:124
+msgid "IP address"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:362
+#: inc/backend/views/dashboard-form.php:170
+#: inc/backend/views/dashboard-form.php:315
+#: inc/backend/views/settings-form.php:257
+msgid "Address"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:371
+#: inc/backend/views/dashboard-form.php:449
+#: inc/backend/views/dashboard-form.php:586
+#: inc/backend/views/dashboard-form.php:719
+#: inc/backend/views/dashboard-form.php:953
+#: inc/backend/views/verifications-form.php:232
+msgid "Unknown"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:400
+msgid "Reports: %s"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:402
+msgid "Score: %s"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:404
+msgid "Last: %s"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:409
+msgid "Click for full details"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:421
+#: inc/backend/order-risk-score.php:444
+#: inc/backend/views/activity-log.php:125
+#: inc/backend/views/activity-log.php:408
+msgid "Close"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:422
+msgid "Global Blacklist details"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:425
+msgid "Identity risk summary"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:434
+msgid "Individual reports"
+msgstr ""
+
+#: inc/backend/order-risk-score.php:453
+msgid "No identity-level details were returned for this order."
+msgstr ""
+
+#. translators: 1: coverage message, 2: upgrade URL
+#: inc/backend/order-risk-score.php:466
+msgid "%1$s <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">Upgrade for more coverage (add phone and/or address checks).</a>"
+msgstr ""
+
 #: inc/backend/settings.php:21
 #: inc/backend/settings.php:22
-#: inc/backend/views/settings-form.php:1263
+#: inc/backend/views/settings-form.php:1548
 msgid "Settings"
 msgstr ""
 
-#: inc/backend/settings.php:102
+#: inc/backend/settings.php:106
 msgid "Settings saved."
 msgstr ""
 
@@ -851,6 +1107,7 @@ msgid "Settings saved successfully."
 msgstr ""
 
 #: inc/backend/verifications.php:306
+#: inc/cores/api/yogb/yogb-register.php:410
 msgid "Security check failed."
 msgstr ""
 
@@ -878,126 +1135,63 @@ msgstr ""
 msgid "Failed to save the generated key. Please try again."
 msgstr ""
 
-#: inc/backend/views/activity-log.php:64
-#: inc/backend/views/activity-log.php:300
-#: inc/backend/views/activity-log.php:421
-#: inc/backend/views/activity-log.php:448
+#: inc/backend/views/activity-log.php:117
+#: inc/backend/views/activity-log.php:404
+msgid "Activity log details"
+msgstr ""
+
+#: inc/backend/views/activity-log.php:191
+#: inc/backend/views/activity-log.php:369
 msgid "Bulk actions"
 msgstr ""
 
-#: inc/backend/views/activity-log.php:65
-#: inc/backend/views/activity-log.php:301
-#: inc/backend/views/dashboard-form.php:348
-#: inc/backend/views/dashboard-form.php:446
-#: inc/backend/views/dashboard-form.php:597
-#: inc/backend/views/dashboard-form.php:839
-#: inc/backend/views/dashboard-form.php:991
-msgid "Delete"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:67
-#: inc/backend/views/activity-log.php:303
-#: inc/backend/views/activity-log.php:423
-#: inc/backend/views/activity-log.php:450
-#: inc/backend/views/dashboard-form.php:350
-#: inc/backend/views/dashboard-form.php:448
-#: inc/backend/views/dashboard-form.php:599
-#: inc/backend/views/dashboard-form.php:841
-#: inc/backend/views/dashboard-form.php:993
+#: inc/backend/views/activity-log.php:193
+#: inc/backend/views/activity-log.php:371
+#: inc/backend/views/dashboard-form.php:411
+#: inc/backend/views/dashboard-form.php:509
+#: inc/backend/views/dashboard-form.php:660
+#: inc/backend/views/dashboard-form.php:902
+#: inc/backend/views/dashboard-form.php:1054
 msgid "Apply"
 msgstr ""
 
-#: inc/backend/views/activity-log.php:67
-msgid "Are you sure you want to delete the selected detection logs?"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:71
-#: inc/backend/views/activity-log.php:307
-msgid "items"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:80
-#: inc/backend/views/activity-log.php:316
-msgid "First page"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:84
-#: inc/backend/views/activity-log.php:320
-msgid "Previous page"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:90
-#: inc/backend/views/activity-log.php:326
-msgid "Current Page"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:92
-#: inc/backend/views/activity-log.php:328
-msgid " of "
-msgstr ""
-
-#: inc/backend/views/activity-log.php:100
-#: inc/backend/views/activity-log.php:336
-msgid "Next page"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:104
-#: inc/backend/views/activity-log.php:340
-msgid "Last page"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:119
-#: inc/backend/views/activity-log.php:432
+#: inc/backend/views/activity-log.php:203
+#: inc/backend/views/table/activity-log.php:29
 msgid "Timestamp"
 msgstr ""
 
-#: inc/backend/views/activity-log.php:120
-#: inc/backend/views/activity-log.php:433
+#: inc/backend/views/activity-log.php:204
+#: inc/backend/views/table/activity-log.php:30
 msgid "Type"
 msgstr ""
 
-#: inc/backend/views/activity-log.php:121
-#: inc/backend/views/activity-log.php:434
-#: inc/backend/views/dashboard-form.php:363
-#: inc/backend/views/dashboard-form.php:466
-#: inc/backend/views/dashboard-form.php:613
-#: inc/backend/views/dashboard-form.php:851
+#: inc/backend/views/activity-log.php:205
+#: inc/backend/views/dashboard-form.php:424
+#: inc/backend/views/dashboard-form.php:527
+#: inc/backend/views/dashboard-form.php:674
+#: inc/backend/views/dashboard-form.php:912
+#: inc/backend/views/table/activity-log.php:31
 msgid "Source"
 msgstr ""
 
-#: inc/backend/views/activity-log.php:122
-#: inc/backend/views/activity-log.php:435
+#: inc/backend/views/activity-log.php:206
+#: inc/backend/views/table/activity-log.php:32
 msgid "Action"
 msgstr ""
 
-#: inc/backend/views/activity-log.php:123
-#: inc/backend/views/activity-log.php:436
+#: inc/backend/views/activity-log.php:207
+#: inc/backend/views/table/activity-log.php:33
 msgid "Details"
 msgstr ""
 
-#: inc/backend/views/activity-log.php:124
+#: inc/backend/views/activity-log.php:208
+#: inc/backend/views/table/activity-log.php:34
 msgid "View"
 msgstr ""
 
-#: inc/backend/views/activity-log.php:147
-msgid "Human"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:149
-msgid "Bot"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:229
+#: inc/backend/views/activity-log.php:316
+#: inc/backend/views/table/activity-log.php:141
 msgid "Unblock"
-msgstr ""
-
-#: inc/backend/views/activity-log.php:290
-#: inc/backend/views/activity-log.php:441
-msgid "No detection log entries found."
-msgstr ""
-
-#: inc/backend/views/activity-log.php:387
-msgid "Close"
 msgstr ""
 
 #: inc/backend/views/dashboard-form.php:13
@@ -1018,9 +1212,9 @@ msgstr ""
 
 #: inc/backend/views/dashboard-form.php:60
 #: inc/backend/views/dashboard-form.php:134
-#: inc/backend/views/dashboard-form.php:218
-#: inc/backend/views/dashboard-form.php:358
-#: inc/backend/views/dashboard-form.php:456
+#: inc/backend/views/dashboard-form.php:279
+#: inc/backend/views/dashboard-form.php:419
+#: inc/backend/views/dashboard-form.php:517
 #: inc/backend/views/settings-form.php:69
 msgid "Customer name"
 msgstr ""
@@ -1035,9 +1229,9 @@ msgstr ""
 
 #: inc/backend/views/dashboard-form.php:72
 #: inc/backend/views/dashboard-form.php:148
-#: inc/backend/views/dashboard-form.php:232
-#: inc/backend/views/dashboard-form.php:360
-#: inc/backend/views/dashboard-form.php:458
+#: inc/backend/views/dashboard-form.php:293
+#: inc/backend/views/dashboard-form.php:421
+#: inc/backend/views/dashboard-form.php:519
 msgid "Phone number"
 msgstr ""
 
@@ -1052,9 +1246,9 @@ msgstr ""
 
 #: inc/backend/views/dashboard-form.php:91
 #: inc/backend/views/dashboard-form.php:154
-#: inc/backend/views/dashboard-form.php:238
-#: inc/backend/views/dashboard-form.php:361
-#: inc/backend/views/dashboard-form.php:459
+#: inc/backend/views/dashboard-form.php:299
+#: inc/backend/views/dashboard-form.php:422
+#: inc/backend/views/dashboard-form.php:520
 msgid "Email address"
 msgstr ""
 
@@ -1063,15 +1257,15 @@ msgid "Enter email address"
 msgstr ""
 
 #: inc/backend/views/dashboard-form.php:101
-#: inc/backend/views/dashboard-form.php:614
-#: inc/backend/views/dashboard-form.php:852
-#: inc/backend/views/settings-form.php:1423
+#: inc/backend/views/dashboard-form.php:675
+#: inc/backend/views/dashboard-form.php:913
+#: inc/backend/views/settings-form.php:1708
 msgid "Status"
 msgstr ""
 
 #: inc/backend/views/dashboard-form.php:107
-#: inc/backend/views/dashboard-form.php:677
-#: inc/backend/views/dashboard-form.php:911
+#: inc/backend/views/dashboard-form.php:738
+#: inc/backend/views/dashboard-form.php:972
 msgid "Blocked"
 msgstr ""
 
@@ -1091,307 +1285,303 @@ msgstr ""
 #: inc/backend/views/dashboard-form.php:165
 #: inc/backend/views/dashboard-form.php:176
 #: inc/backend/views/dashboard-form.php:189
-#: inc/backend/views/dashboard-form.php:224
-#: inc/backend/views/dashboard-form.php:249
-#: inc/backend/views/dashboard-form.php:260
-#: inc/backend/views/dashboard-form.php:273
+#: inc/backend/views/dashboard-form.php:285
+#: inc/backend/views/dashboard-form.php:310
+#: inc/backend/views/dashboard-form.php:321
+#: inc/backend/views/dashboard-form.php:334
 #: inc/backend/views/settings-form.php:132
 msgid "Disabled"
 msgstr ""
 
 #: inc/backend/views/dashboard-form.php:143
 #: inc/backend/views/dashboard-form.php:179
-#: inc/backend/views/dashboard-form.php:227
-#: inc/backend/views/dashboard-form.php:263
+#: inc/backend/views/dashboard-form.php:288
+#: inc/backend/views/dashboard-form.php:324
 msgid "Premium"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:160
-#: inc/backend/views/dashboard-form.php:244
-#: inc/backend/views/dashboard-form.php:606
-#: inc/backend/views/settings-form.php:124
-msgid "IP address"
-msgstr ""
-
-#: inc/backend/views/dashboard-form.php:170
-#: inc/backend/views/dashboard-form.php:254
-#: inc/backend/views/settings-form.php:258
-msgid "Address"
-msgstr ""
-
 #: inc/backend/views/dashboard-form.php:184
-#: inc/backend/views/dashboard-form.php:268
-#: inc/backend/views/settings-form.php:296
+#: inc/backend/views/dashboard-form.php:329
+#: inc/backend/views/settings-form.php:295
 msgid "Email domain"
 msgstr ""
 
 #: inc/backend/views/dashboard-form.php:194
-#: inc/backend/views/dashboard-form.php:281
+#: inc/backend/views/dashboard-form.php:342
 msgid "Total"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:206
-msgid "BMC Protection disabled"
+#: inc/backend/views/dashboard-form.php:245
+msgid "Global Blacklist disabled"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:207
-msgid "BMC protection is not active yet."
+#: inc/backend/views/dashboard-form.php:247
+msgid "Global Blacklist is not active yet."
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:207
+#: inc/backend/views/dashboard-form.php:249
 msgid "[Enable]"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:212
+#: inc/backend/views/dashboard-form.php:258
+msgid "Global Blacklist enabled"
+msgstr ""
+
+#: inc/backend/views/dashboard-form.php:260
+msgid "Your site is protected by the global blacklist."
+msgstr ""
+
+#: inc/backend/views/dashboard-form.php:273
 msgid "Detection attempts"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:293
+#: inc/backend/views/dashboard-form.php:354
 msgid "See detection log"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:306
+#: inc/backend/views/dashboard-form.php:367
 msgid "Search Blacklist"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:307
+#: inc/backend/views/dashboard-form.php:368
 msgid "Enter to search..."
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:309
+#: inc/backend/views/dashboard-form.php:370
 msgid "Search"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:325
+#: inc/backend/views/dashboard-form.php:386
 msgid "Suspects"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:326
+#: inc/backend/views/dashboard-form.php:387
 msgid "Blocklist"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:328
+#: inc/backend/views/dashboard-form.php:389
 #: inc/backend/views/settings-form.php:128
 msgid "IP blocking"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:331
-#: inc/backend/views/settings-form.php:263
+#: inc/backend/views/dashboard-form.php:392
+#: inc/backend/views/settings-form.php:262
 msgid "Address blocking"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:334
-#: inc/backend/views/settings-form.php:300
+#: inc/backend/views/dashboard-form.php:395
+#: inc/backend/views/settings-form.php:299
 msgid "Domain blocking"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:340
+#: inc/backend/views/dashboard-form.php:401
 msgid "Suspect entries"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:347
-#: inc/backend/views/dashboard-form.php:445
-#: inc/backend/views/dashboard-form.php:596
-#: inc/backend/views/dashboard-form.php:838
-#: inc/backend/views/dashboard-form.php:990
+#: inc/backend/views/dashboard-form.php:408
+#: inc/backend/views/dashboard-form.php:506
+#: inc/backend/views/dashboard-form.php:657
+#: inc/backend/views/dashboard-form.php:899
+#: inc/backend/views/dashboard-form.php:1051
 msgid "Bulk Actions"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:362
-#: inc/backend/views/dashboard-form.php:465
-#: inc/backend/views/dashboard-form.php:612
-#: inc/backend/views/dashboard-form.php:850
-#: inc/backend/views/dashboard-form.php:1000
+#: inc/backend/views/dashboard-form.php:409
+#: inc/backend/views/dashboard-form.php:507
+#: inc/backend/views/dashboard-form.php:658
+#: inc/backend/views/dashboard-form.php:900
+#: inc/backend/views/dashboard-form.php:1052
+#: inc/backend/views/table/activity-log.php:48
+msgid "Delete"
+msgstr ""
+
+#: inc/backend/views/dashboard-form.php:423
+#: inc/backend/views/dashboard-form.php:526
+#: inc/backend/views/dashboard-form.php:673
+#: inc/backend/views/dashboard-form.php:911
+#: inc/backend/views/dashboard-form.php:1061
 msgid "Date added"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:364
-#: inc/backend/views/dashboard-form.php:467
-#: inc/backend/views/dashboard-form.php:615
-#: inc/backend/views/dashboard-form.php:853
-#: inc/backend/views/dashboard-form.php:1001
-#: inc/backend/views/settings-form.php:1424
+#: inc/backend/views/dashboard-form.php:425
+#: inc/backend/views/dashboard-form.php:528
+#: inc/backend/views/dashboard-form.php:676
+#: inc/backend/views/dashboard-form.php:914
+#: inc/backend/views/dashboard-form.php:1062
+#: inc/backend/views/settings-form.php:1709
 msgid "Actions"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:388
-#: inc/backend/views/dashboard-form.php:525
-#: inc/backend/views/dashboard-form.php:658
-#: inc/backend/views/dashboard-form.php:892
-#: inc/backend/views/verifications-form.php:232
-msgid "Unknown"
-msgstr ""
-
-#: inc/backend/views/dashboard-form.php:392
-#: inc/backend/views/dashboard-form.php:529
-#: inc/backend/views/dashboard-form.php:662
-#: inc/backend/views/dashboard-form.php:896
+#: inc/backend/views/dashboard-form.php:453
+#: inc/backend/views/dashboard-form.php:590
+#: inc/backend/views/dashboard-form.php:723
+#: inc/backend/views/dashboard-form.php:957
 msgid "Manual form"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:398
+#: inc/backend/views/dashboard-form.php:459
 msgid "Order ID"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:409
-#: inc/backend/views/dashboard-form.php:682
-#: inc/backend/views/dashboard-form.php:916
+#: inc/backend/views/dashboard-form.php:470
+#: inc/backend/views/dashboard-form.php:743
+#: inc/backend/views/dashboard-form.php:977
 msgid "Are you sure you want to block this entry?"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:412
-#: inc/backend/views/dashboard-form.php:547
-#: inc/backend/views/dashboard-form.php:688
-#: inc/backend/views/dashboard-form.php:922
-#: inc/backend/views/dashboard-form.php:1010
+#: inc/backend/views/dashboard-form.php:473
+#: inc/backend/views/dashboard-form.php:608
+#: inc/backend/views/dashboard-form.php:749
+#: inc/backend/views/dashboard-form.php:983
+#: inc/backend/views/dashboard-form.php:1071
 msgid "Are you sure you want to remove this entry?"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:418
-#: inc/backend/views/dashboard-form.php:556
+#: inc/backend/views/dashboard-form.php:479
+#: inc/backend/views/dashboard-form.php:617
 msgid "No matching results found."
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:427
-#: inc/backend/views/dashboard-form.php:566
-#: inc/backend/views/dashboard-form.php:707
-#: inc/backend/views/dashboard-form.php:941
-#: inc/backend/views/dashboard-form.php:1022
+#: inc/backend/views/dashboard-form.php:488
+#: inc/backend/views/dashboard-form.php:627
+#: inc/backend/views/dashboard-form.php:768
+#: inc/backend/views/dashboard-form.php:1002
+#: inc/backend/views/dashboard-form.php:1083
 msgid "Go to the first page"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:428
-#: inc/backend/views/dashboard-form.php:567
-#: inc/backend/views/dashboard-form.php:708
-#: inc/backend/views/dashboard-form.php:942
-#: inc/backend/views/dashboard-form.php:1023
+#: inc/backend/views/dashboard-form.php:489
+#: inc/backend/views/dashboard-form.php:628
+#: inc/backend/views/dashboard-form.php:769
+#: inc/backend/views/dashboard-form.php:1003
+#: inc/backend/views/dashboard-form.php:1084
 msgid "Go to the previous page"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:430
-#: inc/backend/views/dashboard-form.php:569
-#: inc/backend/views/dashboard-form.php:710
-#: inc/backend/views/dashboard-form.php:944
-#: inc/backend/views/dashboard-form.php:1025
+#: inc/backend/views/dashboard-form.php:491
+#: inc/backend/views/dashboard-form.php:630
+#: inc/backend/views/dashboard-form.php:771
+#: inc/backend/views/dashboard-form.php:1005
+#: inc/backend/views/dashboard-form.php:1086
 msgid "Go to the next page"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:431
-#: inc/backend/views/dashboard-form.php:570
-#: inc/backend/views/dashboard-form.php:711
-#: inc/backend/views/dashboard-form.php:945
-#: inc/backend/views/dashboard-form.php:1026
+#: inc/backend/views/dashboard-form.php:492
+#: inc/backend/views/dashboard-form.php:631
+#: inc/backend/views/dashboard-form.php:772
+#: inc/backend/views/dashboard-form.php:1006
+#: inc/backend/views/dashboard-form.php:1087
 msgid "Go to the last page"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:438
+#: inc/backend/views/dashboard-form.php:499
 msgid "Blocked entries"
 msgstr ""
 
 #. translators: %d: order id
-#: inc/backend/views/dashboard-form.php:535
-#: inc/backend/views/dashboard-form.php:668
+#: inc/backend/views/dashboard-form.php:596
+#: inc/backend/views/dashboard-form.php:729
 msgid "Order ID: %1$s"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:578
+#: inc/backend/views/dashboard-form.php:639
 msgid "IP entries"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:583
+#: inc/backend/views/dashboard-form.php:644
 msgid "Add IP address(es)"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:585
+#: inc/backend/views/dashboard-form.php:646
 msgid "Enter IP address(es) here... (One per line, max 50 lines)"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:586
-#: inc/backend/views/dashboard-form.php:786
-#: inc/backend/views/dashboard-form.php:979
+#: inc/backend/views/dashboard-form.php:647
+#: inc/backend/views/dashboard-form.php:847
+#: inc/backend/views/dashboard-form.php:1040
 msgid "Submit"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:697
+#: inc/backend/views/dashboard-form.php:758
 msgid "No IP banned entries found."
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:735
+#: inc/backend/views/dashboard-form.php:796
 msgid "Address entries"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:738
+#: inc/backend/views/dashboard-form.php:799
 msgid "Add address"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:751
+#: inc/backend/views/dashboard-form.php:812
 msgid "You have to enter the correct format of the address on your site."
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:755
+#: inc/backend/views/dashboard-form.php:816
 msgid "Select a country..."
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:769
-#: inc/backend/views/dashboard-form.php:797
+#: inc/backend/views/dashboard-form.php:830
+#: inc/backend/views/dashboard-form.php:858
 msgid "Select a state..."
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:773
+#: inc/backend/views/dashboard-form.php:834
 msgid "State"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:777
+#: inc/backend/views/dashboard-form.php:838
 msgid "Address 1"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:778
+#: inc/backend/views/dashboard-form.php:839
 msgid "Address 2"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:782
+#: inc/backend/views/dashboard-form.php:843
 msgid "City"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:783
+#: inc/backend/views/dashboard-form.php:844
 msgid "Postcode / ZIP"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:848
+#: inc/backend/views/dashboard-form.php:909
 msgid "Customer address"
 msgstr ""
 
 #. translators: %s: order id link
-#: inc/backend/views/dashboard-form.php:902
+#: inc/backend/views/dashboard-form.php:963
 msgid "Order ID: %s"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:931
+#: inc/backend/views/dashboard-form.php:992
 msgid "No address blocking entries found."
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:969
+#: inc/backend/views/dashboard-form.php:1030
 msgid "Domain entries"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:970
+#: inc/backend/views/dashboard-form.php:1031
 msgid "This is the blocklist of email domains."
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:973
+#: inc/backend/views/dashboard-form.php:1034
 msgid "Add domain(s)"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:978
+#: inc/backend/views/dashboard-form.php:1039
 msgid "Enter domain(s) here... (One per line, max 50 lines)"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:999
-#: inc/backend/views/settings-form.php:1420
+#: inc/backend/views/dashboard-form.php:1060
+#: inc/backend/views/settings-form.php:1705
 msgid "Domain"
 msgstr ""
 
-#: inc/backend/views/dashboard-form.php:1014
+#: inc/backend/views/dashboard-form.php:1075
 msgid "No domain entries found."
 msgstr ""
 
@@ -1586,8 +1776,8 @@ msgstr ""
 
 #: inc/backend/views/notifications-notices.php:134
 #: inc/backend/views/notifications-notices.php:156
+#: inc/backend/views/verifications-form.php:350
 #: inc/backend/views/verifications-form.php:363
-#: inc/backend/views/verifications-form.php:376
 msgid "Disposable phone"
 msgstr ""
 
@@ -1688,14 +1878,14 @@ msgstr ""
 
 #: inc/backend/views/settings-form.php:48
 #: inc/backend/views/settings-form.php:143
-#: inc/backend/views/settings-form.php:273
-#: inc/backend/views/settings-form.php:311
+#: inc/backend/views/settings-form.php:272
+#: inc/backend/views/settings-form.php:320
 msgid "Order action"
 msgstr ""
 
 #: inc/backend/views/settings-form.php:52
 #: inc/backend/views/settings-form.php:148
-#: inc/backend/views/settings-form.php:315
+#: inc/backend/views/settings-form.php:324
 msgid "None"
 msgstr ""
 
@@ -1705,8 +1895,8 @@ msgstr ""
 
 #: inc/backend/views/settings-form.php:54
 #: inc/backend/views/settings-form.php:149
-#: inc/backend/views/settings-form.php:277
-#: inc/backend/views/settings-form.php:316
+#: inc/backend/views/settings-form.php:276
+#: inc/backend/views/settings-form.php:325
 msgid "Prevent order"
 msgstr ""
 
@@ -1732,7 +1922,7 @@ msgstr ""
 
 #: inc/backend/views/settings-form.php:81
 #: inc/backend/views/settings-form.php:163
-#: inc/backend/views/settings-form.php:324
+#: inc/backend/views/settings-form.php:333
 msgid "Registration action"
 msgstr ""
 
@@ -1750,7 +1940,7 @@ msgstr ""
 
 #: inc/backend/views/settings-form.php:96
 #: inc/backend/views/settings-form.php:179
-#: inc/backend/views/settings-form.php:334
+#: inc/backend/views/settings-form.php:343
 msgid "Comment action"
 msgstr ""
 
@@ -1772,7 +1962,7 @@ msgstr ""
 
 #: inc/backend/views/settings-form.php:113
 #: inc/backend/views/settings-form.php:196
-#: inc/backend/views/settings-form.php:345
+#: inc/backend/views/settings-form.php:354
 msgid "Form action"
 msgstr ""
 
@@ -1832,11 +2022,11 @@ msgstr ""
 msgid "Prevent visitors from submitting if they use Proxy server or VPN"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:214
+#: inc/backend/views/settings-form.php:215
 msgid "Country prevention"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:218
+#: inc/backend/views/settings-form.php:219
 msgid "Enable preventing visitors from accessing your site based on IP country"
 msgstr ""
 
@@ -1848,782 +2038,907 @@ msgstr ""
 msgid "Select to list the countries list."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:234
+#: inc/backend/views/settings-form.php:233
 msgid "Access action"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:238
+#: inc/backend/views/settings-form.php:237
 msgid "Prevent this list"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:246
+#: inc/backend/views/settings-form.php:245
 msgid "IP details popup"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:250
+#: inc/backend/views/settings-form.php:249
 msgid "Enable the ability to check the IP address details on the edit order page"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:251
+#: inc/backend/views/settings-form.php:250
 msgid "You will be able to click on customer IP on the edit order page and see the IP details in the popup."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:251
+#: inc/backend/views/settings-form.php:250
+#: inc/backend/views/settings-form.php:376
+#: inc/backend/views/settings-form.php:392
+#: inc/backend/views/verifications-form.php:89
+#: inc/backend/views/verifications-form.php:102
+#: inc/backend/views/verifications-form.php:116
+#: inc/backend/views/verifications-form.php:118
+#: inc/backend/views/verifications-form.php:133
+#: inc/backend/views/verifications-form.php:135
+#: inc/backend/views/verifications-form.php:319
+#: inc/backend/views/verifications-form.php:342
+#: inc/backend/views/verifications-form.php:355
+#: inc/backend/views/verifications-form.php:368
+#: inc/backend/views/verifications-form.php:405
+#: inc/backend/views/verifications-form.php:416
+#: inc/backend/views/verifications-form.php:439
+#: inc/backend/views/verifications-form.php:450
 msgid "Learn more"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:267
+#: inc/backend/views/settings-form.php:266
 msgid "Enable the customer address blocking"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:279
+#: inc/backend/views/settings-form.php:278
 msgid "Prevent customers from checking out if their billing address is on the blocklist."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:285
+#: inc/backend/views/settings-form.php:284
 msgid "Shipping address"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:289
+#: inc/backend/views/settings-form.php:288
 msgid "Enable including the shipping address to the blocklist"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:290
+#: inc/backend/views/settings-form.php:289
 msgid "If checked, the shipping address will be added/blocked if it is different from the billing address in the order."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:304
+#: inc/backend/views/settings-form.php:303
 msgid "Enable email domain blocking"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:328
+#: inc/backend/views/settings-form.php:309
+msgid "Top-level domains"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:313
+msgid "Type a TLD and press Space or comma. Examples: .abc, .xyz"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:337
 msgid "Prevent visitors from registering if their email domain is on the blocklist"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:338
+#: inc/backend/views/settings-form.php:347
 msgid "Prevent users from submitting comment and review if their email domain is on the blocklist"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:349
+#: inc/backend/views/settings-form.php:358
 msgid "Prevent visitors from submitting if their email domain is on the blocklist"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:356
-#: inc/backend/views/settings-form.php:372
+#: inc/backend/views/settings-form.php:365
+#: inc/backend/views/settings-form.php:381
 msgid "User"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:366
+#: inc/backend/views/settings-form.php:375
 msgid "Block user when add to blocklist the order placed by that user"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:382
+#: inc/backend/views/settings-form.php:376
+msgid "Users can be blocked or unblocked through different methods by upgrade to Premium."
+msgstr ""
+
+#: inc/backend/views/settings-form.php:391
 msgid "Enable user blocking"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:389
-msgid "Additional"
-msgstr ""
-
-#: inc/backend/views/settings-form.php:394
-msgid "Browser blocking"
+#: inc/backend/views/settings-form.php:392
+msgid "Users can be blocked or unblocked through different methods."
 msgstr ""
 
 #: inc/backend/views/settings-form.php:398
+msgid "Additional"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:403
+msgid "Browser blocking"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:407
 msgid "The users cannot access your site if using these browsers."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:456
-#: inc/backend/views/settings-form.php:688
-#: inc/backend/views/settings-form.php:952
-#: inc/backend/views/settings-form.php:1149
-#: inc/backend/views/settings-form.php:1216
-#: inc/backend/views/settings-form.php:1277
-#: inc/backend/views/settings-form.php:1348
+#. translators: 1: used checks, 2: monthly limit
+#: inc/backend/views/settings-form.php:472
+msgid "This tier allows up to %2$d global checks per calendar month. (%1$d/%2$d used this month)"
+msgstr ""
+
+#. translators: 1: used checks
+#: inc/backend/views/settings-form.php:480
+msgid "This tier includes unlimited global checks per calendar month. (%1$d used this month)"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:496
+msgid "Global Blacklist"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:498
+msgid "The Global Blacklist service helps you detect suspicious customer information during checkout, reducing fraud, blocking bad actors, and lowering the risk of chargebacks across your store."
+msgstr ""
+
+#: inc/backend/views/settings-form.php:503
+msgid "Order checking"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:507
+msgid "Enable order checking for contact details on the global blacklist"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:513
+msgid "Decision mode"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:517
+msgid "Light"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:518
+msgid "Moderate"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:519
+msgid "Strict"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:527
+msgid "Site Global ID"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:532
+msgid "Use this ID when purchasing the non-free plan."
+msgstr ""
+
+#: inc/backend/views/settings-form.php:539
+msgid "Site key"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:548
+msgid "Secret key"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:567
+#: inc/backend/views/settings-form.php:732
+msgid "Show secret key"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:576
+msgid "Tier"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:607
+msgid "Connection status"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:612
+msgid "Not connected to Global Blacklist"
+msgstr ""
+
+#. translators: %1$s: opening <strong>, %2$s: closing </strong>, %3$s: contact URL
+#: inc/backend/views/settings-form.php:619
+msgid "This site has not completed registration with the Global Blacklist service. %1$sOrder checking%2$s will not work until a Site Global ID and API keys are issued. If you need help, please <a href=\"%3$s\" target=\"_blank\" rel=\"noopener noreferrer\">contact us here</a>."
+msgstr ""
+
+#: inc/backend/views/settings-form.php:641
+msgid "Retry registration now"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:723
+msgid "Hide secret key"
+msgstr ""
+
+#: inc/backend/views/settings-form.php:741
+#: inc/backend/views/settings-form.php:973
+#: inc/backend/views/settings-form.php:1237
+#: inc/backend/views/settings-form.php:1434
+#: inc/backend/views/settings-form.php:1501
+#: inc/backend/views/settings-form.php:1562
+#: inc/backend/views/settings-form.php:1633
 #: inc/backend/views/verifications-form.php:689
 msgid "Save Settings"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:466
+#: inc/backend/views/settings-form.php:751
 msgid "This feature is automatically doing the rules actions if the customer details or action match with their rules. Know about the actions:"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:469
+#: inc/backend/views/settings-form.php:754
 msgid "<strong>Email alert:</strong> Sending the emails to admin to let you know a new order was placed that matched the rule."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:470
+#: inc/backend/views/settings-form.php:755
 msgid "<strong>Add to suspects:</strong> Sending the emails and auto-adding the customers to the <strong>suspects list</strong> if they placed a new order that matched the rule."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:471
+#: inc/backend/views/settings-form.php:756
 msgid "<strong>Add to blocklist:</strong> Sending the emails and auto-adding the customers to the <strong>blocklist</strong> if they placed a new order that matched the rule."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:472
+#: inc/backend/views/settings-form.php:757
 msgid "<strong>Treat as score:</strong> Do no action, but treat the rule as a score that you can manage in the \"Scoring\" tab."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:475
+#: inc/backend/views/settings-form.php:760
 msgid "Note that the automated actions only trigger after an order was placed."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:477
+#: inc/backend/views/settings-form.php:762
 msgid "Orders"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:483
-#: inc/backend/views/settings-form.php:733
+#: inc/backend/views/settings-form.php:768
+#: inc/backend/views/settings-form.php:1018
 msgid "Phone/Email vs Address"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:487
+#: inc/backend/views/settings-form.php:772
 msgid "Action if the same phone or email, but different address"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:488
+#: inc/backend/views/settings-form.php:773
 msgid "The customer places a new order using the same phone number or email address but a different billing address than their previous order."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:495
-#: inc/backend/views/settings-form.php:745
+#: inc/backend/views/settings-form.php:780
+#: inc/backend/views/settings-form.php:1030
 msgid "Phone/Email vs IP"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:499
+#: inc/backend/views/settings-form.php:784
 msgid "Action if the same phone or email, but different IP address"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:500
+#: inc/backend/views/settings-form.php:785
 msgid "The customer places a new order using the same phone number or email address but a different IP address than their previous order."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:507
+#: inc/backend/views/settings-form.php:792
 msgid "Check orders in"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:511
+#: inc/backend/views/settings-form.php:796
 msgid "day(s). Maximum is 90 days."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:512
+#: inc/backend/views/settings-form.php:797
 msgid "This option is in addition to the two options above."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:519
-#: inc/backend/views/settings-form.php:757
+#: inc/backend/views/settings-form.php:804
+#: inc/backend/views/settings-form.php:1042
 msgid "Billing vs Shipping"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:523
+#: inc/backend/views/settings-form.php:808
 msgid "Action if the billing address and shipping address are not the same"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:524
+#: inc/backend/views/settings-form.php:809
 msgid "The customer places a new order using the billing and shipping addresses that are different."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:531
-#: inc/backend/views/settings-form.php:769
+#: inc/backend/views/settings-form.php:816
+#: inc/backend/views/settings-form.php:1054
 msgid "Order value"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:535
+#: inc/backend/views/settings-form.php:820
 msgid "Action if the order value is higher X times than the average"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:536
+#: inc/backend/views/settings-form.php:821
 msgid "The customer places a new order with a total value is higher by X times than your store order average."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:543
-#: inc/backend/views/settings-form.php:781
+#: inc/backend/views/settings-form.php:828
+#: inc/backend/views/settings-form.php:1066
 msgid "Order attempts"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:547
+#: inc/backend/views/settings-form.php:832
 msgid "Action if a customer placed too many orders within the time period"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:548
+#: inc/backend/views/settings-form.php:833
 msgid "The customer places a new order with the same phone or email or IP address or billing address (optional) more than X times during Y hours."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:554
+#: inc/backend/views/settings-form.php:839
 msgid "Add as suspect"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:558
+#: inc/backend/views/settings-form.php:843
 msgid "Auto-adding the customer to the suspect list for these order statuses."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:567
+#: inc/backend/views/settings-form.php:852
 msgid "Auto-adding the customer to the blocklist for these order statuses."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:572
+#: inc/backend/views/settings-form.php:857
 msgid "IP addresses"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:578
-#: inc/backend/views/settings-form.php:793
+#: inc/backend/views/settings-form.php:863
+#: inc/backend/views/settings-form.php:1078
 msgid "Hosting IP"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:582
+#: inc/backend/views/settings-form.php:867
 msgid "Action if the order placed through the hosting IP"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:583
+#: inc/backend/views/settings-form.php:868
 msgid "The order has been placed by the IP that belongs to a cloud or data center provider."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:590
-#: inc/backend/views/settings-form.php:805
+#: inc/backend/views/settings-form.php:875
+#: inc/backend/views/settings-form.php:1090
 msgid "Using proxy or VPN"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:594
+#: inc/backend/views/settings-form.php:879
 msgid "Action if the order placed through proxy server or VPN"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:595
+#: inc/backend/views/settings-form.php:880
 msgid "The customer places a new order with the IP address using a VPN or proxy."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:602
-#: inc/backend/views/settings-form.php:817
+#: inc/backend/views/settings-form.php:887
+#: inc/backend/views/settings-form.php:1102
 msgid "IP vs Country"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:606
+#: inc/backend/views/settings-form.php:891
 msgid "Action if the IP does not match the billing country"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:607
+#: inc/backend/views/settings-form.php:892
 msgid "Verifying if the customer IP address country, as determined through a trusted third-party API, matches the billing country."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:614
-#: inc/backend/views/settings-form.php:829
+#: inc/backend/views/settings-form.php:899
+#: inc/backend/views/settings-form.php:1114
 msgid "IP vs Address"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:618
+#: inc/backend/views/settings-form.php:903
 msgid "Action if the IP coordinates radius does not match address coordinates radius about X mile/km"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:619
+#: inc/backend/views/settings-form.php:904
 msgid "Verify if the customer IP address coordinates fall within the same radius as the billing coordinates using the Google Maps API."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:624
-#: inc/backend/views/settings-form.php:1187
+#: inc/backend/views/settings-form.php:909
+#: inc/backend/views/settings-form.php:1472
 msgid "Payment gateways"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:630
-#: inc/backend/views/settings-form.php:841
+#: inc/backend/views/settings-form.php:915
+#: inc/backend/views/settings-form.php:1126
 msgid "Card vs Billing country"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:634
+#: inc/backend/views/settings-form.php:919
 msgid "Action if the card country does not match the billing country"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:635
+#: inc/backend/views/settings-form.php:920
 msgid "Verify if the payment card country is the same with the billing country of the new order."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:642
-#: inc/backend/views/settings-form.php:853
+#: inc/backend/views/settings-form.php:927
+#: inc/backend/views/settings-form.php:1138
 msgid "AVS checks"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:646
+#: inc/backend/views/settings-form.php:931
 msgid "Action if the Address Verification Service checks are not pass"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:646
-msgid "Know more about AVS?"
+#: inc/backend/views/settings-form.php:931
+msgid "Learn more about AVS?"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:647
+#: inc/backend/views/settings-form.php:932
 msgid "Take appropriate action if the Address Verification Service (AVS) checks fail, such as flagging the order for review."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:654
-#: inc/backend/views/settings-form.php:865
+#: inc/backend/views/settings-form.php:939
+#: inc/backend/views/settings-form.php:1150
 msgid "High risk country"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:658
+#: inc/backend/views/settings-form.php:943
 msgid "Action if the payment using the card from High risk countries"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:659
+#: inc/backend/views/settings-form.php:944
 msgid "Flag or block transactions made with cards issued from high-risk countries to prevent potential fraud."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:664
+#: inc/backend/views/settings-form.php:949
 msgid "Additional options"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:669
+#: inc/backend/views/settings-form.php:954
 msgid "Auto cancel order"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:673
+#: inc/backend/views/settings-form.php:958
 msgid "Enable the automatic cancel order for the \"Add to blocklist\" action"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:674
+#: inc/backend/views/settings-form.php:959
 msgid "If the action has set as \"Add to blocklist\", then also cancel the order if it matches the action rule."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:679
+#: inc/backend/views/settings-form.php:964
 msgid "Cancel delay timer"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:697
+#: inc/backend/views/settings-form.php:982
 msgid "Risk order scoring"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:702
+#: inc/backend/views/settings-form.php:987
 msgid "Enable order risk"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:706
+#: inc/backend/views/settings-form.php:991
 msgid "Enable scoring the risk for the orders."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:707
+#: inc/backend/views/settings-form.php:992
 msgid "You will also see the risk score column in orders page, and risk score metabox in edit order page."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:712
+#: inc/backend/views/settings-form.php:997
 msgid "Score rule"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:714
+#: inc/backend/views/settings-form.php:999
 msgid "Each score rule will be displayed based on the automation option set as \"Treat as score\"."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:721
+#: inc/backend/views/settings-form.php:1006
 msgid "First time order"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:877
+#: inc/backend/views/settings-form.php:1162
 msgid "Total score"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:885
+#: inc/backend/views/settings-form.php:1170
 msgid "Risk score thresholds"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:887
+#: inc/backend/views/settings-form.php:1172
 msgid "When a new order has been placed, the risk score will be calculated and trigger the action that follows these thresholds."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:896
+#: inc/backend/views/settings-form.php:1181
 msgid "Safe order"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:901
-#: inc/backend/views/settings-form.php:916
+#: inc/backend/views/settings-form.php:1186
+#: inc/backend/views/settings-form.php:1201
 msgid "You will see this score badge in the order page and new order email notification."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:911
+#: inc/backend/views/settings-form.php:1196
 msgid "Moderately risky"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:926
+#: inc/backend/views/settings-form.php:1211
 msgid "Highly risky"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:931
+#: inc/backend/views/settings-form.php:1216
 msgid "Auto-adding the customers to the <strong>suspects list</strong> if they placed a new order that matched this score."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:941
+#: inc/backend/views/settings-form.php:1226
 msgid "Severe risky"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:946
+#: inc/backend/views/settings-form.php:1231
 msgid "Auto-adding the customers to the <strong>blocklist</strong> if they placed a new order that matched this score and auto-cancelling if the \"Auto cancel order\" (Automation) option is enabled."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:962
+#: inc/backend/views/settings-form.php:1247
 msgid "Anti-bots by CAPTCHA"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:963
+#: inc/backend/views/settings-form.php:1248
 msgid "Prevent the bots from spamming orders on your site."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:968
+#: inc/backend/views/settings-form.php:1253
 msgid "Select Captcha"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:972
+#: inc/backend/views/settings-form.php:1257
 msgid "reCaptcha v3"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:978
+#: inc/backend/views/settings-form.php:1263
 msgid "Site key (v3)"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:986
+#: inc/backend/views/settings-form.php:1271
 msgid "Secret key (v3)"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:990
+#: inc/backend/views/settings-form.php:1275
 msgid "Enter Google reCAPTCHA site key and secret key."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:990
+#: inc/backend/views/settings-form.php:1275
 msgid "How to get the keys?"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:996
+#: inc/backend/views/settings-form.php:1281
 msgid "Checkout API"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1000
+#: inc/backend/views/settings-form.php:1285
 msgid "Enable requiring CAPTCHA for checkout through API"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1001
+#: inc/backend/views/settings-form.php:1286
 msgid "Check this option to avoid the bot's auto-placing orders through API."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1007
+#: inc/backend/views/settings-form.php:1292
 msgid "Login form"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1011
+#: inc/backend/views/settings-form.php:1296
 msgid "Enable requiring CAPTCHA for login form"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1013
+#: inc/backend/views/settings-form.php:1298
 msgid "Check this option to enable CAPTCHA for both WordPress and WooCommerce login forms."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1015
+#: inc/backend/views/settings-form.php:1300
 msgid "Check this option to enable CAPTCHA for WordPress login form."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1021
+#: inc/backend/views/settings-form.php:1306
 msgid "Register form"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1025
+#: inc/backend/views/settings-form.php:1310
 msgid "Enable requiring CAPTCHA for register form"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1027
+#: inc/backend/views/settings-form.php:1312
 msgid "Check this option to enable CAPTCHA for both WordPress and WooCommerce register forms."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1029
+#: inc/backend/views/settings-form.php:1314
 msgid "Check this option to enable CAPTCHA for WordPress register form."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1035
+#: inc/backend/views/settings-form.php:1320
 msgid "Comment form"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1040
+#: inc/backend/views/settings-form.php:1325
 msgid "Enable requiring CAPTCHA for comment and review form"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1041
+#: inc/backend/views/settings-form.php:1326
 msgid "Check this option to enable CAPTCHA for comment and review forms of WordPress and WooCommerce."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1043
+#: inc/backend/views/settings-form.php:1328
 msgid "Enable requiring CAPTCHA for comment form"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1044
+#: inc/backend/views/settings-form.php:1329
 msgid "Check this option to enable CAPTCHA for comment form of WordPress."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1050
+#: inc/backend/views/settings-form.php:1335
 msgid "Google API"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1055
+#: inc/backend/views/settings-form.php:1340
 msgid "Google Maps Geocoding"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1059
+#: inc/backend/views/settings-form.php:1344
 msgid "Enable to coordinates conversion using Google Maps Geocoding API."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1064
+#: inc/backend/views/settings-form.php:1349
 msgid "Google Maps API key"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1068
+#: inc/backend/views/settings-form.php:1353
 msgid "Enter your Google Maps Geocoding API key."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1068
-#: inc/backend/views/settings-form.php:1103
-#: inc/backend/views/settings-form.php:1118
+#: inc/backend/views/settings-form.php:1353
+#: inc/backend/views/settings-form.php:1388
+#: inc/backend/views/settings-form.php:1403
 msgid "How to get the API?"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1069
-#: inc/backend/views/settings-form.php:1104
-#: inc/backend/views/settings-form.php:1119
-#: inc/backend/views/settings-form.php:1143
-msgid "Free"
-msgstr ""
-
-#: inc/backend/views/settings-form.php:1069
+#: inc/backend/views/settings-form.php:1354
 msgid "28,500 maploads per month for no charge."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1069
-#: inc/backend/views/settings-form.php:1104
-#: inc/backend/views/settings-form.php:1119
-#: inc/backend/views/settings-form.php:1143
+#: inc/backend/views/settings-form.php:1354
+#: inc/backend/views/settings-form.php:1389
+#: inc/backend/views/settings-form.php:1404
+#: inc/backend/views/settings-form.php:1428
 msgid "Click here for more info."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1074
+#: inc/backend/views/settings-form.php:1359
 msgid "Address autocomplete"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1078
+#: inc/backend/views/settings-form.php:1363
 msgid "Enable address autocomplete using Google Maps API in checkout page."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1079
+#: inc/backend/views/settings-form.php:1364
 msgid "We are highly recommended to use this to ensure accuracy and clarity."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1084
-#: inc/backend/views/settings-form.php:1089
+#: inc/backend/views/settings-form.php:1369
+#: inc/backend/views/settings-form.php:1374
 msgid "Usercheck"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1093
+#: inc/backend/views/settings-form.php:1378
 msgid "Enable blocking disposable email address using usercheck.com."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1094
+#: inc/backend/views/settings-form.php:1379
 msgid "You do not need to add a key to make it work, but it is limited to 5 requests per hour."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1099
+#: inc/backend/views/settings-form.php:1384
 msgid "Usercheck API key"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1103
+#: inc/backend/views/settings-form.php:1388
 msgid "Enter your usercheck.com API key."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1104
+#: inc/backend/views/settings-form.php:1389
 msgid "1000 requests per month for no charge."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1109
+#: inc/backend/views/settings-form.php:1394
 msgid "ZeroBounce"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1114
+#: inc/backend/views/settings-form.php:1399
 msgid "ZeroBounce API key"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1118
+#: inc/backend/views/settings-form.php:1403
 msgid "Enter your zerobounce.net API key."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1119
-#: inc/backend/views/settings-form.php:1143
+#: inc/backend/views/settings-form.php:1404
+#: inc/backend/views/settings-form.php:1428
 msgid "100 requests per month for no charge."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1124
-#: inc/backend/views/settings-form.php:1129
+#: inc/backend/views/settings-form.php:1409
+#: inc/backend/views/settings-form.php:1414
 msgid "NumCheckr"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1133
+#: inc/backend/views/settings-form.php:1418
 msgid "Enable blocking disposable phone numbers using numcheckr.com."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1138
+#: inc/backend/views/settings-form.php:1423
 msgid "NumCheckr API Token"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1142
+#: inc/backend/views/settings-form.php:1427
 msgid "Enter your numcheckr.com API token."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1159
+#: inc/backend/views/settings-form.php:1444
 msgid "Payment methods"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1164
+#: inc/backend/views/settings-form.php:1449
 msgid "Disable for suspects"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1192
+#: inc/backend/views/settings-form.php:1477
 msgid "Payment detection"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1196
+#: inc/backend/views/settings-form.php:1481
 msgid "Enable verification of customer information through payment gateways"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1201
+#: inc/backend/views/settings-form.php:1486
 msgid "Country settings"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1206
+#: inc/backend/views/settings-form.php:1491
 msgid "High risk countries"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1210
+#: inc/backend/views/settings-form.php:1495
 msgid "Choose high risk payment countries."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1226
+#: inc/backend/views/settings-form.php:1511
 msgid "Blacklist manager permission"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1243
+#: inc/backend/views/settings-form.php:1528
 msgid "<b>Note</b>: User roles with permission to control the dashboard will also have access to manage the blacklist actions panel on the Order page."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1285
+#: inc/backend/views/settings-form.php:1570
 msgid "Import / Export"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1287
+#: inc/backend/views/settings-form.php:1572
 msgid "Import or export blacklist entries from the data."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1292
+#: inc/backend/views/settings-form.php:1577
 msgid "Import CSV"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1298
+#: inc/backend/views/settings-form.php:1583
 msgid "Import"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1304
+#: inc/backend/views/settings-form.php:1589
 msgid "Download the CSV sample file and add the entries to the correct column."
 msgstr ""
 
 #. translators: %1$s: documentation link
-#: inc/backend/views/settings-form.php:1310
+#: inc/backend/views/settings-form.php:1595
 msgid "Read <a href=\"%1$s\" target=\"_blank\">this article</a> for more details."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1319
+#: inc/backend/views/settings-form.php:1604
 msgid "Export CSV"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1324
+#: inc/backend/views/settings-form.php:1609
 msgid "Export"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1330
+#: inc/backend/views/settings-form.php:1615
 msgid "Logs settings"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1331
+#: inc/backend/views/settings-form.php:1616
 msgid "Tracks system events for monitoring and troubleshooting."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1339
+#: inc/backend/views/settings-form.php:1624
 msgid "Logger"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1343
+#: inc/backend/views/settings-form.php:1628
 msgid "Enable logging"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1357
+#: inc/backend/views/settings-form.php:1642
 msgid "Blacklist connection"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1362
+#: inc/backend/views/settings-form.php:1647
 msgid "Connection mode\t"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1366
+#: inc/backend/views/settings-form.php:1651
 msgid "Host site"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1372
+#: inc/backend/views/settings-form.php:1657
 msgid "Host site URL"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1376
+#: inc/backend/views/settings-form.php:1661
 #: inc/backend/views/verifications-form.php:251
 #: inc/backend/views/verifications-form.php:629
 msgid "Copy"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1381
+#: inc/backend/views/settings-form.php:1666
 msgid "Host site key"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1385
+#: inc/backend/views/settings-form.php:1670
 #: inc/backend/views/verifications-form.php:250
 msgid "Generate a key"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1388
+#: inc/backend/views/settings-form.php:1673
 msgid "Generate a new key to start using blacklist connection."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1391
+#: inc/backend/views/settings-form.php:1676
 #: inc/backend/views/verifications-form.php:263
 msgid "How it works?"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1398
+#: inc/backend/views/settings-form.php:1683
 msgid "Sub site connection"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1403
+#: inc/backend/views/settings-form.php:1688
 msgid "Auto approval"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1407
+#: inc/backend/views/settings-form.php:1692
 msgid "Enable to automatically set the sub site connection as 'Connected'"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1408
+#: inc/backend/views/settings-form.php:1693
 msgid "If checked, your host site will be connected with the subsites without needing your permission."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1413
+#: inc/backend/views/settings-form.php:1698
 msgid "Sub site list"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1419
+#: inc/backend/views/settings-form.php:1704
 msgid "ID"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1421
+#: inc/backend/views/settings-form.php:1706
 msgid "Key"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1422
+#: inc/backend/views/settings-form.php:1707
 msgid "Connected date"
 msgstr ""
 
-#: inc/backend/views/settings-form.php:1429
+#: inc/backend/views/settings-form.php:1714
 msgid "No subsites found."
+msgstr ""
+
+#: inc/backend/views/table/activity-log.php:60
+msgid "No detection log entries found."
+msgstr ""
+
+#: inc/backend/views/table/activity-log.php:76
+msgid "Human"
+msgstr ""
+
+#: inc/backend/views/table/activity-log.php:80
+msgid "Bot"
 msgstr ""
 
 #: inc/backend/views/verifications-advanced.php:24
@@ -2754,23 +3069,6 @@ msgstr ""
 #: inc/backend/views/verifications-form.php:89
 #: inc/backend/views/verifications-form.php:102
 msgid "Avoid bounces, spam complaints, spam traps, or wrong types in the email address field by mistake."
-msgstr ""
-
-#: inc/backend/views/verifications-form.php:89
-#: inc/backend/views/verifications-form.php:102
-#: inc/backend/views/verifications-form.php:116
-#: inc/backend/views/verifications-form.php:118
-#: inc/backend/views/verifications-form.php:133
-#: inc/backend/views/verifications-form.php:135
-#: inc/backend/views/verifications-form.php:319
-#: inc/backend/views/verifications-form.php:342
-#: inc/backend/views/verifications-form.php:368
-#: inc/backend/views/verifications-form.php:381
-#: inc/backend/views/verifications-form.php:405
-#: inc/backend/views/verifications-form.php:416
-#: inc/backend/views/verifications-form.php:439
-#: inc/backend/views/verifications-form.php:450
-msgid "Know more"
 msgstr ""
 
 #: inc/backend/views/verifications-form.php:114
@@ -2917,26 +3215,26 @@ msgstr ""
 msgid "Set number format"
 msgstr ""
 
-#: inc/backend/views/verifications-form.php:350
-msgid "Country code"
-msgstr ""
-
 #: inc/backend/views/verifications-form.php:354
-msgid "Disable the country code dropdown on the checkout page"
-msgstr ""
-
-#: inc/backend/views/verifications-form.php:355
-msgid "The country code will be excluded from the phone number for the blacklist, verified list, and orders."
-msgstr ""
-
 #: inc/backend/views/verifications-form.php:367
-#: inc/backend/views/verifications-form.php:380
 msgid "Enable detection and blocking the disposable phone number"
 msgstr ""
 
+#: inc/backend/views/verifications-form.php:355
 #: inc/backend/views/verifications-form.php:368
-#: inc/backend/views/verifications-form.php:381
 msgid "Prevent the disposable phone to place an order at the checkout page."
+msgstr ""
+
+#: inc/backend/views/verifications-form.php:376
+msgid "Country code"
+msgstr ""
+
+#: inc/backend/views/verifications-form.php:380
+msgid "Disable the country code dropdown on the checkout page"
+msgstr ""
+
+#: inc/backend/views/verifications-form.php:381
+msgid "The country code will be excluded from the phone number for the blacklist, verified list, and orders."
 msgstr ""
 
 #: inc/backend/views/verifications-form.php:388
@@ -3029,43 +3327,68 @@ msgstr ""
 msgid "Please set the NumCheckr API token to allow this option to work."
 msgstr ""
 
+#: inc/backend/yoohw-settings.php:170
+msgid "If you disable the menu then the Licenses tab will be moved to Wordpress Settings."
+msgstr ""
+
+#: inc/backend/yoohw-settings.php:177
+msgid "Hide the YoOhw Studio information (White label)"
+msgstr ""
+
+#: inc/backend/yoohw-settings.php:178
+msgid "Enabling this option will hide everything about us. Ex: Menu, documents, support buttons, etc."
+msgstr ""
+
+#: inc/cores/api/yogb/yogb-register.php:406
+msgid "Missing security token."
+msgstr ""
+
+#: inc/cores/api/yogb/yogb-register.php:451
+msgid "Global Blacklist registration completed successfully."
+msgstr ""
+
+#: inc/cores/api/yogb/yogb-register.php:455
+msgid "Global Blacklist registration did not complete. Please check your site domain, HTTPS configuration, and firewall/REST access, or contact support."
+msgstr ""
+
 #: inc/cores/notices.php:58
 msgid "You’re running v%s"
 msgstr ""
 
 #. translators: 1: first time, 2: last time
-#: inc/cores/notices.php:320
+#: inc/cores/notices.php:353
 msgid "between %1$s and %2$s"
 msgstr ""
 
-#: inc/cores/notices.php:326
+#: inc/cores/notices.php:359
 msgid "⚠️ Unusual spike of failed payments detected"
 msgstr ""
 
-#: inc/cores/notices.php:328
-msgid "%d failed orders in a row %s."
+#. translators: 1: number of failed orders, 2: time window string
+#: inc/cores/notices.php:362
+msgid "%1$d failed orders in a short period %2$s."
 msgstr ""
 
-#: inc/cores/notices.php:332
+#: inc/cores/notices.php:366
 msgid "Bots may be testing stolen cards (CVC/CVV)."
 msgstr ""
 
-#: inc/cores/notices.php:333
+#: inc/cores/notices.php:367
 msgid "Blacklist Manager Premium blocks card-testing attacks, reduces failed payments, and automatically flags risky activity—keeping your checkout and gateway clean."
 msgstr ""
 
-#: inc/cores/notices.php:334
+#: inc/cores/notices.php:368
 msgid "Upgrade now to turn on advanced bot-defense and fraud automation."
 msgstr ""
 
-#: inc/cores/notices.php:335
+#: inc/cores/notices.php:369
 msgid "Upgrade to Premium — protect checkout"
 msgstr ""
 
-#: inc/cores/notices.php:343
+#: inc/cores/notices.php:377
 msgid "I’ll do it later"
 msgstr ""
 
-#: inc/cores/notices.php:345
+#: inc/cores/notices.php:379
 msgid "Mark as resolved"
 msgstr ""
