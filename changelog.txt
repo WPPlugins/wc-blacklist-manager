@@ -1,6 +1,13 @@
-=== Blacklist Manager (Free Version) ===
+=== Blacklist Manager (Freemium) ===
 
 == Changelog ==
+
+= 2.1.6 (Dec 12, 2025) =
+* Update: Global Blacklist checks now run asynchronously via Action Scheduler to keep checkout fast and responsive.
+* Update: Changed estimated risk score of Global Blacklist from the percentage to the numeric.
+* Improve: Appears both suspect and block buttons for quicker action at the blacklist actions.
+* Improve: Added the description for each block reason at the blacklist actions.
+* Improve: Return order checking if the site is not connected to the Global Blacklist.
 
 = 2.1.5 (Dec 6, 2025) =
 * New: Flagged identities are now clickable and open a detailed popup showing full risk summaries and report history.

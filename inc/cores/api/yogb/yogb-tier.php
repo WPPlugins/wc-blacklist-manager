@@ -119,15 +119,19 @@ final class YOGB_BM_Tier_Webhook {
 			//		)
 			//	);
 			//}
-			// return new WP_REST_Response( [ 'error' => 'domain_mismatch' ], 409 );
+			return new WP_REST_Response( [ 'error' => 'domain_mismatch' ], 409 );
 		}
 
 		// Persist tier locally
+		$old_tier = (string) get_option( 'yogb_bm_tier', 'free' );
+		$old_tier = is_string( $old_tier ) ? strtolower( trim( $old_tier ) ) : 'free';
+
 		update_option( 'yogb_bm_tier', $tier, false );
 
-		// Optionally: reset any local counters you keep
-		// update_option( 'yogb_bm_check_month_ym', '' );
-		// update_option( 'yogb_bm_check_month_count', 0 );
+		// Migrate this month usage counter from old tier bucket to new tier bucket.
+		// Use the webhook timestamp to compute month bucket consistently.
+		$ts_payload = isset( $payload['ts'] ) ? (int) $payload['ts'] : 0;
+		YOGB_BM_Check::migrate_monthly_counter_on_tier_change( $old_tier, $tier, $ts_payload );
 
 		//if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 		//	error_log( '[YOGB-Client] tier updated to ' . $tier );

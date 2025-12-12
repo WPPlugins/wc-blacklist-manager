@@ -14,19 +14,21 @@ jQuery(document).ready(function($) {
   }
 
   function openModal() {
+    var labels       = block_ajax_reasons.labels || {};
+    var reasons      = block_ajax_reasons.reasons || {};
+    var descriptions = block_ajax_reasons.descriptions || {};
+
     // i18n labels
-    $('#bmModalTitle').text(block_ajax_reasons.labels.modal_title);
-    $('#bmReasonLabel').text(block_ajax_reasons.labels.reason_label);
-    $('#bmDescLabel').text(block_ajax_reasons.labels.description_label);
-    $('#bmCancel').text(block_ajax_reasons.labels.cancel);
-    $('#bmConfirm').text(block_ajax_reasons.labels.confirm);
+    $('#bmModalTitle').text(labels.modal_title || '');
+    $('#bmReasonLabel').text(labels.reason_label || '');
+    $('#bmDescLabel').text(labels.description_label || '');
+    $('#bmCancel').text(labels.cancel || 'Cancel');
+    $('#bmConfirm').text(labels.confirm || 'Confirm');
 
     // Populate reasons once (with a placeholder first)
     const $reason = $('#bm_reason');
     if ($reason.children().length === 0) {
-      const placeholderText = (block_ajax_reasons.labels && block_ajax_reasons.labels.select_reason)
-        ? block_ajax_reasons.labels.select_reason
-        : 'Select a reason...';
+      const placeholderText = labels.select_reason || 'Select a reason...';
 
       // Placeholder option (disabled + selected so user must pick a real reason)
       $reason.append($('<option>', {
@@ -36,7 +38,7 @@ jQuery(document).ready(function($) {
         selected: true
       }));
 
-      $.each(block_ajax_reasons.reasons, function(value, label) {
+      $.each(reasons, function(value, label) {
         $reason.append($('<option>', { value: value, text: label }));
       });
     }
@@ -44,8 +46,27 @@ jQuery(document).ready(function($) {
     // Reset state every time modal opens
     $('#bmError').hide().text('');
     $('#bm_description').val('');
-    // Ensure the placeholder is selected on open
     $reason.prop('selectedIndex', 0);
+
+    // Reason description area
+    var $descWrap = $('#bmReasonDescWrap');
+    var $descText = $('#bmReasonDesc');
+
+    function updateReasonDesc() {
+      var key  = $reason.val();
+      var desc = descriptions[key] || '';
+
+      if (desc && key !== 'other') {
+        $descText.text(desc);
+        $descWrap.show();
+      } else {
+        $descText.text('');
+        $descWrap.hide();
+      }
+    }
+
+    $reason.off('change.bmReasonDesc').on('change.bmReasonDesc', updateReasonDesc);
+    updateReasonDesc();
 
     $('#bmModalBackdrop').show();
     $('#bmModal').show();
@@ -78,7 +99,6 @@ jQuery(document).ready(function($) {
     const reason = $('#bm_reason').val();
     const desc   = $('#bm_description').val().trim();
 
-    // Required: must choose a reason (placeholder has value '')
     if (!reason) {
       $('#bmError').text(block_ajax_reasons.labels.required_reason).show();
       return;
@@ -88,7 +108,6 @@ jQuery(document).ready(function($) {
       return;
     }
 
-    // Disable confirm to prevent double submit
     $('#bmConfirm').prop('disabled', true);
 
     const data = {
@@ -100,7 +119,6 @@ jQuery(document).ready(function($) {
     };
 
     $.post(block_ajax_object.ajax_url, data, function(response) {
-      // Success notice, then reload
       const messageHtml = '<div class="notice notice-success is-dismissible"><p>' + response + '</p></div>';
       $('div.wrap').first().prepend(messageHtml);
       closeModal();

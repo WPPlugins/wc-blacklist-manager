@@ -493,7 +493,7 @@ if (!defined('ABSPATH')) {
 			);
 			?>
 
-			<h2><?php echo esc_html__( 'Global Blacklist', 'wc-blacklist-manager' ); ?></h2>
+			<h2 id="global_blacklist"><?php echo esc_html__( 'Global Blacklist', 'wc-blacklist-manager' ); ?></h2>
 
 			<p class="description"><?php echo esc_html__( 'The Global Blacklist service helps you detect suspicious customer information during checkout, reducing fraud, blocking bad actors, and lowering the risk of chargebacks across your store.', 'wc-blacklist-manager' ); ?></p>
 

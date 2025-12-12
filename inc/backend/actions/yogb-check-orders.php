@@ -46,35 +46,48 @@ final class YOGB_BM_Check_Orders {
 	 * Bootstrap.
 	 */
 	public static function init() : void {
-
 		// Only run if global blacklist feature is enabled.
 		$enabled = (int) get_option( 'wc_blacklist_enable_global_blacklist', 0 );
 		if ( 1 !== $enabled ) {
 			return;
 		}
 
+		$api_key     = trim( (string) get_option( 'yogb_bm_api_key', '' ) );
+		$api_secret  = trim( (string) get_option( 'yogb_bm_api_secret', '' ) );
+		$reporter_id = trim( (string) get_option( 'yogb_bm_reporter_id', '' ) );
+
+		$missing_connection = ( '' === $api_key || '' === $api_secret || '' === $reporter_id );
+		if ( $missing_connection ) {
+			return;
+		}
+
 		$mode = self::get_decision_mode();
 
-		// Classic checkout (shortcode / PHP form).
+		// Instead of running the check inline, we enqueue an async action.
 		add_action(
 			'woocommerce_checkout_order_processed',
-			[ __CLASS__, 'maybe_run_global_check' ],
+			[ __CLASS__, 'enqueue_global_check_async' ],
 			20,
 			3
 		);
 
-		// Blocks / Store API checkout (HPOS-safe).
 		add_action(
 			'woocommerce_store_api_checkout_order_processed',
-			[ __CLASS__, 'maybe_run_global_check' ],
+			[ __CLASS__, 'enqueue_global_check_async' ],
 			20,
 			1
 		);
 
-		// Extra strict behavior: prevent placing order for block decisions.
-		if ( 'strict' === $mode ) {
+		// Action Scheduler worker.
+		add_action(
+			'yogb_gbl_run_check_async',
+			[ __CLASS__, 'run_global_check_async' ],
+			10,
+			1
+		);
 
-			// Classic checkout pre-validation: add checkout error on "block".
+		// Optional: only keep strict pre-validation if you still want hard blocks.
+		if ( 'strict' === $mode ) {
 			add_action(
 				'woocommerce_after_checkout_validation',
 				[ __CLASS__, 'validate_classic_strict' ],
@@ -82,13 +95,76 @@ final class YOGB_BM_Check_Orders {
 				2
 			);
 
-			// Store API / Blocks: run check during checkout and throw on "block".
 			add_action(
 				'woocommerce_store_api_checkout_update_order_meta',
 				[ __CLASS__, 'validate_store_api_strict' ],
 				20,
 				1
 			);
+		}
+	}
+
+	/**
+	 * Enqueue a background Global Blacklist check for the order.
+	 *
+	 * Classic:
+	 *   enqueue_global_check_async( int $order_id, array $posted_data, WC_Order $order )
+	 *
+	 * Blocks:
+	 *   enqueue_global_check_async( WC_Order $order )
+	 */
+	public static function enqueue_global_check_async( $order_or_id, $posted_data = [], $legacy_order = null ) : void {
+		if ( ! class_exists( 'YOGB_BM_Check' ) ) {
+			return;
+		}
+
+		$enabled = (int) get_option( 'wc_blacklist_enable_global_blacklist', 0 );
+		if ( 1 !== $enabled ) {
+			return;
+		}
+
+		$order    = null;
+		$order_id = 0;
+
+		if ( $order_or_id instanceof WC_Order ) {
+			$order    = $order_or_id;
+			$order_id = $order->get_id();
+		} else {
+			$order_id = (int) $order_or_id;
+			if ( $legacy_order instanceof WC_Order ) {
+				$order = $legacy_order;
+			} elseif ( $order_id > 0 ) {
+				$order = wc_get_order( $order_id );
+			}
+		}
+
+		if ( ! $order instanceof WC_Order || $order_id <= 0 ) {
+			return;
+		}
+
+		// Avoid double-enqueue.
+		if ( function_exists( 'as_next_scheduled_action' ) ) {
+			$existing = as_next_scheduled_action(
+				'yogb_gbl_run_check_async',
+				[ 'order_id' => $order_id ],
+				'yogb-global-blacklist'
+			);
+			if ( $existing ) {
+				return;
+			}
+		}
+
+		// Schedule a background run a few seconds later.
+		if ( function_exists( 'as_schedule_single_action' ) ) {
+			as_schedule_single_action(
+				time() + 3, // small delay; adjust as you like
+				'yogb_gbl_run_check_async',
+				[ 'order_id' => $order_id ],
+				'yogb-global-blacklist'
+			);
+		} else {
+			// Fallback in case Action Scheduler is not available.
+			self::run_global_check_async( $order_id );
 		}
 	}
 
@@ -220,10 +296,10 @@ final class YOGB_BM_Check_Orders {
 		}
 
 		// IP address.
-		if ( function_exists( 'WC_Geolocation' ) ) {
+		if ( class_exists( 'WC_Geolocation' ) ) {
 			$order->set_customer_ip_address( WC_Geolocation::get_ip_address() );
-		} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$order->set_customer_ip_address( wc_clean( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) ); // phpcs:ignore
+		} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
+			$order->set_customer_ip_address( wc_clean( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) );
 		}
 
 		return $order;
@@ -265,119 +341,95 @@ final class YOGB_BM_Check_Orders {
 	}
 
 	/**
-	 * Run the global blacklist check for a newly created order
-	 * (classic + blocks) and apply decision according to mode.
+	 * Background worker: actually run the Global Blacklist check for an order.
 	 *
-	 * Classic checkout:
-	 *   maybe_run_global_check( int $order_id, array $posted_data, WC_Order $order )
-	 *
-	 * Blocks checkout:
-	 *   maybe_run_global_check( WC_Order $order )
-	 *
-	 * @param mixed      $order_or_id  Order ID (classic) or WC_Order (blocks).
-	 * @param array      $posted_data  Classic checkout POST data (unused).
-	 * @param WC_Order   $legacy_order Classic order object (when provided).
+	 * @param int $order_id
 	 */
-	public static function maybe_run_global_check( $order_or_id, $posted_data = [], $legacy_order = null ) : void {
+	public static function run_global_check_async( int $order_id ) : void {
 		if ( ! class_exists( 'YOGB_BM_Check' ) ) {
 			return;
 		}
 
-		// Re-check feature flag in case it changed.
-		$enabled = (int) get_option( 'wc_blacklist_enable_global_blacklist', 0 );
-		if ( 1 !== $enabled ) {
+		if ( $order_id <= 0 ) {
 			return;
 		}
+
+		$order = wc_get_order( $order_id );
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		// Mark that we already processed this order.
+		if ( $order->get_meta( '_yogb_gbl_checked', true ) ) {
+			return;
+		}
+		$order->update_meta_data( '_yogb_gbl_checked', 1 );
 
 		$mode     = self::get_decision_mode();
-		$order    = null;
-		$order_id = 0;
-
-		// Blocks / Store API: first param is WC_Order.
-		if ( $order_or_id instanceof WC_Order ) {
-			$order    = $order_or_id;
-			$order_id = $order->get_id();
-
-		// Classic checkout: first param is order ID, third is WC_Order.
-		} else {
-			$order_id = (int) $order_or_id;
-
-			if ( $legacy_order instanceof WC_Order ) {
-				$order = $legacy_order;
-			} elseif ( $order_id > 0 ) {
-				$order = wc_get_order( $order_id );
-			}
-		}
-
-		if ( ! $order || ! $order instanceof WC_Order ) {
-			return;
-		}
 
 		// Run the check via the client.
 		$resp      = YOGB_BM_Check::check_order( $order );
-		$decision  = YOGB_BM_Check::get_overall_decision( $resp ); // allow | challenge | block
+		$decision  = YOGB_BM_Check::get_overall_decision( $resp );
 		$reasons   = YOGB_BM_Check::get_reasons( $resp );
 		$tier      = isset( $resp['tier'] ) ? (string) $resp['tier'] : '';
 		$http_code = isset( $resp['code'] ) ? (int) $resp['code'] : 0;
 
-		// Extract identity-level details from the raw server payload.
 		$details          = self::extract_identity_details_from_response( $resp );
 		$reason_summaries = $details['reason_summaries'];
 		$report_summaries = $details['report_summaries'];
 
-		// Debug log what we got back (already present in your version).
-		self::debug_log(
-			'server_response',
-			[
-				'order_id'  => $order->get_id(),
-				'ok'        => $resp['ok'] ?? null,
-				'code'      => $http_code,
-				'decision'  => $decision,
-				'tier'      => $tier,
-				'body_snip' => isset( $resp['body'] ) ? substr( (string) $resp['body'], 0, 300 ) : '',
-			]
-		);
-
-		// Persist meta for later use / UI.
+		// Persist meta.
 		$order->update_meta_data( self::META_DECISION, $decision );
 		$order->update_meta_data( self::META_TIER, $tier );
 
 		if ( ! empty( $reasons ) ) {
 			$order->update_meta_data( self::META_REASONS, $reasons );
 		}
-
 		if ( ! empty( $reason_summaries ) ) {
 			$order->update_meta_data( self::META_REASON_SUMMARIES, $reason_summaries );
 		}
-
 		if ( ! empty( $report_summaries ) ) {
 			$order->update_meta_data( self::META_REPORT_SUMMARIES, $report_summaries );
 		}
-
 		if ( isset( $resp['body'] ) && $resp['body'] !== '' ) {
 			$order->update_meta_data( self::META_RAW, wp_trim_words( $resp['body'], 80 ) );
 		}
 
-		// Handle local rate-limit explicitly.
+		// Local rate-limit.
 		if ( ! $resp['ok'] && 429 === $http_code ) {
 			$order->add_order_note(
 				sprintf(
-					/* translators: 1: tier, 2: HTTP status code */
-					__( 'Global Blacklist check skipped: monthly limit exceeded for tier "%1$s" (HTTP %2$d).', 'wc-blacklist-manager' ),
+					__( 'Global Blacklist Decisions check skipped: monthly limit exceeded for tier "%1$s" (HTTP %2$d).', 'wc-blacklist-manager' ),
 					$tier ?: 'free',
 					$http_code
 				)
 			);
+			$order->update_meta_data( self::META_DECISION, 'skipped_rate_limit' );
+
+			$month_key = gmdate( 'Ym' );
+			$tier_safe = $tier ?: 'free';
+
+			$transient_key = 'yogb_gbd_limit_reached_' . $tier_safe . '_' . $month_key;
+
+			// Keep flag long enough to cover the rest of the month (simple approach: 35 days).
+			set_transient(
+				$transient_key,
+				[
+					'tier' => $tier_safe,
+					'ts'   => time(),
+				],
+				35 * DAY_IN_SECONDS
+			);
+
 			$order->save();
 			return;
 		}
 
-		// If check failed for other reasons, just log and allow.
+		// Other failures: log, but do not block anything.
 		if ( ! $resp['ok'] ) {
 			$order->add_order_note(
 				sprintf(
-					/* translators: 1: HTTP status code */
-					__( 'Global Blacklist check could not be completed (HTTP %1$d). Order allowed by default.', 'wc-blacklist-manager' ),
+					__( 'Global Blacklist Decisions check could not be completed (HTTP %1$d). Order allowed by default.', 'wc-blacklist-manager' ),
 					$http_code
 				)
 			);
@@ -385,7 +437,7 @@ final class YOGB_BM_Check_Orders {
 			return;
 		}
 
-		// Valid response; apply decision per mode (now with extra detail arrays).
+		// Valid response; apply decision per mode.
 		self::apply_decision_to_order(
 			$order,
 			$decision,
@@ -395,17 +447,12 @@ final class YOGB_BM_Check_Orders {
 			$reason_summaries,
 			$report_summaries
 		);
+
 		$order->save();
 	}
 
 	/**
-	 * Parse the raw server response and extract:
-	 *  - reason_summaries: "Reasons (all time, phone): Chargeback — 1"
-	 *  - report_summaries: "Report (phone): Chargeback — y*****.com (active, 2025-11-27 08:38:49)"
-	 *
-	 * It is tolerant to different shapes:
-	 *  - prefers $resp['json']
-	 *  - falls back to json_decode( $resp['body'] )
+	 * Parse the raw server response and extract identity details.
 	 *
 	 * @param array $resp Response from YOGB_BM_Check::check_order()
 	 * @return array{reason_summaries: string[], report_summaries: string[]}
@@ -421,20 +468,10 @@ final class YOGB_BM_Check_Orders {
 			$decoded = json_decode( $resp['body'], true );
 			if ( is_array( $decoded ) ) {
 				$payload = $decoded;
-			} else {
-				self::debug_log( 'JSON decode failed for payload body.' );
 			}
 		}
 
 		if ( ! is_array( $payload ) || empty( $payload['results'] ) || ! is_array( $payload['results'] ) ) {
-			self::debug_log(
-				'No results[] in payload.',
-				[
-					'has_payload' => is_array( $payload ),
-					'keys'        => is_array( $payload ) ? array_keys( $payload ) : [],
-				]
-			);
-
 			return [
 				'reason_summaries' => $reason_summaries,
 				'report_summaries' => $report_summaries,
@@ -478,7 +515,6 @@ final class YOGB_BM_Check_Orders {
 					if ( ! is_string( $item ) ) {
 						continue;
 					}
-					// Already formatted like "Chargeback — 1"
 					$chunks[] = $item;
 				}
 			}
@@ -515,7 +551,7 @@ final class YOGB_BM_Check_Orders {
 						__( 'Report (%1$s): %2$s — %3$s (%4$s', 'wc-blacklist-manager' ),
 						$type,
 						$reason_label,
-						$reporter, // already masked like y*****.com from server
+						$reporter,
 						$status
 					);
 
@@ -607,7 +643,7 @@ final class YOGB_BM_Check_Orders {
 				// but we still cancel here as a safety net.
 				$order->set_status(
 					'cancelled',
-					__( 'Order cancelled: blocked by Global Blacklist.', 'wc-blacklist-manager' )
+					__( 'Order cancelled: blocked by Global Blacklist Decisions.', 'wc-blacklist-manager' )
 				);
 				$order->add_order_note( $note );
 				$order->update_meta_data( '_yogb_gbl_blocked', '1' );
@@ -618,7 +654,7 @@ final class YOGB_BM_Check_Orders {
 				if ( $order->has_status( [ 'pending', 'processing' ] ) ) {
 					$order->set_status(
 						'on-hold',
-						__( 'Order placed on hold: requires review by Global Blacklist.', 'wc-blacklist-manager' )
+						__( 'Order placed on hold: requires review by Global Blacklist Decisions.', 'wc-blacklist-manager' )
 					);
 				}
 				$order->add_order_note( $note );

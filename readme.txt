@@ -3,9 +3,9 @@ Contributors: yoohw, baonguyen0310
 Tags: blacklist customers, spam prevention, fraud prevention, woocommerce anti fraud, Prevent fake orders
 Requires at least: 6.3
 Tested up to: 6.9
-WC tested up to: 10.3
+WC tested up to: 10.4
 Requires PHP: 7.4
-Stable tag: 2.1.5
+Stable tag: 2.1.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,11 +52,11 @@ Building on the robust features of the free version, the premium version offers 
 * **Prevent Disposable Phones**: Block orders and automate adding to the blocklist  if the customer is using a disposable phone number.
 * **Optional Payment Methods**: Disable the payment methods for the customers are in the Suspects list.
 
-**Global Blacklist Detection**
+**Global Blacklist Decisions**
 
-The Global Blacklist service helps protect your store by checking customer email, IP, phone, and address against a shared fraud-prevention database. It identifies suspicious or high-risk identities used in fraudulent activity across multiple merchants, giving you real-time warnings before the order is processed. This reduces payment fraud, prevents stolen-card testing, and lowers the risk of chargebacks, helping your business stay safe without slowing down checkout.
+The Global Blacklist Decisions service helps protect your store by checking customer email, IP, phone, and address against a shared fraud-prevention database. It identifies suspicious or high-risk identities used in fraudulent activity across multiple merchants, giving you real-time warnings before the order is processed. This reduces payment fraud, prevents stolen-card testing, and lowers the risk of chargebacks, helping your business stay safe without slowing down checkout.
 
-[Know more about the Global Blacklist](https://yoohw.com/global-blacklist-plan/)
+[Know more about the Global Blacklist Decisions](https://yoohw.com/global-blacklist-plan/)
 
 **Fully Automation**
 
@@ -226,6 +226,13 @@ A: There is no set limit within the plugin, but practical limitations depend on 
 A: No, the plugin is optimized for performance. It performs blacklist checks efficiently and only at appropriate times (like form submission or checkout), so it won’t noticeably impact your site speed.
 
 == Changelog ==
+
+= 2.1.6 (Dec 12, 2025) =
+* Update: Global Blacklist checks now run asynchronously via Action Scheduler to keep checkout fast and responsive.
+* Update: Changed estimated risk score of Global Blacklist from the percentage to the numeric.
+* Improve: Appears both suspect and block buttons for quicker action at the blacklist actions.
+* Improve: Added the description for each block reason at the blacklist actions.
+* Improve: Return order checking if the site is not connected to the Global Blacklist.
 
 = 2.1.5 (Dec 6, 2025) =
 * New: Flagged identities are now clickable and open a detailed popup showing full risk summaries and report history.

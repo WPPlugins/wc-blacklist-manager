@@ -31,7 +31,11 @@ final class YOGB_BM_Report {
 
 		foreach ( $payloads as $p ) {
 			$idemp = self::make_idempotency_key_per_identity( $order, $reason_code, $p['identity'] );
-			$envelope = [ 'payload' => $p, 'idempotency' => $idemp ];
+			$envelope = [
+				'payload'     => $p,
+				'idempotency' => $idemp,
+				'order_id'    => (int) $order->get_id(),
+			];
 			$when = time() + 3;
 
 			$key = md5( wp_json_encode( [ $idemp, $p ] ) );
@@ -50,6 +54,8 @@ final class YOGB_BM_Report {
 
 		$payload = $args['payload'] ?? null;
 		$idemp   = $args['idempotency'] ?? '';
+		$order_id = isset( $args['order_id'] ) ? (int) $args['order_id'] : 0;
+
 		if ( ! $payload || ! $idemp ) return;
 
 		$res = self::post_json_signed(
@@ -57,6 +63,29 @@ final class YOGB_BM_Report {
 			$payload,
 			[ 'Idempotency-Key' => $idemp ]
 		);
+
+		// If success, try to store report_id on the order.
+		if ( ! empty( $res['ok'] ) && $order_id > 0 ) {
+			$body = json_decode( $res['body'] ?? '', true );
+
+			if ( is_array( $body ) && ! empty( $body['report_id'] ) ) {
+				$report_id = (string) $body['report_id']; // e.g. "rpt_123"
+
+				$order = wc_get_order( $order_id );
+				if ( $order ) {
+					$existing = $order->get_meta( '_yogb_gbl_report_ids', true );
+					if ( ! is_array( $existing ) ) {
+						$existing = $existing ? [ (string) $existing ] : [];
+					}
+
+					$existing[] = $report_id;
+					$existing   = array_values( array_unique( array_filter( $existing ) ) );
+
+					$order->update_meta_data( '_yogb_gbl_report_ids', $existing );
+					$order->save();
+				}
+			}
+		}
 
 		// Simple backoff on transient errors (5xx/429) – reschedule once
 		if ( empty($res['ok']) && in_array( (int) $res['code'], [429,500,502,503,504], true ) ) {
@@ -279,7 +308,7 @@ final class YOGB_BM_Report {
 		}
 
 		if ( ! $already_noted ) {
-			$order->add_order_note( 'BMC evidence hash: ' . $hash, false );
+			$order->add_order_note( 'GBL evidence hash: ' . $hash, false );
 			$order->update_meta_data( '_yogb_evidence_noted', 1 );
 		}
 

@@ -44,9 +44,56 @@
 .bm_description a {
     text-decoration: none;
 }
+/* Block Modal */
+.bm-modal-backdrop {
+    display:none; 
+    position:fixed; 
+    inset:0; 
+    background:rgba(0,0,0,.4); 
+    z-index:100000; 
+}
+.bm-modal { 
+    position:fixed; 
+    z-index:100001; 
+    inset:auto; top:10%; 
+    left:50%; 
+    transform:translateX(-50%); 
+    width:520px; 
+    max-width:90vw; 
+    background:#fff; 
+    border-radius:10px; 
+    box-shadow:0 10px 30px rgba(0,0,0,.2); 
+}
+.bm-modal header { 
+    padding:14px 16px; 
+    border-bottom:1px solid #e5e5e5; 
+    font-weight:600; 
+}
+.bm-modal .bm-body { 
+    padding:16px; 
+}
+.bm-modal .bm-field { 
+    margin-bottom:12px; 
+}
+.bm-modal label { 
+    display:block; 
+    margin-bottom:6px; 
+    font-weight:600; }
+.bm-modal select, 
+.bm-modal textarea { 
+    width:100%; 
+}
+.bm-modal footer { 
+    display:flex; gap:8px; 
+    justify-content:flex-end; 
+    padding:12px 16px; 
+    border-top:1px solid #e5e5e5; 
+    background:#fafafa; 
+    border-radius:0 0 10px 10px; 
+}
+
 
 /* Order risk score metabox */
-
 .bm-order-risk-meta {
 	font-size: 12px;
 	line-height: 1.5;

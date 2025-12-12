@@ -24,7 +24,7 @@ class WC_Blacklist_Manager_Backend {
 	}
 
 	public function enqueue_assets( $hook_suffix ) {
-		$style_ver  = '1.5.2';
+		$style_ver  = '1.6.0';
 		$script_ver = '1.2';
 
 		// Determine current admin screen context
@@ -115,20 +115,20 @@ class WC_Blacklist_Manager_Backend {
 	}
 
 	private function includes() {
-		include_once plugin_dir_path(__FILE__) . '../backend/button-add-to-suspects.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/button-add-to-blocklist.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/dashboard.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/activity.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/verifications.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/notifications.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/settings.php';
-		include_once plugin_dir_path(__FILE__) . '../backend/order-risk-score.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-dashboard.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-news.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-settings.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/order-action-button.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/order-risk-score.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/actions/sub/helper.php';
 		require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-register.php';
 		require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-reports.php';
+		require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-revoke.php';
 		require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-check.php';
 		require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-tier.php';
 		include_once plugin_dir_path(__FILE__) . '/api/sms/sms-quota.php';

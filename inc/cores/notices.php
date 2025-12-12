@@ -11,6 +11,7 @@ class WC_Blacklist_Manager_Notices {
 		add_action('wp_ajax_never_show_wc_blacklist_manager_notice', [$this, 'never_show_notice']);
 		add_action('wp_ajax_dismiss_first_time_notice', [$this, 'dismiss_first_time_notice']);
 		add_action('wp_ajax_dismiss_ads_notice', [$this, 'dismiss_ads_notice']);
+		add_action('wp_ajax_dismiss_gbd_limit_notice', [ $this, 'dismiss_gbd_limit_notice'] );
 		add_action('admin_enqueue_scripts', [$this, 'enqueue_inline_scripts']);
 	}
 	
@@ -18,7 +19,8 @@ class WC_Blacklist_Manager_Notices {
 		$this->review_notice();
 		$this->first_time_notice();
 		$this->bm_ads_notice();
-		$this->premium_update_notice(); 
+		$this->premium_update_notice();
+		$this->gbd_limit_notice();
 	}
 
     /**
@@ -41,7 +43,7 @@ class WC_Blacklist_Manager_Notices {
 
         if ( is_plugin_active( $plugin_path ) ) {
 
-            $required_version = '2.2.5';
+            $required_version = '2.2.6';
 
             // get the plugin’s header data
             $data = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin_path );
@@ -154,10 +156,63 @@ class WC_Blacklist_Manager_Notices {
 		}
 	}
 
+	/**
+	 * Admin notice when Global Blacklist Decisions monthly limit reached (HTTP 429).
+	 */
+	public function gbd_limit_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		// Only when Global Blacklist is enabled.
+		$enabled = (int) get_option( 'wc_blacklist_enable_global_blacklist', 0 );
+		if ( 1 !== $enabled ) {
+			return;
+		}
+
+		$tier      = (string) get_option( 'yogb_bm_tier', 'free' );
+		$tier      = strtolower( trim( $tier ) );
+		$month_key = gmdate( 'Ym' );
+
+		$transient_key = 'yogb_gbd_limit_reached_' . $tier . '_' . $month_key;
+
+		$flag = get_transient( $transient_key );
+		if ( empty( $flag ) ) {
+			return;
+		}
+
+		// Per-user dismiss for this tier+month.
+		$user_id   = get_current_user_id();
+		$dismiss_k = 'yogb_gbd_limit_notice_dismissed_' . $tier . '_' . $month_key;
+
+		if ( 'yes' === get_user_meta( $user_id, $dismiss_k, true ) ) {
+			return;
+		}
+
+		$upgrade_url = 'https://yoohw.com/global-blacklist-plan/';
+
+		printf(
+			'<div class="notice notice-warning is-dismissible yobm-gbd-limit">
+				<p><strong>%1$s</strong></p>
+				<p>%2$s</p>
+				<p>
+					<a href="#" class="button button-secondary" onclick="WC_Blacklist_Manager_Admin_Notice.dismissGBDLimitNotice(); return false;">%5$s</a>
+					<a href="%3$s" class="button button-primary" target="_blank">%4$s</a>
+				</p>
+			</div>',
+			esc_html( 'Global Blacklist Decisions monthly limit reached' ),
+			wp_kses_post( 'Further orders will no longer be screened against our global fraud network, <b>increasing the risk of chargebacks and payment disputes</b>. Upgrade your plan now to keep orders protected and revenue safe.' ),
+			esc_url( $upgrade_url ),
+			esc_html( 'Upgrade plan' ),
+			esc_html( 'Dismiss' )
+		);
+	}
+
 	public function enqueue_inline_scripts() {
 		$nonce_never_show = wp_create_nonce('never_show_wc_blacklist_manager_notice_nonce');
 		$nonce_first_time = wp_create_nonce('dismiss_first_time_notice_nonce');
 		$nonce_ads_notice = wp_create_nonce('dismiss_ads_notice_nonce');
+		$nonce_gbd_limit = wp_create_nonce( 'dismiss_gbd_limit_notice_nonce' );
 
 		$script = "
 			var WC_Blacklist_Manager_Admin_Notice = {
@@ -199,6 +254,19 @@ class WC_Blacklist_Manager_Notices {
 							jQuery('.notice.notice-info.yobm-ads').hide();
 						}
 					});
+				},
+				dismissGBDLimitNotice: function() {
+					jQuery.ajax({
+						url: ajaxurl,
+						type: 'POST',
+						data: {
+							action: 'dismiss_gbd_limit_notice',
+							security: '{$nonce_gbd_limit}'
+						},
+						success: function() {
+							jQuery('.notice.yobm-gbd-limit').hide();
+						}
+					});
 				}
 			};
 		";
@@ -224,6 +292,20 @@ class WC_Blacklist_Manager_Notices {
 		$current_time = current_time( 'timestamp' );
 
         update_user_meta( $user_id, 'blacklist_manager_premium_ads_time', $current_time );
+	}
+
+	public function dismiss_gbd_limit_notice() {
+		check_ajax_referer( 'dismiss_gbd_limit_notice_nonce', 'security' );
+
+		$tier      = (string) get_option( 'yogb_bm_tier', 'free' );
+		$tier      = strtolower( trim( $tier ) );
+		$month_key = gmdate( 'Ym' );
+
+		$user_id   = get_current_user_id();
+		$dismiss_k = 'yogb_gbd_limit_notice_dismissed_' . $tier . '_' . $month_key;
+
+		update_user_meta( $user_id, $dismiss_k, 'yes' );
+		wp_send_json_success();
 	}
 }
 

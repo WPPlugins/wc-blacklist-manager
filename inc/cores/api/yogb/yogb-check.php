@@ -273,4 +273,51 @@ final class YOGB_BM_Check {
 			'reason'  => null,
 		];
 	}
+
+	/**
+	 * When tier changes mid-month, migrate the current month counter from old tier to new tier.
+	 *
+	 * Rules:
+	 * - Uses the same UTC month bucket (YYYYMM).
+	 * - Ensures the new tier option exists (creates it if missing).
+	 * - Never decreases usage: new_used = max(existing_new_used, old_used).
+	 *
+	 * @param string   $old_tier Previous tier slug (free/basic/pro/enterprise)
+	 * @param string   $new_tier New tier slug (free/basic/pro/enterprise)
+	 * @param int|null $ts_utc   Optional unix timestamp (UTC) to compute month bucket; defaults to now.
+	 */
+	public static function migrate_monthly_counter_on_tier_change( string $old_tier, string $new_tier, ?int $ts_utc = null ) : void {
+		$old_tier = strtolower( trim( $old_tier ) );
+		$new_tier = strtolower( trim( $new_tier ) );
+
+		if ( ! $old_tier || ! $new_tier || $old_tier === $new_tier ) {
+			return;
+		}
+
+		$allowed = [ 'free', 'basic', 'pro', 'enterprise' ];
+		if ( ! in_array( $old_tier, $allowed, true ) || ! in_array( $new_tier, $allowed, true ) ) {
+			return;
+		}
+
+		$ts_utc = is_int( $ts_utc ) && $ts_utc > 0 ? $ts_utc : time();
+
+		// Current UTC calendar month bucket
+		$month_key = gmdate( 'Ym', $ts_utc );
+
+		$old_opt = 'yogb_bm_chk_month_' . $old_tier . '_' . $month_key;
+		$new_opt = 'yogb_bm_chk_month_' . $new_tier . '_' . $month_key;
+
+		$old_used = (int) get_option( $old_opt, 0 );
+		$new_used = (int) get_option( $new_opt, 0 );
+
+		// Carry over, but never reduce if already higher.
+		$target = max( $new_used, $old_used );
+
+		// Ensure the new option exists and is not autoloaded.
+		if ( get_option( $new_opt, null ) === null ) {
+			add_option( $new_opt, $target, '', false );
+		} else {
+			update_option( $new_opt, $target, false );
+		}
+	}
 }

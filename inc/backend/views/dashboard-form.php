@@ -211,6 +211,12 @@ if (!defined('ABSPATH')) {
 						'enable_global_blacklist'
 					);
 
+					$api_key     = trim( (string) get_option( 'yogb_bm_api_key', '' ) );
+					$api_secret  = trim( (string) get_option( 'yogb_bm_api_secret', '' ) );
+					$reporter_id = trim( (string) get_option( 'yogb_bm_reporter_id', '' ) );
+
+					$missing_connection = ( '' === $api_key || '' === $api_secret || '' === $reporter_id );
+
 					// Tier (default to "free")
 					$tier          = get_option( 'yogb_bm_tier', 'free' );
 					$allowed_tiers = array( 'free', 'basic', 'pro', 'enterprise' );
@@ -236,36 +242,51 @@ if (!defined('ABSPATH')) {
 					}
 					?>
 
-					<?php if ( ! $is_global_enabled ) : ?>
+					<?php if ( ! $is_global_enabled ) : ?>						
 						<span class="bm-notice">
 							<img
 								src="<?php echo esc_url( plugins_url( '../../../img/shield-slash.svg', __FILE__ ) ); ?>"
 								width="16"
 								height="16"
-								alt="<?php esc_attr_e( 'Global Blacklist disabled', 'wc-blacklist-manager' ); ?>"
+								alt="<?php esc_attr_e( 'Global Blacklist Decisions disabled', 'wc-blacklist-manager' ); ?>"
 							/>
-							<?php echo esc_html__( 'Global Blacklist is not active yet.', 'wc-blacklist-manager' ); ?>
+							<?php echo esc_html__( 'Global Blacklist Decisions is inactive.', 'wc-blacklist-manager' ); ?>
 							<a href="<?php echo esc_url( $enable_url ); ?>">
-								<?php echo esc_html__( '[Enable]', 'wc-blacklist-manager' ); ?>
+								[<?php echo esc_html__( 'Enable', 'wc-blacklist-manager' ); ?>]
 							</a>
 						</span>
 					<?php else : ?>
-						<span class="bm-notice bm-notice--active">
-							<img
-								src="<?php echo esc_url( plugins_url( '../../../img/globe-shield.svg', __FILE__ ) ); ?>"
-								width="16"
-								height="16"
-								alt="<?php esc_attr_e( 'Global Blacklist enabled', 'wc-blacklist-manager' ); ?>"
-							/>
-							<?php echo esc_html__( 'Your site is protected by the global blacklist.', 'wc-blacklist-manager' ); ?>
+						<?php if ( $missing_connection ) : ?>
+							<span class="bm-notice">
+								<img
+									src="<?php echo esc_url( plugins_url( '../../../img/shield-security-risk.svg', __FILE__ ) ); ?>"
+									width="16"
+									height="16"
+									alt="<?php esc_attr_e( 'Global Blacklist Decisions disconnected', 'wc-blacklist-manager' ); ?>"
+								/>
+								<?php echo esc_html__( 'Your site is disconnected from Global Blacklist Decisions.', 'wc-blacklist-manager' ); ?>
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-blacklist-manager-settings#global_blacklist' ) ); ?>">
+									[<?php echo esc_html__('Review', 'wc-blacklist-manager'); ?>]
+								</a>
+							</span>							
+						<?php else : ?>
+							<span class="bm-notice bm-notice--active">
+								<img
+									src="<?php echo esc_url( plugins_url( '../../../img/globe-shield.svg', __FILE__ ) ); ?>"
+									width="16"
+									height="16"
+									alt="<?php esc_attr_e( 'Global Blacklist Decisions enabled', 'wc-blacklist-manager' ); ?>"
+								/>
+								<?php echo esc_html__( 'Your site is protected by Global Blacklist Decisions.', 'wc-blacklist-manager' ); ?>
 
-							<span class="yogb-tier-badge yogb-tier-<?php echo esc_attr( $tier ); ?>">
-								<span class="yogb-tier-dot"></span>
-								<span class="yogb-tier-text">
-									<?php echo esc_html( $tier_label ); ?>
+								<span class="yogb-tier-badge yogb-tier-<?php echo esc_attr( $tier ); ?>">
+									<span class="yogb-tier-dot"></span>
+									<span class="yogb-tier-text">
+										<?php echo esc_html( $tier_label ); ?>
+									</span>
 								</span>
 							</span>
-						</span>
+						<?php endif; ?>
 					<?php endif; ?>
 
 				</div>
@@ -351,7 +372,7 @@ if (!defined('ABSPATH')) {
 					<hr>
 
 					<span class="bm-actions">
-						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-blacklist-manager-activity-logs' ) ); ?>"><?php echo esc_html__('See detection log', 'wc-blacklist-manager'); ?></a>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-blacklist-manager-activity-logs' ) ); ?>"><?php echo esc_html__('See activity logs', 'wc-blacklist-manager'); ?></a>
 						<?php if (!$premium_active): ?>
 							<a href='<?php echo esc_url( $unlock_url ); ?>' target='_blank' class='premium-label'>Unlock</a>
 						<?php endif; ?>

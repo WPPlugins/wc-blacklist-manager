@@ -112,6 +112,55 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 			return;
 		endif;
 
+		// -----------------------------------------------------------------
+		// Branch 1b: Global Blacklist is enabled, but site is not connected
+		// (missing API key / secret / reporter ID).
+		// -----------------------------------------------------------------
+
+		// Use constants if class exists, otherwise fall back to raw option names.
+		$opt_api_key     = class_exists( 'YOGB_BM_Registrar' ) ? YOGB_BM_Registrar::OPT_API_KEY     : 'yogb_bm_api_key';
+		$opt_api_secret  = class_exists( 'YOGB_BM_Registrar' ) ? YOGB_BM_Registrar::OPT_API_SECRET  : 'yogb_bm_api_secret';
+		$opt_reporter_id = class_exists( 'YOGB_BM_Registrar' ) ? YOGB_BM_Registrar::OPT_REPORTER_ID : 'yogb_bm_reporter_id';
+
+		$api_key     = trim( (string) get_option( $opt_api_key, '' ) );
+		$api_secret  = trim( (string) get_option( $opt_api_secret, '' ) );
+		$reporter_id = trim( (string) get_option( $opt_reporter_id, '' ) );
+
+		$missing_connection = ( '' === $api_key || '' === $api_secret || '' === $reporter_id );
+
+		if ( $missing_connection ) : ?>
+			<div class="bm-order-risk-meta bm-order-risk-meta--disabled">
+				<p>
+					<strong><?php esc_html_e( 'Global Blacklist is enabled, but your site is not connected to the Global Blacklist server yet.', 'wc-blacklist-manager' ); ?></strong>
+				</p>
+				<p>
+					<?php
+					$settings_url = admin_url( 'admin.php?page=wc-blacklist-manager-settings#global_blacklist' );
+
+					echo wp_kses(
+						sprintf(
+							/* translators: 1: URL to Global Blacklist settings. */
+							__(
+								'To see Global Blacklist risk scores and decisions here, finish connecting your site to the server on the <a href="%1$s" target="_blank" rel="noopener noreferrer">Global Blacklist settings page</a>.',
+								'wc-blacklist-manager'
+							),
+							esc_url( $settings_url )
+						),
+						array(
+							'a' => array(
+								'href'   => array(),
+								'target' => array(),
+								'rel'    => array(),
+							),
+						)
+					);
+					?>
+				</p>
+			</div>
+			<?php
+			return;
+		endif;
+
 		// ---------------------------------------------------------------------
 		// Branch 2: Global Blacklist enabled -> show tier + usage + decision.
 		// ---------------------------------------------------------------------
@@ -309,15 +358,24 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 					$risk_numeric_display = null;
 					if ( isset( $raw_data['decision']['risk_numeric'] ) ) {
 						$risk_numeric = (float) $raw_data['decision']['risk_numeric'];
-						// Format as percentage with one decimal, e.g. "1.0%"
-						$risk_pct     = $risk_numeric * 100;
+
+						// Map to a human-readable band
+						$band = __( 'low', 'wc-blacklist-manager' );
+						if ( $risk_numeric >= 2.5 ) {
+							$band = __( 'very high', 'wc-blacklist-manager' );
+						} elseif ( $risk_numeric >= 1.2 ) {
+							$band = __( 'elevated', 'wc-blacklist-manager' );
+						} elseif ( $risk_numeric >= 0.5 ) {
+							$band = __( 'moderate', 'wc-blacklist-manager' );
+						}
+
 						$risk_numeric_display = sprintf(
-							/* translators: %s: risk percentage */
-							__( '%s%% estimated risk', 'wc-blacklist-manager' ),
-							number_format_i18n( $risk_pct, 1 )
+							/* translators: 1: numeric score, 2: band label */
+							__( 'Estimated risk score: %1$.1f (%2$s)', 'wc-blacklist-manager' ),
+							$risk_numeric,
+							$band
 						);
 					}
-
 					$results = isset( $raw_data['results'] ) && is_array( $raw_data['results'] )
 						? $raw_data['results']
 						: array();
@@ -330,7 +388,7 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 							<span
 								class="woocommerce-help-tip"
 								data-tip="<?php echo esc_attr__(
-									'This percentage is the overall estimated Global Blacklist risk for this order, combining all identities. The cards below show per-identity details: risk level, total report count, score, and last reported time.',
+									'This numeric is the overall estimated Global Blacklist risk for this order, combining all identities. The cards below show per-identity details: risk level, total report count, score, and last reported time.',
 									'wc-blacklist-manager'
 								); ?>"
 							></span>
