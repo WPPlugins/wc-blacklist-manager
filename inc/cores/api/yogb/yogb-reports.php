@@ -17,8 +17,24 @@ final class YOGB_BM_Report {
 
 	// ---- Public API --------------------------------------------------------
 
+	/**
+	 * Excluded WC statuses for reporting (hard-coded).
+	 */
+	private static function is_excluded_order_status( WC_Order $order ) : bool {
+		$status   = (string) $order->get_status(); // without "wc-"
+		$excluded = [ 'pending', 'failed', 'cancelled', 'on-hold' ];
+
+		return in_array( $status, $excluded, true );
+	}
+
 	/** Queue reports for each identity on the order (email, phone, ip, address). */
 	public static function queue_report_from_order( WC_Order $order, string $reason_code, string $description = '' ) : void {
+
+		// Hard gate: do not report excluded (high-noise) statuses.
+		if ( self::is_excluded_order_status( $order ) ) {
+			return;
+		}
+		
 		// Build a deterministic snapshot + hash
 		$snapshot = self::evidence_material_for_order( $order, $reason_code, $description );
 		$ev_hash  = self::compute_evidence_hash( $snapshot );
