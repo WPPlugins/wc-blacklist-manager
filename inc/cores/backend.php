@@ -16,6 +16,10 @@ class WC_Blacklist_Manager_Backend {
 		include_once(ABSPATH . 'wp-admin/includes/plugin.php');
 		$premium_active = (is_plugin_active('wc-blacklist-manager-premium/wc-blacklist-manager-premium.php') && get_option('wc_blacklist_manager_premium_license_status') === 'activated');
 		
+		if (!is_plugin_active('wc-blacklist-manager-premium/wc-blacklist-manager-premium.php') && get_option('wc_blacklist_manager_premium_license_status') === 'activated'){
+			add_action('admin_notices', ['WC_Blacklist_Manager_Notices', 'show_download_premium_notice']);
+		}
+
 		if ($skip_country_code || !$premium_active) {
 			return;
 		}
@@ -123,6 +127,7 @@ class WC_Blacklist_Manager_Backend {
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-dashboard.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-news.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-settings.php';
+		include_once plugin_dir_path(__FILE__) . '../backend/yoohw-license.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/order-action-button.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/order-risk-score.php';
 		include_once plugin_dir_path(__FILE__) . '../backend/actions/sub/helper.php';

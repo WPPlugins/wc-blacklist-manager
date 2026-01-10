@@ -1,15 +1,15 @@
-# Copyright (C) 2025 YoOhw.com
+# Copyright (C) 2026 YoOhw.com
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Blacklist Manager 2.1.5.5\n"
+"Project-Id-Version: Blacklist Manager 2.1.6.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wc-blacklist-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-12-12T05:00:08+00:00\n"
+"POT-Creation-Date: 2026-01-07T03:04:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: wc-blacklist-manager\n"
@@ -105,6 +105,14 @@ msgstr ""
 #: inc/backend/views/settings-form.php:371
 #: inc/backend/views/settings-form.php:387
 msgid "User blocking"
+msgstr ""
+
+#: inc/backend/actions/settings-blocking-user.php:116
+msgid "Unblock this user"
+msgstr ""
+
+#: inc/backend/actions/settings-blocking-user.php:128
+msgid "Block this user"
 msgstr ""
 
 #: inc/backend/actions/settings-blocking-user.php:136
@@ -762,6 +770,41 @@ msgstr ""
 msgid "Confirm block"
 msgstr ""
 
+#: inc/backend/order-action-button.php:176
+msgid "Blacklist actions"
+msgstr ""
+
+#: inc/backend/order-action-button.php:179
+msgid "Add to the suspects list"
+msgstr ""
+
+#: inc/backend/order-action-button.php:179
+#: inc/backend/views/activity-log.php:313
+#: inc/backend/views/dashboard-form.php:106
+#: inc/backend/views/dashboard-form.php:759
+#: inc/backend/views/dashboard-form.php:993
+#: inc/backend/views/table/activity-log.php:132
+#: inc/backend/views/verifications-form.php:35
+#: inc/backend/views/verifications-form.php:164
+msgid "Suspect"
+msgstr ""
+
+#: inc/backend/order-action-button.php:182
+#: inc/backend/views/settings-form.php:848
+msgid "Add to blocklist"
+msgstr ""
+
+#: inc/backend/order-action-button.php:182
+#: inc/backend/order-risk-score.php:271
+#: inc/backend/views/activity-log.php:312
+#: inc/backend/views/table/activity-log.php:129
+msgid "Block"
+msgstr ""
+
+#: inc/backend/order-action-button.php:184
+msgid "This customer is already blocked."
+msgstr ""
+
 #: inc/backend/order-action-button.php:187
 #: inc/backend/views/activity-log.php:315
 #: inc/backend/views/table/activity-log.php:138
@@ -942,12 +985,6 @@ msgstr ""
 
 #: inc/backend/order-risk-score.php:268
 msgid "Challenge"
-msgstr ""
-
-#: inc/backend/order-risk-score.php:271
-#: inc/backend/views/activity-log.php:312
-#: inc/backend/views/table/activity-log.php:129
-msgid "Block"
 msgstr ""
 
 #: inc/backend/order-risk-score.php:281
@@ -1202,16 +1239,6 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: inc/backend/views/activity-log.php:313
-#: inc/backend/views/dashboard-form.php:106
-#: inc/backend/views/dashboard-form.php:759
-#: inc/backend/views/dashboard-form.php:993
-#: inc/backend/views/table/activity-log.php:132
-#: inc/backend/views/verifications-form.php:35
-#: inc/backend/views/verifications-form.php:164
-msgid "Suspect"
-msgstr ""
-
 #: inc/backend/views/activity-log.php:316
 #: inc/backend/views/table/activity-log.php:141
 msgid "Unblock"
@@ -1428,6 +1455,14 @@ msgstr ""
 #: inc/backend/views/dashboard-form.php:1073
 #: inc/backend/views/table/activity-log.php:48
 msgid "Delete"
+msgstr ""
+
+#: inc/backend/views/dashboard-form.php:432
+#: inc/backend/views/dashboard-form.php:530
+#: inc/backend/views/dashboard-form.php:681
+#: inc/backend/views/dashboard-form.php:923
+#: inc/backend/views/dashboard-form.php:1075
+msgid "Are you sure you want to delete the selected entries?"
 msgstr ""
 
 #: inc/backend/views/dashboard-form.php:444
@@ -2402,10 +2437,6 @@ msgstr ""
 msgid "Auto-adding the customer to the suspect list for these order statuses."
 msgstr ""
 
-#: inc/backend/views/settings-form.php:848
-msgid "Add to blocklist"
-msgstr ""
-
 #: inc/backend/views/settings-form.php:852
 msgid "Auto-adding the customer to the blocklist for these order statuses."
 msgstr ""
@@ -3366,6 +3397,47 @@ msgstr ""
 msgid "Please set the NumCheckr API token to allow this option to work."
 msgstr ""
 
+#: inc/backend/yoohw-license.php:125
+msgid "Processing your license…"
+msgstr ""
+
+#: inc/backend/yoohw-license.php:128
+#: inc/backend/yoohw-license.php:164
+msgid "Activating license…"
+msgstr ""
+
+#: inc/backend/yoohw-license.php:131
+msgid "Please keep this tab open. The page will refresh when finished."
+msgstr ""
+
+#: inc/backend/yoohw-license.php:165
+msgid "Downloading Premium package…"
+msgstr ""
+
+#: inc/backend/yoohw-license.php:166
+msgid "Installing Premium plugin…"
+msgstr ""
+
+#: inc/backend/yoohw-license.php:167
+msgid "Activating Premium plugin…"
+msgstr ""
+
+#: inc/backend/yoohw-license.php:208
+msgid "Blacklist Manager Premium"
+msgstr ""
+
+#: inc/backend/yoohw-license.php:215
+msgid "License key"
+msgstr ""
+
+#: inc/backend/yoohw-license.php:223
+msgid "Expired date"
+msgstr ""
+
+#: inc/backend/yoohw-license.php:231
+msgid "Enter your license key to activate the Blacklist Manager Premium plugin."
+msgstr ""
+
 #: inc/backend/yoohw-settings.php:170
 msgid "If you disable the menu then the Licenses tab will be moved to Wordpress Settings."
 msgstr ""
@@ -3395,39 +3467,39 @@ msgid "You’re running v%s"
 msgstr ""
 
 #. translators: 1: first time, 2: last time
-#: inc/cores/notices.php:435
+#: inc/cores/notices.php:451
 msgid "between %1$s and %2$s"
 msgstr ""
 
-#: inc/cores/notices.php:441
+#: inc/cores/notices.php:457
 msgid "⚠️ Unusual spike of failed payments detected"
 msgstr ""
 
 #. translators: 1: number of failed orders, 2: time window string
-#: inc/cores/notices.php:444
+#: inc/cores/notices.php:460
 msgid "%1$d failed orders in a short period %2$s."
 msgstr ""
 
-#: inc/cores/notices.php:448
+#: inc/cores/notices.php:464
 msgid "Bots may be testing stolen cards (CVC/CVV)."
 msgstr ""
 
-#: inc/cores/notices.php:449
+#: inc/cores/notices.php:465
 msgid "Blacklist Manager Premium blocks card-testing attacks, reduces failed payments, and automatically flags risky activity—keeping your checkout and gateway clean."
 msgstr ""
 
-#: inc/cores/notices.php:450
+#: inc/cores/notices.php:466
 msgid "Upgrade now to turn on advanced bot-defense and fraud automation."
 msgstr ""
 
-#: inc/cores/notices.php:451
+#: inc/cores/notices.php:467
 msgid "Upgrade to Premium — protect checkout"
 msgstr ""
 
-#: inc/cores/notices.php:459
+#: inc/cores/notices.php:475
 msgid "I’ll do it later"
 msgstr ""
 
-#: inc/cores/notices.php:461
+#: inc/cores/notices.php:477
 msgid "Mark as resolved"
 msgstr ""

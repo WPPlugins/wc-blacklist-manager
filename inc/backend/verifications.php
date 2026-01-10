@@ -96,7 +96,7 @@ class WC_Blacklist_Manager_Verifications {
 		$premium_active = $settings_instance->is_premium_active();
 		$woocommerce_active = class_exists( 'WooCommerce' );
 		$unlock_url = $woocommerce_active
-			? 'https://yoohw.com/product/woocommerce-blacklist-manager-premium/'
+			? 'https://yoohw.com/product/blacklist-manager-premium/'
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
 			
 		$allowed_countries_option = get_option('woocommerce_allowed_countries', 'all');
@@ -119,7 +119,7 @@ class WC_Blacklist_Manager_Verifications {
 		$premium_active = $settings_instance->is_premium_active();
 		$woocommerce_active = class_exists( 'WooCommerce' );
 		$unlock_url = $woocommerce_active
-			? 'https://yoohw.com/product/woocommerce-blacklist-manager-premium/'
+			? 'https://yoohw.com/product/blacklist-manager-premium/'
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
 			
 		$template_path = plugin_dir_path(__FILE__) . 'views/verifications-advanced.php';

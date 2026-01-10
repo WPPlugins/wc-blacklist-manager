@@ -43,7 +43,7 @@ class WC_Blacklist_Manager_Notices {
 
         if ( is_plugin_active( $plugin_path ) ) {
 
-            $required_version = '2.2.6';
+            $required_version = '2.3';
 
             // get the plugin’s header data
             $data = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin_path );
@@ -139,7 +139,7 @@ class WC_Blacklist_Manager_Notices {
 						Unlock advanced blocking (Customer name & address), disposable email/phone & VPN detection, AI-driven bot shield, risk-score automation, multi-site blacklist sync, power payment protection, and forensic activity logs — everything you need to keep scammers out and revenue in.
 					</p>
 
-					<p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" class="button-secondary">Dismiss</a> <a href="https://yoohw.com/product/woocommerce-blacklist-manager-premium/" class="button-primary">🌟 Unlock Premium Now</a></p>
+					<p><a href="#" onclick="WC_Blacklist_Manager_Admin_Notice.dismissAdsNotice()" class="button-secondary">Dismiss</a> <a href="https://yoohw.com/product/blacklist-manager-premium/" class="button-primary">🌟 Unlock Premium Now</a></p>
 					</div>';
 			}
 
@@ -206,6 +206,22 @@ class WC_Blacklist_Manager_Notices {
 			esc_html( 'Upgrade plan' ),
 			esc_html( 'Dismiss' )
 		);
+	}
+
+	public static function show_download_premium_notice() {
+		$plugins_page = esc_url( admin_url( 'plugins.php' ) );
+		$activate = sprintf(
+			wp_kses(
+				'<a href="%s">activate it</a>',
+				[ 'a' => [ 'href' => [] ] ]
+			),
+			$plugins_page
+		);
+
+		echo '<div class="error">
+				<p>License activated, but the Premium add-on is not activated or installed on your site yet. Please ' . $activate . ', or login to your account on our website to download and install it.</p>
+				<p><a href="https://yoohw.com/my-account/" class="button-primary" target="_blank">Go to My account</a></p>
+			</div>';
 	}
 
 	public function enqueue_inline_scripts() {
@@ -558,7 +574,7 @@ class WC_Blacklist_Manager_Alert {
 
 	private function get_premium_buy_url() {
 		// Update to your pricing/checkout URL.
-		return 'https://yoohw.com/product/woocommerce-blacklist-manager-premium/';
+		return 'https://yoohw.com/product/blacklist-manager-premium/';
 	}
 }
 

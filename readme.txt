@@ -5,7 +5,7 @@ Requires at least: 6.3
 Tested up to: 6.9
 WC tested up to: 10.4
 Requires PHP: 7.4
-Stable tag: 2.1.6.1
+Stable tag: 2.1.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ Easily blacklist **phone numbers**, **email addresses**, **IP addresses**, and *
 
 Originally built for WooCommerce, it now extends its protection to popular form plugins including **Contact Form 7**, **Gravity Forms**, and **WPForms**.
 
-[Global Blacklist](https://yoohw.com/global-blacklist-plan/) | [Premium version](https://yoohw.com/product/woocommerce-blacklist-manager-premium/) | [Premium for Forms](https://yoohw.com/product/blacklist-manager-premium-for-forms/) | [Documentation](https://yoohw.com/docs/category/woocommerce-blacklist-manager/) | [Support](https://yoohw.com/support/)  | [Demo](https://sandbox.yoohw.com/demo/yobm_demo.html)
+[Global Blacklist](https://yoohw.com/global-blacklist-plan/) | [Premium version](https://yoohw.com/product/blacklist-manager-premium/) | [Documentation](https://yoohw.com/docs/category/woocommerce-blacklist-manager/) | [Support](https://yoohw.com/support/)  | [Demo](https://sandbox.yoohw.com/demo/yobm_demo.html)
 
 == Features ==
 
@@ -103,13 +103,15 @@ This real-time validation not only improves the user experience by providing ins
 
 **Prevent Orders and Access from Bots**
 
-Protect every corner of your website and WooCommerce store with our comprehensive bot-blocking solution, now with expanded coverage for user authentication flows. Key features include:
+Protect your WooCommerce store from automated abuse with a layered, invisible anti-bot system designed to stop fake orders without affecting real customers.
 
-* **Advanced bot detection**: AI-driven behavioral analysis stops spam bots in checkout, login, registration, and comment forms alike.
-* **Seamless user experience**: Invisible security layers—Google Cloudflare Turnstile, reCAPTCHA v3/v2, and hCaptcha—ensure legitimate customers sail through checkout, login, and signup without friction.
-* **Expanded form protection**: Require CAPTCHA challenges on login and registration pages to block automated account creation and credential stuffing attacks.
-* **API protection**: Safeguards your checkout, login, and registration endpoints from bots abusing your REST API.
-* **Efficient and lightweight**: Delivers enterprise-grade security across all forms without slowing down your store.
+* **Advanced bot detection**: Blocks automated checkout, login, registration, and comment spam using behavioral and session-based analysis.
+* **Frontend execution proof**: Verifies that checkout requests come from real browsers running JavaScript, not scripted bots.
+* **Session continuity validation**: Detects and blocks bots that skip normal cart and checkout flow.
+* **Browser fingerprint anomaly detection**: Identifies headless browsers, automation tools, and abnormal client behavior using risk-based scoring.
+* **Invisible verification layers**: Seamlessly integrates Google Cloudflare Turnstile, reCAPTCHA v3/v2, and hCaptcha with no friction for legitimate users.
+* **API & Blocks checkout protection**: Secures Classic Checkout, Block-based Checkout, and Store API endpoints from direct bot abuse.
+* **Efficient and lightweight**: Enterprise-grade protection that runs silently without slowing down your store.
 
 **Payment Detection & Protection**
 
@@ -152,7 +154,7 @@ Our premier solution for combating fraud and unauthorized transactions: we've in
 
 = Plugin integrations =
 
-* [WooComerce Advanced Account](https://wordpress.org/plugins/wc-advanced-accounts/)
+* [WooComerce Advanced Accounts](https://wordpress.org/plugins/wc-advanced-accounts/)
 * [WooCommerce Stripe Gateway](https://wordpress.org/plugins/woocommerce-gateway-stripe/)
 * [Payment Plugins for Stripe WooCommerce](https://wordpress.org/plugins/woo-stripe-payment/)
 * [WooCommerce PayPal Payments](https://wordpress.org/plugins/woocommerce-paypal-payments/)
@@ -226,6 +228,10 @@ A: There is no set limit within the plugin, but practical limitations depend on 
 A: No, the plugin is optimized for performance. It performs blacklist checks efficiently and only at appropriate times (like form submission or checkout), so it won’t noticeably impact your site speed.
 
 == Changelog ==
+
+= 2.1.7 (Jan 10, 2026) =
+* Update: Excluded blocking report from 'pending, failed, cancelled, on-hold' order statuses to Global Blacklist.
+* Improve: Changed some incorrect translation strings.
 
 = 2.1.6 (Dec 12, 2025) =
 * Update: Global Blacklist checks now run asynchronously via Action Scheduler to keep checkout fast and responsive.

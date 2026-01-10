@@ -12,8 +12,8 @@ class WC_Blacklist_Manager_Button_Add_To_Blacklist {
 	public function __construct() {
 		add_action('admin_enqueue_scripts', [$this, 'enqueue_script']);
 		add_action('woocommerce_admin_order_data_after_billing_address', [$this, 'add_button_to_order_edit']);
-		add_action('wp_ajax_add_to_blacklist', [$this, 'handle_add_to_blacklist']);
-		add_action('wp_ajax_block_customer', [$this, 'handle_block_customer']);
+		add_action('wp_ajax_add_to_blacklist', [$this, 'handle_add_to_suspects']);
+		add_action('wp_ajax_block_customer', [$this, 'handle_add_to_blocklist']);
 		add_action('woocommerce_admin_order_data_after_payment_info', [$this, 'display_blacklist_notices']);
 	}
 
@@ -60,7 +60,7 @@ class WC_Blacklist_Manager_Button_Add_To_Blacklist {
 		$show_block_button = $this->should_show_block_button($phone, $email, $ip_address);
 
 		if ($show_suspect_button) {
-			$suspect_cript_url = plugin_dir_url(__FILE__) . '../../js/button-add-to-blacklist.js?v=' . $this->version;
+			$suspect_cript_url = plugin_dir_url(__FILE__) . '../../js/button-add-to-suspects.js?v=' . $this->version;
 			$suspect_cript_url = filter_var($suspect_cript_url, FILTER_SANITIZE_URL);
 			if (!filter_var($suspect_cript_url, FILTER_VALIDATE_URL)) {
 				wp_die('Invalid script URL');
@@ -173,21 +173,21 @@ class WC_Blacklist_Manager_Button_Add_To_Blacklist {
 		$show_remove_button_block = $order->get_meta('_blacklist_blocked_id', true);
 
 		echo '<div style="margin-top: 12px;" class="bm_order_actions">';
-		echo '<h3>' . esc_html__('Blacklist actions', 'wc-blacklist-manager-premium') . '</h3>';
+		echo '<h3>' . esc_html__('Blacklist actions', 'wc-blacklist-manager') . '</h3>';
 		echo '<p>';
 		if ($show_suspect_button) {
-			echo '<button id="add_to_blacklist" class="button button-secondary icon-button" title="' . esc_html__('Add to the suspects list', 'wc-blacklist-manager-premium') . '"><span class="dashicons dashicons-flag" style="margin-right: 3px;"></span> ' . esc_html__('Suspect', 'wc-blacklist-manager-premium') . '</button>';
+			echo '<button id="add_to_blacklist" class="button button-secondary icon-button" title="' . esc_html__('Add to the suspects list', 'wc-blacklist-manager') . '"><span class="dashicons dashicons-flag" style="margin-right: 3px;"></span> ' . esc_html__('Suspect', 'wc-blacklist-manager') . '</button>';
 		}
 		if ($show_block_button) {
-			echo '<button id="block_customer" class="button red-button" title="' . esc_html__('Add to blocklist', 'wc-blacklist-manager-premium') . '"><span class="dashicons dashicons-dismiss" style="margin-right: 3px;"></span> ' . esc_html__('Block', 'wc-blacklist-manager-premium') . '</button>';
+			echo '<button id="block_customer" class="button red-button" title="' . esc_html__('Add to blocklist', 'wc-blacklist-manager') . '"><span class="dashicons dashicons-dismiss" style="margin-right: 3px;"></span> ' . esc_html__('Block', 'wc-blacklist-manager') . '</button>';
 		} elseif (!$show_block_button && !$show_remove_button_block) {
-			echo '<span style="color:#b32d2e;">' . esc_html__('This customer is already blocked.', 'wc-blacklist-manager-premium') . '</span>';
+			echo '<span style="color:#b32d2e;">' . esc_html__('This customer is already blocked.', 'wc-blacklist-manager') . '</span>';
 		}
 		if ($show_remove_button_suspect || $show_remove_button_block) {
 			echo '<button class="button button-secondary icon-button" title="' . esc_html__('Remove', 'wc-blacklist-manager') . '" disabled><span class="dashicons dashicons-remove" style="margin-right: 3px;"></span> ' . esc_html__('Remove', 'wc-blacklist-manager') . '</button>';
 		}
 		echo '</p>';
-		echo '<p class="bm_description"><a href="https://yoohw.com/product/woocommerce-blacklist-manager-premium/" target="_blank" title="Upgrade Premium"><span class="yoohw_unlock">' . 'Unlock' . '</span></a> to power up the blacklist actions.' . '</p>';
+		echo '<p class="bm_description"><a href="https://yoohw.com/product/blacklist-manager-premium/" target="_blank" title="Upgrade Premium"><span class="yoohw_unlock">' . 'Unlock' . '</span></a> to power up the blacklist actions.' . '</p>';
 		echo '</div>';
 
 		// Simple inline modal (hidden by default)
@@ -297,7 +297,7 @@ class WC_Blacklist_Manager_Button_Add_To_Blacklist {
 		return true;
 	}	
 
-	public function handle_add_to_blacklist() {
+	public function handle_add_to_suspects() {
 		check_ajax_referer($this->suspect_nonce_key, 'nonce');
 	
 		global $wpdb;
@@ -526,7 +526,7 @@ class WC_Blacklist_Manager_Button_Add_To_Blacklist {
 		wp_die();
 	}
 
-	public function handle_block_customer() {
+	public function handle_add_to_blocklist() {
 		check_ajax_referer($this->block_nonce_key, 'nonce');
 	
 		global $wpdb;

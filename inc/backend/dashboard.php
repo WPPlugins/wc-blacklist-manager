@@ -92,7 +92,7 @@ class WC_Blacklist_Manager_Dashboard {
 		
 		$woocommerce_active = class_exists( 'WooCommerce' );
 		$unlock_url = $woocommerce_active
-			? 'https://yoohw.com/product/woocommerce-blacklist-manager-premium/'
+			? 'https://yoohw.com/product/blacklist-manager-premium/'
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
 	
 		$action = isset($_GET['action']) ? sanitize_text_field($_GET['action']) : '';

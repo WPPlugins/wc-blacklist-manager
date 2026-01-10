@@ -35,7 +35,7 @@ class WC_Blacklist_Manager_Settings {
 		$form_active = (class_exists( 'WPCF7' ) || class_exists( 'GFCommon' ) || class_exists( 'WPForms\WPForms' ));
 
 		$unlock_url = $woocommerce_active
-			? 'https://yoohw.com/product/woocommerce-blacklist-manager-premium/'
+			? 'https://yoohw.com/product/blacklist-manager-premium/'
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
 		
 		// Include the view file for settings form

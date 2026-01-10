@@ -113,7 +113,7 @@ class WC_Blacklist_Manager_User_Blocking {
 							<input
 								type="submit"
 								name="unblock_user"
-								value="<?php _e('Unblock this user', 'wc-advanced-accounts'); ?>"
+								value="<?php _e('Unblock this user', 'wc-blacklist-manager'); ?>"
 								class="button button-secondary"
 								onclick="
 								window.onbeforeunload = null;
@@ -125,7 +125,7 @@ class WC_Blacklist_Manager_User_Blocking {
 								<input
 									type="submit"
 									name="block_user"
-									value="<?php _e('Block this user', 'wc-advanced-accounts'); ?>"
+									value="<?php _e('Block this user', 'wc-blacklist-manager'); ?>"
 									class="button red-button"
 									onclick="
 										window.onbeforeunload = null;

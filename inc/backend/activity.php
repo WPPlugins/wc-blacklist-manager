@@ -61,7 +61,7 @@ class WC_Blacklist_Manager_Activity_Log {
         $premium_active = $settings_instance->is_premium_active();
         $woocommerce_active = class_exists( 'WooCommerce' );
 		$unlock_url = $woocommerce_active
-			? 'https://yoohw.com/product/woocommerce-blacklist-manager-premium/'
+			? 'https://yoohw.com/product/blacklist-manager-premium/'
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
             
         $message = $this->handle_form_submission();

@@ -23,7 +23,7 @@ if (!class_exists('Yo_Ohw_Menu')) {
 		}
 	
 		public function add_menu() {
-			$page_title = 'Yo Ohw';
+			$page_title = 'YoOhw';
 			$menu_title = 'YoOhw Studio';
 			$capability = 'manage_options';
 			$menu_slug = 'yo-ohw';
@@ -32,8 +32,8 @@ if (!class_exists('Yo_Ohw_Menu')) {
 			add_menu_page($page_title, $menu_title, $capability, $menu_slug, [$this, 'main_page'], $icon_svg, 999);
 			add_submenu_page(
 				'yo-ohw',
-				'Home',
-				'Home',
+				'Homepage',
+				'Homepage',
 				'manage_options',
 				'yo-ohw',
 				array($this, 'main_page')

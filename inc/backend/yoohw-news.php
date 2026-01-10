@@ -34,7 +34,7 @@ if ( ! class_exists( 'YoOhw_News' ) ) {
 		* ------------------------------------------------------------ */
 		public function add_submenu_news() {
 			$count    = $this->get_notice_count();
-			$label    = __( 'News', 'yoohw' );
+			$label    = 'News';
 
 			if ( $count > 0 ) {
 				$label .= sprintf(
@@ -45,7 +45,7 @@ if ( ! class_exists( 'YoOhw_News' ) ) {
 
 			add_submenu_page(
 				'yo-ohw',
-				__( 'News', 'yoohw' ),
+				'News',
 				$label,
 				'manage_options',
 				'yoohw-news',
@@ -70,33 +70,42 @@ if ( ! class_exists( 'YoOhw_News' ) ) {
 			$notices = $this->get_notices();
 			?>
 			<div class="wrap">
-				<h1><?php esc_html_e( 'YoOhw News', 'yoohw' ); ?></h1>
-				<p><?php esc_html_e( 'These are the latest notices pushed from YoOhw Studio.', 'yoohw' ); ?></p>
+				<h1>YoOhw News</h1>
+				<p>These are the latest notices pushed from YoOhw Studio.</p>
 
 				<?php if ( ! empty( $notices ) ) : ?>
 					<?php foreach ( $notices as $index => $notice ) : ?>
 						<?php
 						$content     = isset( $notice['content'] ) ? wp_kses_post( $notice['content'] ) : '';
 						$type        = isset( $notice['type'] ) ? sanitize_html_class( $notice['type'] ) : 'info';
-						$button_text = isset( $notice['button_text'] ) ? esc_html( $notice['button_text'] ) : '';
-						$button_url  = isset( $notice['button_url'] ) ? esc_url( $notice['button_url'] ) : '';
-						// we pass notice index to dismiss this specific notice
-						$dismiss_url = esc_url( add_query_arg( [ 'yoohw_dismiss_notice' => $index ] ) );
+						$button_text = isset( $notice['button_text'] ) ? wp_strip_all_tags( $notice['button_text'] ) : '';
+						$button_url  = isset( $notice['button_url'] ) ? $notice['button_url'] : '';
+
+						$dismiss_url = add_query_arg(
+							array( 'yoohw_dismiss_notice' => (int) $index ),
+							admin_url( 'admin.php?page=yoohw-news' )
+						);
 						?>
 						<div class="notice notice-<?php echo esc_attr( $type ); ?> yoohw-notice is-dismissible">
-							<p><strong><?php echo esc_html( '#' . ( $index + 1 ) ); ?></strong> <?php echo $content; ?></p>
 							<p>
-								<a href="<?php echo $dismiss_url; ?>" class="button button-secondary"><?php esc_html_e( 'Dismiss', 'yoohw' ); ?></a>
-								<?php if ( $button_text && $button_url ) : ?>
-									<a href="<?php echo $button_url; ?>" class="button button-primary" target="_blank" rel="noopener noreferrer">
-										<?php echo $button_text; ?>
+								<strong><?php echo esc_html( '#' . ( (int) $index + 1 ) ); ?></strong>
+								<?php echo wp_kses_post( $content ); ?>
+							</p>
+							<p>
+								<a href="<?php echo esc_url( $dismiss_url ); ?>" class="button button-secondary">
+									Dismiss
+								</a>
+
+								<?php if ( '' !== $button_text && '' !== $button_url ) : ?>
+									<a href="<?php echo esc_url( $button_url ); ?>" class="button button-primary" target="_blank" rel="noopener noreferrer">
+										<?php echo esc_html( $button_text ); ?>
 									</a>
 								<?php endif; ?>
 							</p>
 						</div>
 					<?php endforeach; ?>
 				<?php else : ?>
-					<p><em><?php esc_html_e( 'You catched up.', 'yoohw' ); ?></em></p>
+					<p><em>You are all caught up.</em></p>
 				<?php endif; ?>
 			</div>
 			<?php
@@ -158,11 +167,13 @@ if ( ! class_exists( 'YoOhw_News' ) ) {
 		* Show only latest notice in admin_notices
 		* ------------------------------------------------------------ */
 		public function maybe_show_latest_notice() {
-			if ( ! current_user_can( 'manage_options' ) ) {
+			if ( ! current_user_can( 'administrator' ) ) {
 				return;
 			}
-			
-			if ( isset( $_GET['page'] ) && $_GET['page'] === 'yoohw-news' ) {
+
+			$page = filter_input( INPUT_GET, 'page', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
+			$page = is_string( $page ) ? sanitize_key( $page ) : '';
+			if ( 'yoohw-news' === $page ) {
 				return;
 			}
 
@@ -173,21 +184,30 @@ if ( ! class_exists( 'YoOhw_News' ) ) {
 
 			$latest = $notices[0];
 
-			$type        = $latest['type'] ?? 'info';
-			$button_text = $latest['button_text'] ?? '';
-			$button_url  = $latest['button_url'] ?? '';
-			// dismiss only the latest (index 0)
-			$dismiss_url = esc_url( add_query_arg( 'yoohw_dismiss_notice', 0 ) );
+			$type        = isset( $latest['type'] ) ? sanitize_html_class( $latest['type'] ) : 'info';
+			$button_text = isset( $latest['button_text'] ) ? wp_strip_all_tags( $latest['button_text'] ) : '';
+			$button_url  = isset( $latest['button_url'] ) ? $latest['button_url'] : '';
+
+			// Dismiss only the latest (index 0) + nonce.
+			$dismiss_url = wp_nonce_url(
+				add_query_arg(
+					array( 'yoohw_dismiss_notice' => 0 ),
+					admin_url( 'admin.php' )
+				),
+				'yoohw_dismiss_notice',
+				'yoohw_notice_nonce'
+			);
 
 			echo '<div class="notice notice-' . esc_attr( $type ) . ' yoohw-notice is-dismissible">';
-			echo '<p>' . wp_kses_post( $latest['content'] ) . '</p>';
+			echo '<p>' . wp_kses_post( $latest['content'] ?? '' ) . '</p>';
 
-			echo '<p><a href="' . $dismiss_url . '" class="button button-secondary">' . esc_html__( 'Dismiss', 'yoohw' ) . '</a> ';
-			if ( $button_text && $button_url ) {
+			echo '<p><a href="' . esc_url( $dismiss_url ) . '" class="button button-secondary">Dismiss</a> ';
+
+			if ( '' !== $button_text && '' !== $button_url ) {
 				echo '<a href="' . esc_url( $button_url ) . '" class="button button-primary" target="_blank" rel="noopener noreferrer">' . esc_html( $button_text ) . '</a>';
 			}
-			echo '</p>';
 
+			echo '</p>';
 			echo '</div>';
 		}
 
@@ -195,21 +215,32 @@ if ( ! class_exists( 'YoOhw_News' ) ) {
 		* Dismiss: remove one notice by index
 		* ------------------------------------------------------------ */
 		public function maybe_dismiss_notice() {
-			if ( ! isset( $_GET['yoohw_dismiss_notice'] ) || ! current_user_can( 'manage_options' ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 
-			$index = (int) $_GET['yoohw_dismiss_notice'];
+			$index_raw = filter_input( INPUT_GET, 'yoohw_dismiss_notice', FILTER_SANITIZE_NUMBER_INT );
+			$index     = is_scalar( $index_raw ) ? absint( $index_raw ) : 0;
+
+			if ( null === $index_raw ) {
+				return;
+			}
+
+			$nonce = filter_input( INPUT_GET, 'yoohw_notice_nonce', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
+			$nonce = is_string( $nonce ) ? sanitize_text_field( $nonce ) : '';
+
+			if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'yoohw_dismiss_notice' ) ) {
+				return;
+			}
 
 			$notices = $this->get_notices();
 			if ( isset( $notices[ $index ] ) ) {
 				unset( $notices[ $index ] );
-				// reindex
 				$notices = array_values( $notices );
 				$this->save_notices( $notices );
 			}
 
-			wp_safe_redirect( remove_query_arg( 'yoohw_dismiss_notice' ) );
+			wp_safe_redirect( esc_url_raw( remove_query_arg( array( 'yoohw_dismiss_notice', 'yoohw_notice_nonce' ) ) ) );
 			exit;
 		}
 

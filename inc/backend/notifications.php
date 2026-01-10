@@ -125,7 +125,7 @@ class WC_Blacklist_Manager_Notifications {
 		$premium_active = $settings_instance->is_premium_active();
 		$woocommerce_active = class_exists( 'WooCommerce' );
 		$unlock_url = $woocommerce_active
-			? 'https://yoohw.com/product/woocommerce-blacklist-manager-premium/'
+			? 'https://yoohw.com/product/blacklist-manager-premium/'
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
 
 		$form_active = (class_exists( 'WPCF7' ) || class_exists( 'GFCommon' ) || class_exists( 'WPForms\WPForms' ));
@@ -146,7 +146,7 @@ class WC_Blacklist_Manager_Notifications {
 		$premium_active = $settings_instance->is_premium_active();
 		$woocommerce_active = class_exists( 'WooCommerce' );
 		$unlock_url = $woocommerce_active
-			? 'https://yoohw.com/product/woocommerce-blacklist-manager-premium/'
+			? 'https://yoohw.com/product/blacklist-manager-premium/'
 			: 'https://yoohw.com/product/blacklist-manager-premium-for-forms/';
 			
 		$form_active = (class_exists( 'WPCF7' ) || class_exists( 'GFCommon' ) || class_exists( 'WPForms\WPForms' ));
