@@ -5,7 +5,6 @@ if (!defined('ABSPATH')) {
 }
 
 class WC_Blacklist_Manager_Domain_Blocking_Actions {
-	use Blacklist_Notice_Trait;
 	
 	public function __construct() {
 		add_action('woocommerce_checkout_process', [$this, 'check_customer_email_domain_against_blacklist']);
@@ -105,8 +104,6 @@ class WC_Blacklist_Manager_Domain_Blocking_Actions {
 		}
 		
 		if ($is_domain_banned > 0 || $tld_hit !== '') {
-			$this->add_checkout_notice();
-
 			$checkout_notice = get_option(
 				'wc_blacklist_checkout_notice',
 				__( 'Sorry! You are no longer allowed to shop with us. If you think it is a mistake, please contact support.', 'wc-blacklist-manager' )

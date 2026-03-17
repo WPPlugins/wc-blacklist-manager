@@ -104,7 +104,7 @@ class WC_Blacklist_Manager_User_Blocking {
 			$settings_instance = new WC_Blacklist_Manager_Settings();
 			$premium_active = $settings_instance->is_premium_active();
 			?>
-			<h3><?php esc_html_e('Blocking management', 'wc-blacklist-manager'); ?></h3>
+			<h2><?php esc_html_e('Blocking management', 'wc-blacklist-manager'); ?></h2>
 			<table class="form-table">
 				<tr>
 					<th><label for="user_blocked"><?php esc_html_e('User blocking', 'wc-blacklist-manager'); ?></label></th>
@@ -143,42 +143,102 @@ class WC_Blacklist_Manager_User_Blocking {
 		}
 	}
 
-	public function update_user_blocked_status($user_id) {
+	public function update_user_blocked_status( $user_id ) {
 		global $wpdb;
+
 		$table_detection_log = $wpdb->prefix . 'wc_blacklist_detection_log';
+		$table_blacklist     = $wpdb->prefix . 'wc_blacklist';
 
 		$settings_instance = new WC_Blacklist_Manager_Settings();
-		$premium_active = $settings_instance->is_premium_active();
+		$premium_active    = $settings_instance->is_premium_active();
 
-		if (current_user_can('edit_user', $user_id)) {
-			$user = get_userdata($user_id);
-			if ($user && in_array('administrator', $user->roles)) {
-				add_action( 'admin_notices', function() use ( $user ) {
-					echo '<div class="error notice"><p>' .
-						sprintf(
-							esc_html__( 'Cannot block the administrator %s.', 'wc-blacklist-manager' ),
-							esc_html( $user->user_login )
-						) .
-					'</p></div>';
-				} );
+		if ( current_user_can( 'edit_user', $user_id ) ) {
+			$user = get_userdata( $user_id );
+
+			if ( $user && in_array( 'administrator', $user->roles, true ) ) {
+				add_action(
+					'admin_notices',
+					function() use ( $user ) {
+						echo '<div class="error notice"><p>' .
+							sprintf(
+								esc_html__( 'Cannot block the administrator %s.', 'wc-blacklist-manager' ),
+								esc_html( $user->user_login )
+							) .
+						'</p></div>';
+					}
+				);
 				return;
 			}
 
 			$current_user = wp_get_current_user();
 			$shop_manager = $current_user->display_name;
-			
-			$action = '';
+
+			$action  = '';
 			$details = '';
-			if (isset($_POST['unblock_user'])) {
-				update_user_meta($user_id, 'user_blocked', '0');
 
-				$action = 'unblock';
-				$details = 'by:' . $shop_manager;
-			} elseif (isset($_POST['block_user'])) {
-				update_user_meta($user_id, 'user_blocked', '1');
+			if ( isset( $_POST['unblock_user'] ) ) {
+				update_user_meta( $user_id, 'user_blocked', '0' );
 
-				$action = 'block';
+				$action  = 'unblock';
 				$details = 'by:' . $shop_manager;
+			} elseif ( isset( $_POST['block_user'] ) ) {
+				update_user_meta( $user_id, 'user_blocked', '1' );
+
+				$action  = 'block';
+				$details = 'by:' . $shop_manager;
+
+				$user_email = '';
+				if ( $user && ! empty( $user->user_email ) ) {
+					$user_email = sanitize_email( $user->user_email );
+				}
+
+				if ( ! empty( $user_email ) && is_email( $user_email ) ) {
+					$normalized_email = yobm_normalize_email( $user_email );
+
+					$email_exists = $wpdb->get_var(
+						$wpdb->prepare(
+							"SELECT id
+							FROM {$table_blacklist}
+							WHERE email_address = %s
+							OR ( %s <> '' AND normalized_email = %s )
+							LIMIT 1",
+							$user_email,
+							$normalized_email,
+							$normalized_email
+						)
+					);
+
+					if ( empty( $email_exists ) ) {
+						$insert_data = array(
+							'email_address' => $user_email,
+							'is_blocked'    => 1,
+						);
+
+						$insert_format = array(
+							'%s',
+							'%d',
+						);
+
+						// Only add normalized_email if your table supports it.
+						$column_exists = $wpdb->get_var(
+							$wpdb->prepare(
+								"SHOW COLUMNS FROM {$table_blacklist} LIKE %s",
+								'normalized_email'
+							)
+						);
+
+						if ( $column_exists ) {
+							$insert_data['normalized_email'] = $normalized_email;
+							$insert_format[]                 = '%s';
+						}
+
+						$wpdb->insert(
+							$table_blacklist,
+							$insert_data,
+							$insert_format
+						);
+					}
+				}
 			}
 
 			if ( $premium_active ) {
@@ -186,15 +246,15 @@ class WC_Blacklist_Manager_User_Blocking {
 
 				$wpdb->insert(
 					$table_detection_log,
-					[
+					array(
 						'timestamp' => current_time( 'mysql' ),
 						'type'      => 'human',
 						'source'    => 'user_' . $user_id,
 						'action'    => $action,
 						'details'   => $details,
 						'view'      => $view_json,
-					],
-					[ '%s', '%s', '%s', '%s', '%s', '%s' ]
+					),
+					array( '%s', '%s', '%s', '%s', '%s', '%s' )
 				);
 			}
 		}

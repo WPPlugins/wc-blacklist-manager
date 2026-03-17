@@ -5,7 +5,6 @@ if (!defined('ABSPATH')) {
 }
 
 class WC_Blacklist_Manager_IP_Blacklisted {
-	use Blacklist_Notice_Trait;
 	
 	public function __construct() {
 		add_action('woocommerce_checkout_process', [$this, 'check_customer_ip_against_blacklist']);
@@ -70,8 +69,6 @@ class WC_Blacklist_Manager_IP_Blacklisted {
 		$ip_value = ( $is_banned > 0 ) ? $user_ip : '';
 	
 		if ( $is_banned > 0 ) {
-			$this->add_checkout_notice();
-
 			$checkout_notice = get_option(
 				'wc_blacklist_checkout_notice',
 				__( 'Sorry! You are no longer allowed to shop with us. If you think it is a mistake, please contact support.', 'wc-blacklist-manager' )
