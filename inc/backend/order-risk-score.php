@@ -365,6 +365,11 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 						<?php esc_html_e( 'Upgrade', 'wc-blacklist-manager' ); ?>
 					</a>
 				<?php endif; ?>
+				<span 
+					class="woocommerce-help-tip" 
+					tabindex="0" 
+					data-tip="<?php esc_attr_e('Global Blacklist is a separate service from your site’s own blacklist. With the Blacklist Manager plugin, your local blacklist stays on your site, while the global blacklist works alongside it to give you extra protection.', 'wc-blacklist-manager'); ?>">
+				</span>
 				<br />
 				<small class="bm-order-risk-tier-usage<?php echo $has_reached_limit ? ' bm-order-risk-tier-usage--limit' : ''; ?>">
 					<?php echo esc_html( $tier_usage_text ); ?>
