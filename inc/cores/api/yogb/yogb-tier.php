@@ -228,6 +228,15 @@ final class YOGB_BM_Tier_Webhook {
 
 		// Newer version: apply it.
 		update_option( self::OPTION_TIER, $tier, false );
+
+		// Auto-enable Global Blacklist only once when tier becomes paid
+		$already_enabled = get_option( 'yogb_bm_global_blacklist_auto_enabled', '0' );
+
+		if ( 'free' !== $tier && '1' !== $already_enabled ) {
+			update_option( 'wc_blacklist_enable_global_blacklist', '1', false );
+			update_option( 'yogb_bm_global_blacklist_auto_enabled', '1', false );
+		}
+
 		update_option( self::OPTION_TIER_VERSION, $tier_version, false );
 		update_option( self::OPTION_TIER_UPDATED_AT, current_time( 'mysql' ), false );
 		update_option( self::OPTION_TIER_LAST_SOURCE, sanitize_text_field( (string) ( $context['source'] ?? 'unknown' ) ), false );
