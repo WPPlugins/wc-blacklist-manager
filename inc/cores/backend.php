@@ -31,7 +31,7 @@ class WC_Blacklist_Manager_Backend {
 	public function enqueue_assets( $hook_suffix ) {
 		global $wp_version;
 
-		$style_ver  = '1.6.22';
+		$style_ver  = '1.6.23';
 		$script_ver = '1.3';
 
 		// Determine current admin screen context
@@ -171,6 +171,7 @@ class WC_Blacklist_Manager_Backend {
 			require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-register.php';
 			require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-observability.php';
 			require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-outbox.php';
+			require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-evidence-reference-resolver.php';
 			require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-outcomes.php';
 			require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-reports.php';
 			require_once plugin_dir_path(__FILE__) . '/api/yogb/yogb-decision-actions.php';
