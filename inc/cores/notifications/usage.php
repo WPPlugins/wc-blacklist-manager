@@ -2,6 +2,21 @@
 /** Fixed Premium usage lifecycle; Core owns observation, claims and delivery. */
 defined( 'ABSPATH' ) || exit;
 final class WC_Blacklist_Notification_Usage {
+	/** Pure bounded Inbox facts; never enters the delivery workflow. */
+	public static function inbox_state( $row, $now = 0 ) {
+		if ( ! $row || ! is_string( $row[0] ) || ! in_array( $row[1], array( 'no', 'off', 'auto-off' ), true ) ) { return null; }
+		$s = YOGB_BM_Usage::decode( $row );
+		return self::valid( $s ) ? $s : null;
+	}
+	/** Current authenticated lifecycle facts only; no epoch initialization. */
+	public static function inbox_overdue( $s, $db, $table, $now ) {
+		if ( ! self::valid( $s ) || 'pending' !== $s['phase'] || $s['at'] >= $now - 900 || $s['expires'] <= $now || $s['migration_pending'] || $s['closed'] ) { return false; }
+		$fences = self::fences( $db, $table ); $o = YOGB_BM_Usage::read( $db, $table, $now );
+		return $fences && $o && ! $o['closed'] && $o['notification_eligible'] && 'finite' === $o['usage']['mode']
+			&& $s['eligibility'] === $fences['eligibility'] && $s['observation_eligibility_epoch'] === $o['observation_eligibility_epoch']
+			&& $s['binding'] === $o['binding'] && $s['cycle'] === $o['usage']['cycle_id'] && $s['policy'] === $o['usage']['policy_id']
+			&& $s['start'] === $o['usage']['cycle_start'] && $s['end'] === $o['usage']['cycle_end'];
+	}
 	const OPTION = 'wc_blacklist_notification_usage_v1';
 	const ELIGIBILITY = 'wc_blacklist_notification_usage_eligibility_v1';
 	private static $unarmed = false;
@@ -164,6 +179,11 @@ final class WC_Blacklist_Notification_Usage {
 		if ( ! $o['notification_eligible'] || $s['observation_eligibility_epoch'] !== $o['observation_eligibility_epoch'] || '' === $s['binding'] || $s['binding'] !== $o['binding'] || $s['eligibility'] !== $fences['eligibility'] ) { return self::baseline( $o, false, $fences ); }
 		if ( $u['observed_at'] < $s['observed'] ) { return $s; }
 		if ( $s['cycle'] === $u['cycle_id'] ) {
+			// An open source with a different policy passed the signed increase
+			// guard. Consume old-policy edges without a cycle-reset event.
+			if ( ! $o['closed'] && ( $o['increased_from'] ?? '' ) === $s['policy'] && 'finite' === $u['mode'] && $s['policy'] !== $u['policy_id']
+				&& $s['start'] === $u['cycle_start'] && $s['end'] === $u['cycle_end'] && $u['observed_at'] > $s['observed'] && $u['used'] >= $s['used'] ) { return self::baseline( $o, false, $fences ); }
+
 			if ( $s['closed'] || $o['closed'] || 'finite' !== $u['mode'] || $s['policy'] !== $u['policy_id'] || $u['used'] < $s['used'] ) { return self::baseline( $o, true, $fences ); }
 			$reset = false;
 		} else {

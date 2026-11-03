@@ -139,7 +139,7 @@ final class YOGB_BM_Decision_Actions {
 			'safe'         => __( 'Customer was legitimate', 'wc-blacklist-manager' ),
 			'inconclusive' => __( 'Review was inconclusive', 'wc-blacklist-manager' ),
 		];
-		$keys = 'allow' === sanitize_key( $decision )
+		$keys = 'allow' === sanitize_key( $decision ) && ! YOGB_BM_Outcomes::supports_safe_after_allow()
 			? [ 'risk', 'inconclusive' ]
 			: [ 'risk', 'safe', 'inconclusive' ];
 		return array_intersect_key( $labels, array_flip( $keys ) );
@@ -300,8 +300,14 @@ final class YOGB_BM_Decision_Actions {
 				self::redirect_to_order( $order, 'outcome_reason_required' );
 			}
 
-			$reference = trim( self::posted_text( 'evidence_reference' ) );
-			$reference = substr( $reference, 0, 128 );
+			if ( 'allow' === $decision && 'safe' === $conclusion ) {
+				$reference = YOGB_BM_Outcomes::safe_after_allow_reference( wp_unslash( $_POST['evidence_reference'] ?? null ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above.
+				if ( '' === $reference ) {
+					self::redirect_to_order( $order, 'outcome_reference_required' );
+				}
+			} else {
+				$reference = substr( trim( self::posted_text( 'evidence_reference' ) ), 0, 128 );
+			}
 			if ( self::reference_required( $evidence_type ) && '' === $reference ) {
 				self::redirect_to_order( $order, 'outcome_reference_required' );
 			}

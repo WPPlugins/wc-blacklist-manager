@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 class WC_Blacklist_Manager_Notices {
+	const INBOX_PREMIUM_MINIMUM = '2.7.6';
 	const CUSTOMER_INTELLIGENCE_NOTICE_CAMPAIGN       = '2026_07_customer_intelligence';
 	const CUSTOMER_INTELLIGENCE_CAMPAIGN_OPTION       = 'yobm_ci_notice_campaign';
 	const CUSTOMER_INTELLIGENCE_ELIGIBLE_AT_OPTION    = 'yobm_ci_notice_eligible_at';
@@ -47,6 +48,7 @@ class WC_Blacklist_Manager_Notices {
      * Show an error if the Premium plugin is active but below the required version.
      */
     public function premium_update_notice() {
+		if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) && WC_Blacklist_Manager_Inbox::screen() ) { return; }
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
@@ -63,7 +65,7 @@ class WC_Blacklist_Manager_Notices {
 
         if ( is_plugin_active( $plugin_path ) ) {
 
-            $required_version = '2.7.6';
+            $required_version = self::INBOX_PREMIUM_MINIMUM;
 
             // get the plugin’s header data
             $data = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin_path );
@@ -287,6 +289,7 @@ class WC_Blacklist_Manager_Notices {
 	 * Admin notice when Global Blacklist Decisions monthly limit reached (HTTP 429).
 	 */
 	public function gbd_limit_notice() {
+		if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) && WC_Blacklist_Manager_Inbox::screen() ) { return; }
 		$quota = class_exists( 'WC_Blacklist_Manager_Opportunity_Engine' )
 			? WC_Blacklist_Manager_Opportunity_Engine::get_global_quota_context()
 			: array( 'eligible' => false );
@@ -338,6 +341,7 @@ class WC_Blacklist_Manager_Notices {
 	}
 
 	public static function show_download_premium_notice() {
+		if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) && WC_Blacklist_Manager_Inbox::screen() ) { return; }
 		if ( ! self::current_user_can_recover_premium_addon() ) {
 			return;
 		}

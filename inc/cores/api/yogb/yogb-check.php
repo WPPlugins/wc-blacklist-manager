@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class YOGB_BM_Check {
 	const MONTHLY_LIMITS = [
-		'free'       => 20,
+		'free'       => 50,
 		'basic'      => 150,
 		'pro'        => 1000,
 		'enterprise' => 0,
@@ -637,8 +637,8 @@ final class YOGB_BM_Check {
 			self::get_monthly_limit_transient_key( $tier ),
 			[
 				'tier'     => strtolower( trim( $tier ) ),
-				'used'     => max( $used, $limit ),
-				'limit'    => $limit,
+				'used'     => max( 0, $used ),
+				'limit'    => 'server' === $source ? null : $limit,
 				'source'   => sanitize_key( $source ),
 				'ts'       => time(),
 				'reset_at' => time() + self::seconds_until_month_reset(),
@@ -692,24 +692,9 @@ final class YOGB_BM_Check {
 	}
 
 	private static function synchronize_monthly_limit_reached( string $tier, string $source ) : void {
-		global $wpdb;
-
-		$limit = self::get_monthly_limit_for_tier( $tier );
-		if ( $limit <= 0 ) {
-			return;
-		}
-
-		$opt_name = self::get_monthly_counter_option_name( $tier );
-		add_option( $opt_name, 0, '', false );
-		$wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$wpdb->options} SET option_value = GREATEST(CAST(option_value AS UNSIGNED), %d) WHERE option_name = %s",
-				$limit,
-				$opt_name
-			)
-		);
-		self::invalidate_counter_cache( $opt_name );
-		self::mark_monthly_limit_reached( $tier, max( $limit, self::get_monthly_usage( $tier ) ), $source );
+		// A remote denial proves exhaustion under the server's policy, not that
+		// this client consumed its own (possibly newer) default allowance.
+		self::mark_monthly_limit_reached( $tier, self::get_monthly_usage( $tier ), $source );
 	}
 
 	/**

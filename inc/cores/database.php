@@ -5,6 +5,12 @@ if (!defined('ABSPATH')) {
 }
 
 class WC_Blacklist_Manager_DB {
+	const GLOBAL_REMINDER_COHORT = 'wc_blacklist_manager_global_enable_cohort_v1';
+	const GLOBAL_REMINDER_EXISTING = '{"v":1,"existing":true}';
+	const GLOBAL_REMINDER_NEW = '{"v":1,"existing":false}';
+	private $preserve_unknown_install_version = false;
+	private $global_reminder_fresh = false;
+
 	const CUSTOMER_INTELLIGENCE_NOTICE_CAMPAIGN   = '2026_07_customer_intelligence';
 	const CUSTOMER_INTELLIGENCE_CAMPAIGN_OPTION   = 'yobm_ci_notice_campaign';
 	const CUSTOMER_INTELLIGENCE_ELIGIBLE_AT_OPTION = 'yobm_ci_notice_eligible_at';
@@ -38,6 +44,7 @@ class WC_Blacklist_Manager_DB {
 			|| false !== get_option( 'wc_blacklist_manager_version', false );
 		$fresh_schema = ! $had_install_state && $this->is_genuinely_fresh_schema();
 
+		$this->capture_global_reminder_cohort( $fresh_schema );
 		$this->update_db( $fresh_schema );
 		$this->set_first_install_date();
 		$this->maybe_set_default_development_mode();
@@ -80,7 +87,10 @@ class WC_Blacklist_Manager_DB {
 	}
 
 	public function check_version() {
+		// Also classify an already-current installation before the 2.4.1 release.
+		$this->capture_global_reminder_cohort();
 		$installed_version = get_option( 'wc_blacklist_manager_version', '' );
+		$installed_version = is_string( $installed_version ) ? $installed_version : '';
 
 		if ( '' === (string) $installed_version || version_compare( (string) $installed_version, $this->version, '<' ) ) {
 			$had_install_state = false !== get_option( 'wc_blacklist_manager_first_install_date', false )
@@ -111,7 +121,9 @@ class WC_Blacklist_Manager_DB {
 	public function update_db( $include_outcome_indexes = false ) {
 		global $wpdb;
 
+		$this->capture_global_reminder_cohort();
 		$installed_ver = get_option( 'wc_blacklist_manager_version', '1.0.0' );
+		$installed_ver = is_string( $installed_ver ) ? $installed_ver : '1.0.0';
 
 		if ( version_compare( $installed_ver, $this->version, '<' ) ) {
 			$charset_collate = $wpdb->get_charset_collate();
@@ -294,8 +306,33 @@ class WC_Blacklist_Manager_DB {
 		}
 	}
 
+	/** Insert once, including denials. Physical readback never trusts option caches.
+	 * Unknown history must not become old-version evidence when this optional
+	 * write fails under a pre-boundary build; other schema/settings work continues. */
+	private function capture_global_reminder_cohort( $fresh = false ) {
+		global $wpdb;
+		$this->global_reminder_fresh = $this->global_reminder_fresh || $fresh;
+		$fresh = $this->global_reminder_fresh;
+		$key = self::GLOBAL_REMINDER_COHORT;
+		$read = static function() use ( $wpdb, $key ) {
+			return $wpdb->get_row( $wpdb->prepare( "SELECT IF(OCTET_LENGTH(option_value)<=64,option_value,NULL) AS value FROM {$wpdb->options} WHERE option_name=%s", $key ) );
+		};
+		if ( $read() ) { $this->preserve_unknown_install_version = false; return; }
+		$installed = get_option( 'wc_blacklist_manager_version', false );
+		$valid = is_string( $installed ) && strlen( $installed ) <= 32 && 1 === preg_match( '/\A[0-9]+(?:\.[0-9]+){1,3}\z/D', $installed );
+		$existing = ( $valid && version_compare( $installed, '2.4.1', '<' ) )
+			|| ( $fresh && version_compare( $this->version, '2.4.1', '<' ) );
+		$value = $existing ? self::GLOBAL_REMINDER_EXISTING : self::GLOBAL_REMINDER_NEW;
+		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options}(option_name,option_value,autoload) VALUES(%s,%s,'no')", $key, $value ) );
+		$stored = $read();
+		$this->preserve_unknown_install_version = ! $stored && ! $valid && ! $fresh && version_compare( $this->version, '2.4.1', '<' );
+		foreach ( array( $key, 'notoptions', 'alloptions' ) as $cache_key ) { wp_cache_delete( $cache_key, 'options' ); }
+	}
+
 	private function maybe_update_plugin_version_marker() {
+		if ( $this->preserve_unknown_install_version ) { return; }
 		$installed = get_option( 'wc_blacklist_manager_version', '' );
+		$installed = is_string( $installed ) ? $installed : '';
 		if ( '' === (string) $installed || version_compare( (string) $installed, $this->version, '<=' ) ) {
 			update_option( 'wc_blacklist_manager_version', $this->version );
 		}

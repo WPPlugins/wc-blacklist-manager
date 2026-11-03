@@ -280,7 +280,7 @@ class WC_Blacklist_Manager_Verifications_Verify_Email {
 			return $result;
 		}
 
-		return array( 'message' => __( 'A verification code has been sent to your email.', 'wc-blacklist-manager' ) );
+		return array( 'message' => __( 'Verification code request accepted. Check your inbox, or keep using your current unexpired code.', 'wc-blacklist-manager' ) );
 	}
 
 	public function checkout_verification_resend( array $context ) {
@@ -290,7 +290,7 @@ class WC_Blacklist_Manager_Verifications_Verify_Email {
 				return new WP_Error( 'yobm_email_verification_missing_email', __( 'Unable to resend the verification code. Email not found.', 'wc-blacklist-manager' ) );
 			}
 			$result = $this->send_v2_verification_code( $email, true, $context );
-			return is_wp_error( $result ) ? $result : array( 'message' => __( 'A new code has been sent to your email.', 'wc-blacklist-manager' ) );
+			return is_wp_error( $result ) ? $result : array( 'message' => __( 'Replacement code request accepted. Check your inbox; only the newest code works.', 'wc-blacklist-manager' ) );
 		}
 		$state = $this->get_verification_state();
 
@@ -320,7 +320,7 @@ class WC_Blacklist_Manager_Verifications_Verify_Email {
 			return $result;
 		}
 
-		return array( 'message' => __( 'A new code has been sent to your email.', 'wc-blacklist-manager' ) );
+		return array( 'message' => __( 'Replacement code request accepted. Check your inbox; only the newest code works.', 'wc-blacklist-manager' ) );
 	}
 
 	public function checkout_verification_verify( array $context, $submitted_code ) {

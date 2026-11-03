@@ -44,7 +44,7 @@
 		var channel = activeChannel( state );
 		var specific = channel && labels.channels && Object.prototype.hasOwnProperty.call( labels.channels, channel.id ) ? labels.channels[ channel.id ] : null;
 		if ( specific && ! state.ready ) {
-			[ 'title', 'open', 'verify', 'codeLabel', 'resend', 'required' ].forEach( function ( key ) {
+			[ 'title', 'open', 'verify', 'codeLabel', 'send', 'resend', 'required' ].forEach( function ( key ) {
 				if ( typeof specific[ key ] === 'string' && specific[ key ] ) {
 					result[ key ] = specific[ key ];
 				}
@@ -56,8 +56,12 @@
 		return result;
 	}
 
-	function channelMarkup( state, labels, busy, now, surface, idPrefix ) {
+	function channelMarkup( state, labels, busy, now, surface, idPrefix, unresolved ) {
 		var channel = activeChannel( state );
+		if ( unresolved && ! channel ) {
+			return '<div class="yobm-verification-controls"><button type="button" class="yobm-verification-resend" ' +
+				( busy ? 'disabled aria-busy="true"' : '' ) + '>' + escapeHtml( busy ? labels.working : ( labels.retry || 'Try again' ) ) + '</button></div>';
+		}
 		if ( ! state.required ) {
 			return '';
 		}
@@ -67,11 +71,12 @@
 		if ( ! channel ) {
 			return '';
 		}
+		var hasChallenge = unresolved || !! channel.challenge_id || channel.status === 'challenge_sent';
 		var prefix = idPrefix || 'yobm-verification';
 		var codeId = prefix + '-code-' + channel.id;
 		var description = channel.masked_destination ? channel.label + ': ' + channel.masked_destination : channel.label;
 		var remaining = resendRemaining( state, now );
-		var resendText = remaining > 0 ? String( labels.resendIn || 'Resend available in %d seconds.' ).replace( '%d', remaining ) : '';
+		var resendText = remaining > 0 ? String( labels.resendIn || 'Resend in %ds.' ).replace( '%d', remaining ) : '';
 		var buttonClass = surface === 'classic' ? 'button ' : '';
 		var progress = formatStep( state, labels );
 		return '<div class="yobm-verification-channel" data-yobm-channel="' + escapeHtml( channel.id ) + '">' +
@@ -79,15 +84,15 @@
 			'<p class="yobm-verification-destination">' + escapeHtml( description ) + '</p>' +
 			( channel.locked ? '<p class="yobm-verification-locked">' + escapeHtml( labels.locked ) + '</p>' : '' ) +
 			'<div class="yobm-verification-controls">' +
-			'<label class="yobm-verification-code-label" for="' + escapeHtml( codeId ) + '">' + escapeHtml( labels.codeLabel || labels.enterCode ) + '</label>' +
-			'<input id="' + escapeHtml( codeId ) + '" class="yobm-verification-code" type="text" inputmode="numeric" autocomplete="one-time-code" ' + ( busy ? 'disabled' : '' ) + '>' +
-			'<button type="button" class="' + buttonClass + 'yobm-verification-verify" ' + ( busy ? 'disabled aria-busy="true"' : '' ) + '>' + escapeHtml( busy ? labels.working : labels.verify ) + '</button>' +
-			'<button type="button" class="' + buttonClass + 'yobm-verification-resend" ' + ( busy || remaining > 0 ? 'disabled' : '' ) + ( busy ? ' aria-busy="true"' : '' ) + '>' + escapeHtml( labels.resend ) + '</button>' +
-			'</div><p class="yobm-verification-resend-status" ' + ( remaining > 0 ? '' : 'hidden' ) + '>' + escapeHtml( resendText ) + '</p></div>';
+			( hasChallenge ? '<label class="yobm-verification-code-label" for="' + escapeHtml( codeId ) + '">' + escapeHtml( labels.codeLabel || labels.enterCode ) + '</label>' +
+			'<input id="' + escapeHtml( codeId ) + '" class="yobm-verification-code" type="text" inputmode="numeric" autocomplete="one-time-code" ' + ( busy || unresolved ? 'disabled' : '' ) + '>' +
+			'<button type="button" class="' + buttonClass + 'yobm-verification-verify" ' + ( busy || unresolved ? 'disabled' + ( busy ? ' aria-busy="true"' : '' ) : '' ) + '>' + escapeHtml( busy ? labels.working : labels.verify ) + '</button>' : '' ) +
+			'<button type="button" class="' + buttonClass + 'yobm-verification-resend" ' + ( busy || remaining > 0 ? 'disabled' : '' ) + ( busy ? ' aria-busy="true"' : '' ) + '>' + escapeHtml( unresolved ? ( labels.retry || 'Try again' ) : hasChallenge ? labels.resend : ( labels.send || 'Send verification code' ) ) + '</button>' +
+			'</div><p class="yobm-verification-hint"' + ( ( hasChallenge && ! unresolved ) || remaining > 0 ? '' : ' hidden' ) + '>' + ( hasChallenge && ! unresolved ? '<span class="yobm-verification-existing-code">' + escapeHtml( labels.existingCode || 'Only the newest code works.' ) + '</span> ' : '' ) + '<span class="yobm-verification-resend-status" ' + ( remaining > 0 ? '' : 'hidden' ) + '>' + escapeHtml( resendText ) + '</span></p></div>';
 	}
 
-	function liveMarkup( message, isError, idPrefix ) {
-		return '<div id="' + escapeHtml( idPrefix ) + '-status" class="yobm-verification-live' + ( isError ? ' yobm-is-error' : '' ) + '" role="status" aria-live="polite" aria-atomic="true">' + escapeHtml( message ) + '</div>';
+	function liveMarkup( message, isError, idPrefix, requestAccepted ) {
+		return '<div id="' + escapeHtml( idPrefix ) + '-status" class="yobm-verification-live' + ( isError ? ' yobm-is-error' : requestAccepted ? ' yobm-is-request-accepted' : '' ) + '" role="status" aria-live="polite" aria-atomic="true">' + escapeHtml( message ) + '</div>';
 	}
 
 	function dialogMarkup( body, status, labels, idPrefix, surface ) {
@@ -103,17 +108,18 @@
 		return '<h2 class="yobm-verification-title">' + escapeHtml( labels.title ) + '</h2>';
 	}
 
-	function render( state, mode, labels, busy, message, isError, now, surface, host ) {
+	function render( state, mode, labels, busy, message, isError, now, surface, host, unresolved ) {
 		labels = presentationLabels( state, labels );
 		var resolvedSurface = surface || 'classic';
 		var idPrefix = 'yobm-verification-' + ( host || resolvedSurface );
-		var content = channelMarkup( state, labels, busy, now, resolvedSurface, idPrefix );
-		var status = liveMarkup( message, isError, idPrefix );
+		var content = channelMarkup( state, labels, busy, now, resolvedSurface, idPrefix, unresolved );
+		var status = liveMarkup( message, isError, idPrefix, message === ( labels.requestAccepted || 'Verification request accepted.' ) );
 		var heading = state.required ? stepHeading( labels ) : '';
+		var submitNotice = unresolved || ( state.required && ! state.ready ) ? '<p class="yobm-verification-submit-notice">' + escapeHtml( labels.submitNotice || 'Complete verification to place your order.' ) + '</p>' : '';
 		if ( mode === 'popup_modal' && state.required && ! state.ready ) {
-			return '<section class="yobm-verification-step">' + heading + dialogMarkup( content, status, labels, idPrefix, resolvedSurface ) + '</section>';
+			return '<section class="yobm-verification-step">' + heading + submitNotice + dialogMarkup( content, status, labels, idPrefix, resolvedSurface ) + '</section>';
 		}
-		return '<section class="yobm-verification-step">' + heading + content + status + '</section>';
+		return '<section class="yobm-verification-step">' + heading + submitNotice + content + status + '</section>';
 	}
 
 	function nextIssueKey( state, context, previousKey, busy ) {

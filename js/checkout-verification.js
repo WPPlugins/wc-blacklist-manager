@@ -22,13 +22,43 @@
 	var mutationSequence = 0;
 	var mutationOwner = null;
 	var latestStatusRequest = 0;
-	var issueKey = '';
 	var presentationMessage = '';
 	var presentationMessageType = 'status';
 	var refreshTimer = null;
 	var cooldownTimer = null;
 	var validationId = 'yobm-checkout-verification';
 	var channelRevisions = {};
+	// Authority may remain unresolved after the single queued recovery has failed.
+	var refreshNeeded = true;
+	var refreshQueued = false;
+	var statusPending = 0;
+	var acceptedStatus = 0;
+	var observedContext = '';
+	var resendIntent = false;
+	var codeDraft = null;
+	var renderedDraftKey = '';
+	var renderedBusy = false;
+	var submitButtons = [];
+	var releaseBlocksSubmit = null;
+	var blocksSubmitUnavailable = false;
+	var submitLifecycleBound = false;
+	var submitFrame = null;
+	var submitSuspended = false;
+
+	function authorityBusy() {
+		return mutationBusy() || statusPending !== 0 || refreshQueued || resendIntent;
+	}
+
+	function observeContext() {
+		var current = JSON.stringify( checkoutContext() );
+		var changed = observedContext && observedContext !== current;
+		if ( changed ) {
+			setMessage( '' );
+			scheduleRefresh();
+		}
+		observedContext = current;
+		return changed;
+	}
 
 	function fieldValue( names ) {
 		var element;
@@ -91,17 +121,20 @@
 	}
 
 	function applyState( projected, authoritativeStatus ) {
-		if ( ! projected || ! stateIsFresh( projected, authoritativeStatus ) ) { return false; }
+		if ( ! projected || ! Array.isArray( projected.channels ) || typeof projected.ready !== 'boolean' || typeof projected.required !== 'boolean' ||
+			( projected.required && ! projected.ready && ! channelFromState( projected, projected.active_channel ) ) || ! stateIsFresh( projected, authoritativeStatus ) ) { return false; }
 		( projected.channels || [] ).forEach( function ( channel ) {
-			var previous = channelRevisions[ channel.id ];
-			if ( authoritativeStatus && previous && previous.scope !== ( channel.state_scope || '' ) ) { issueKey = ''; }
 			channelRevisions[ channel.id ] = { scope: channel.state_scope || '', revision: Number( channel.state_revision || 0 ) };
 		} );
+		captureDraft();
 		state = projected;
+		if ( codeDraft && codeDraft.key !== draftKey() ) { codeDraft = null; }
 		return true;
 	}
 
 	function request( operation, channel, code ) {
+		captureDraft();
+		observeContext();
 		var mutating = operation !== 'status';
 		if ( mutating && mutationBusy() ) {
 			return Promise.reject( new Error( config.labels.working ) );
@@ -113,12 +146,19 @@
 		var expectedChannel = channelFromState( state, channel );
 		var mutationGenerationAtStart = mutationSequence;
 		var statusOverlappedMutation = ! mutating && mutationBusy();
+		var applicationFailure = false;
 		if ( mutating ) {
 			mutationSequence++;
 			mutationGenerationAtStart = mutationSequence;
 			mutationOwner = requestToken;
 		} else {
 			latestStatusRequest = requestToken;
+			statusPending = requestToken;
+			refreshNeeded = true;
+			window.clearTimeout( refreshTimer );
+			refreshTimer = null;
+			// Consume this attempt; only an overlap/context change may queue another.
+			refreshQueued = statusOverlappedMutation;
 		}
 		render();
 
@@ -160,14 +200,13 @@
 		} ).then( function ( response ) {
 			var responseState = response && response.data && response.data.state ? response.data.state : null;
 			var contextUnchanged = contextSnapshot === JSON.stringify( checkoutContext() );
-			var shouldApply = mutating ? contextUnchanged && stateIsFresh( responseState || state ) : canApplyStatus();
+			var shouldApply = !! responseState && ( mutating ? contextUnchanged && mutationOwner === requestToken && mutationGenerationAtStart === mutationSequence && stateIsFresh( responseState ) : canApplyStatus() );
 			if ( ! response || ! response.success ) {
+				applicationFailure = shouldApply && !! responseState;
 				if ( shouldApply && responseState ) {
-					applyState( responseState, ! mutating );
+					shouldApply = applyState( responseState, ! mutating );
 				}
-				if ( mutating && ! shouldApply ) {
-					scheduleRefresh();
-				}
+				if ( mutating && ! shouldApply ) { scheduleRefresh(); }
 				throw new Error( response && response.data && response.data.message ? response.data.message : 'Verification request failed.' );
 			}
 			if ( shouldApply && response.data && response.data.state ) {
@@ -176,12 +215,24 @@
 			if ( mutating && ! shouldApply ) {
 				scheduleRefresh();
 			}
+			if ( ! mutating && ! shouldApply && canApplyStatus() ) {
+				setMessage( 'Verification request failed.', true );
+			}
+			if ( ! mutating && shouldApply && responseState ) {
+				refreshNeeded = false;
+				acceptedStatus = requestToken;
+			}
 			if ( shouldApply ) {
-				setMessage( response.data && response.data.message ? response.data.message : '' );
+				var message = response.data && response.data.message ? response.data.message : '';
+				if ( operation === 'issue' ) { message = config.labels.requestAccepted || 'Verification request accepted.'; }
+				if ( operation === 'resend' ) { message = config.labels.replacementAccepted || 'Replacement requested.'; }
+				setMessage( message );
 			}
 			return state;
 		} ).catch( function ( error ) {
-			if ( mutating || canApplyStatus() ) {
+			// A known application error with an accepted projection needs no transport recovery.
+			if ( mutating && ! applicationFailure ) { scheduleRefresh(); }
+			if ( ( mutating && contextSnapshot === JSON.stringify( checkoutContext() ) && mutationOwner === requestToken ) || ( ! mutating && canApplyStatus() ) ) {
 				setMessage( error.message || 'Verification request failed.', true );
 			}
 			throw error;
@@ -189,25 +240,14 @@
 			if ( mutating && mutationOwner === requestToken ) {
 				mutationOwner = null;
 			}
+			if ( ! mutating && statusPending === requestToken ) { statusPending = 0; }
+			queueRefresh();
 			render();
 		} );
 	}
 
 	function activeChannel() {
 		return view.activeChannel( state );
-	}
-
-	function maybeIssueActive() {
-		var channel = activeChannel();
-		if ( ! channel || channel.status === 'challenge_sent' || mutationBusy() ) {
-			return;
-		}
-		var nextKey = view.nextIssueKey( state, checkoutContext(), issueKey, mutationBusy() );
-		if ( ! nextKey ) {
-			return;
-		}
-		issueKey = nextKey;
-		request( 'issue', channel.id ).catch( function () {} );
 	}
 
 	function setMessage( message, isError ) {
@@ -227,26 +267,144 @@
 		if ( ! dispatcher ) {
 			return;
 		}
-		if ( state.ready && typeof dispatcher.clearValidationError === 'function' ) {
+		if ( state.ready && ! refreshNeeded && typeof dispatcher.clearValidationError === 'function' ) {
 			dispatcher.clearValidationError( validationId );
-		} else if ( ! state.ready && typeof dispatcher.setValidationErrors === 'function' ) {
+		} else if ( ( ! state.ready || refreshNeeded ) && typeof dispatcher.setValidationErrors === 'function' ) {
 			var errors = {};
-			errors[ validationId ] = view.validationError( state, config.labels || {} );
+			errors[ validationId ] = view.validationError( Object.assign( {}, state, { ready: false } ), config.labels || {} );
 			dispatcher.setValidationErrors( errors );
 		}
 	}
 
-	function focusSelector() {
-		if ( ! modalOpen || ! root || ! document.activeElement || ! root.contains( document.activeElement ) ) {
-			return '';
+	function submitBlocked() {
+		return ! submitSuspended && !! root && root.isConnected !== false && ( refreshNeeded || ( state.required && ! state.ready ) );
+	}
+
+	function restoreSubmitButtons() {
+		submitButtons.forEach( function ( record ) {
+			var button = record.button;
+			if ( record.changedAria && button.getAttribute( 'aria-disabled' ) === 'true' ) {
+				if ( record.aria === null ) { button.removeAttribute( 'aria-disabled' ); }
+				else { button.setAttribute( 'aria-disabled', record.aria ); }
+			}
+			if ( record.addedClass ) { button.classList.remove( 'yobm-verification-submit-disabled' ); }
+		} );
+		submitButtons = [];
+	}
+
+	function syncSubmitAvailability() {
+		var blocked = submitBlocked();
+		var blocks = root && root.dataset.yobmContext === 'blocks';
+		var dispatcher = blocks && window.wp && window.wp.data ? window.wp.data.dispatch( 'wc/store/checkout' ) : null;
+		var nativeDisable = dispatcher && typeof dispatcher.disableCheckoutFor === 'function' && ! blocksSubmitUnavailable;
+		if ( releaseBlocksSubmit && ( ! blocked || ! nativeDisable ) ) {
+			var release = releaseBlocksSubmit;
+			releaseBlocksSubmit = null;
+			release();
 		}
-		var selectors = [ '.yobm-verification-code', '.yobm-verification-verify', '.yobm-verification-resend', '.yobm-verification-close' ];
-		for ( var index = 0; index < selectors.length; index++ ) {
-			if ( document.activeElement.matches( selectors[ index ] ) ) {
-				return selectors[ index ];
+
+		if ( ! blocked ) {
+			restoreSubmitButtons();
+			return;
+		}
+		// ARIA presentation also covers native button replacement; never use DOM as verification authority.
+		var button = document.querySelector( blocks ? '.wc-block-components-checkout-place-order-button' : '#place_order' );
+		if ( submitButtons.length && submitButtons[0].button !== button ) { restoreSubmitButtons(); }
+		if ( button ) {
+			if ( ! submitButtons.length ) {
+				var aria = button.getAttribute( 'aria-disabled' );
+				submitButtons.push( { button: button, aria: aria, changedAria: aria !== 'true', addedClass: ! button.classList.contains( 'yobm-verification-submit-disabled' ) } );
+			}
+			// A Woo render may have replaced its temporary ARIA state since our last pass.
+			if ( button.getAttribute( 'aria-disabled' ) !== 'true' ) {
+				submitButtons[0].aria = button.getAttribute( 'aria-disabled' );
+				submitButtons[0].changedAria = true;
+			}
+			button.setAttribute( 'aria-disabled', 'true' );
+			button.classList.add( 'yobm-verification-submit-disabled' );
+		}
+		// Capture presentation ownership before Woo's native action changes its button.
+		if ( blocked && nativeDisable && ! releaseBlocksSubmit ) {
+			var finish;
+			var pending = new Promise( function ( resolve ) { finish = resolve; } );
+			releaseBlocksSubmit = finish;
+			try {
+				Promise.resolve( dispatcher.disableCheckoutFor( function () { return pending; } ) ).catch( function () {
+					blocksSubmitUnavailable = true;
+					syncSubmitAvailability();
+				} );
+			} catch ( error ) {
+				blocksSubmitUnavailable = true;
+				syncSubmitAvailability();
+				return;
 			}
 		}
+	}
+
+	function bindSubmitAvailability() {
+		if ( submitLifecycleBound ) { return; }
+		submitLifecycleBound = true;
+		function preventSubmitActivation( event ) {
+			if ( event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ' ) { return; }
+			var target = event.target && event.target.closest ? event.target.closest( '#place_order, .wc-block-components-checkout-place-order-button' ) : null;
+			if ( ! target ) { return; }
+			if ( observeContext() ) { render(); }
+			if ( submitBlocked() ) {
+				syncSubmitAvailability();
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			}
+		}
+		document.addEventListener( 'click', preventSubmitActivation, true );
+		document.addEventListener( 'keydown', preventSubmitActivation, true );
+		if ( window.wp && window.wp.data && typeof window.wp.data.subscribe === 'function' && window.requestAnimationFrame ) {
+			window.wp.data.subscribe( function () {
+				if ( submitFrame !== null ) { return; }
+				// One frame per store change, for React button replacement; no polling.
+				submitFrame = window.requestAnimationFrame( function () { submitFrame = null; syncSubmitAvailability(); } );
+			} );
+		}
+		if ( window.addEventListener ) {
+			window.addEventListener( 'pagehide', function () { submitSuspended = true; syncSubmitAvailability(); } );
+			window.addEventListener( 'pageshow', function ( event ) {
+				if ( event.persisted ) {
+					submitSuspended = false;
+					request( 'status', '' ).catch( function () {} );
+				}
+			} );
+		}
+	}
+
+	function draftKey() {
+		var channel = activeChannel();
+		return channel && ! state.ready && channel.challenge_id
+			? JSON.stringify( [ channel.id, channel.state_scope || channel.identity_token || '', channel.challenge_id, Number( channel.generation || 0 ) ] ) : '';
+	}
+
+	function focusSelector() {
+		if ( ! root || ! document.activeElement || ! root.contains( document.activeElement ) ) { return ''; }
+		var selectors = [ '.yobm-verification-code', '.yobm-verification-verify', '.yobm-verification-resend', '.yobm-verification-close' ];
+		for ( var index = 0; index < selectors.length; index++ ) {
+			if ( document.activeElement.matches( selectors[ index ] ) ) { return selectors[ index ]; }
+		}
 		return '';
+	}
+
+	function captureDraft() {
+		var key = draftKey();
+		var input = root && root.querySelector( '.yobm-verification-code' );
+		if ( ! key || ! input || refreshNeeded || renderedDraftKey !== key ) { return; }
+		var focus = renderedBusy ? '' : focusSelector();
+		codeDraft = { key: key, value: input.value || '', focus: focus || ( codeDraft && codeDraft.key === key ? codeDraft.focus : '' ) };
+	}
+
+	function restoreDraft( previousFocus ) {
+		if ( refreshNeeded || ! codeDraft || codeDraft.key !== draftKey() ) { return; }
+		var input = root.querySelector( '.yobm-verification-code' );
+		if ( input ) { input.value = codeDraft.value; }
+		var selector = previousFocus || codeDraft.focus;
+		var target = selector && root.querySelector( selector );
+		if ( target && ! target.disabled && ( config.mode !== 'popup_modal' || modalOpen ) ) { target.focus(); }
 	}
 
 	function restoreOpenerFocus() {
@@ -298,16 +456,16 @@
 		if ( ! root ) {
 			return;
 		}
-		var remaining = view.resendRemaining( state );
+		var remaining = refreshNeeded ? 0 : view.resendRemaining( state );
 		var button = root.querySelector( '.yobm-verification-resend' );
 		var status = root.querySelector( '.yobm-verification-resend-status' );
 		if ( button ) {
-			button.disabled = mutationBusy() || remaining > 0;
+			button.disabled = authorityBusy() || ( ! refreshNeeded && remaining > 0 );
 		}
 		if ( status ) {
 			status.hidden = remaining <= 0;
 			status.textContent = remaining > 0
-				? String( config.labels.resendIn || 'Resend available in %d seconds.' ).replace( '%d', remaining )
+				? String( config.labels.resendIn || 'Resend in %ds.' ).replace( '%d', remaining )
 				: '';
 		}
 	}
@@ -315,7 +473,7 @@
 	function scheduleCooldownTick() {
 		window.clearTimeout( cooldownTimer );
 		cooldownTimer = null;
-		if ( view.resendRemaining( state ) <= 0 ) {
+		if ( refreshNeeded || view.resendRemaining( state ) <= 0 ) {
 			return;
 		}
 		cooldownTimer = window.setTimeout( function () {
@@ -328,26 +486,38 @@
 		if ( ! root ) {
 			return;
 		}
-		var previousFocus = focusSelector();
+		observeContext();
+		var previousFocus = ! renderedBusy && renderedDraftKey && renderedDraftKey === draftKey() ? focusSelector() : '';
+		captureDraft();
+		var projected = state;
+		if ( refreshNeeded ) {
+			projected = Object.assign( {}, state, { ready: false, channels: ( state.channels || [] ).map( function ( channel ) {
+				return Object.assign( {}, channel, { masked_destination: '', resend_available_at: 0 } );
+			} ) } );
+		}
 		var message = presentationMessage;
 		var messageClass = presentationMessageType === 'error' ? ' yobm-is-error' : '';
+		renderedBusy = authorityBusy();
 		root.innerHTML = view.render(
-			state,
+			projected,
 			config.mode,
 			config.labels,
-			mutationBusy(),
+			renderedBusy,
 			message,
 			messageClass !== '',
 			undefined,
 			root.dataset.yobmContext || 'classic',
-			root.dataset.yobmHost || 'classic'
+			root.dataset.yobmHost || 'classic',
+			refreshNeeded
 		);
+		renderedDraftKey = refreshNeeded ? '' : draftKey();
 		modal = root.querySelector( '.yobm-verification-dialog' );
 		syncModalState( previousFocus );
+		restoreDraft( previousFocus );
 		updateCooldownPresentation();
 		scheduleCooldownTick();
 		updateValidationStore();
-		maybeIssueActive();
+		syncSubmitAvailability();
 	}
 
 	function openModal( trigger ) {
@@ -404,26 +574,50 @@
 			closeModal();
 			return;
 		}
-		if ( ! channel || mutationBusy() ) {
+		if ( authorityBusy() || resendIntent ) {
 			return;
 		}
-		if ( event.target.closest( '.yobm-verification-verify' ) ) {
+		if ( event.target.closest( '.yobm-verification-verify' ) && channel && ! refreshNeeded ) {
 			var input = root.querySelector( '.yobm-verification-code' );
-			request( 'verify', channel.id, input ? input.value : '' ).then( maybeIssueActive ).catch( function () {} );
+			request( 'verify', channel.id, input ? input.value : '' ).catch( function () {} );
 		} else if ( event.target.closest( '.yobm-verification-resend' ) ) {
-			if ( view.resendRemaining( state ) > 0 ) {
-				return;
-			}
-			request( 'resend', channel.id ).catch( function () {} );
+			if ( ! refreshNeeded && channel && channel.challenge_id && view.resendRemaining( state ) > 0 ) { return; }
+			var intentScope = ! refreshNeeded && channel ? channel.state_scope || '' : '';
+			var intentChallenge = ! refreshNeeded && channel ? channel.challenge_id || '' : '';
+			var replacementIntent = ! refreshNeeded && channel && !! channel.challenge_id;
+			var intentContext = JSON.stringify( checkoutContext() );
+			var intentChannel = channel ? channel.id : '';
+			var previousStatus = acceptedStatus;
+			resendIntent = true;
+			request( 'status', '' ).then( function () {
+				var current = activeChannel();
+				if ( acceptedStatus <= previousStatus || refreshNeeded || intentContext !== JSON.stringify( checkoutContext() ) ||
+					! current || ( intentChannel && current.id !== intentChannel ) || ( intentScope && current.state_scope !== intentScope ) ||
+					( intentChallenge && current.challenge_id && current.challenge_id !== intentChallenge ) || current.locked || ( replacementIntent && view.resendRemaining( state ) > 0 ) ) { return; }
+				// Pending/uncertain dispatch keeps the server's normal resend/lease semantics.
+				var operation = replacementIntent && current.challenge_id ? 'resend' : 'issue';
+				return request( operation, current.id );
+			} ).catch( function () {} ).finally( function () {
+				resendIntent = false;
+				render();
+			} );
 		}
 	}
 
-	function scheduleRefresh() {
-		window.clearTimeout( refreshTimer );
+	function queueRefresh() {
+		if ( ! refreshQueued || refreshTimer !== null || mutationBusy() || statusPending ) { return; }
 		refreshTimer = window.setTimeout( function () {
-			issueKey = '';
+			refreshTimer = null;
+			if ( mutationBusy() ) { return; }
 			request( 'status', '' ).catch( function () {} );
 		}, 250 );
+	}
+
+	function scheduleRefresh() {
+		captureDraft();
+		refreshNeeded = true;
+		refreshQueued = true;
+		queueRefresh();
 	}
 
 	function bindRoot( candidate ) {
@@ -439,6 +633,7 @@
 			return;
 		}
 		if ( root && root !== candidate ) {
+			captureDraft();
 			root.hidden = true;
 			root.inert = true;
 			root.setAttribute( 'aria-hidden', 'true' );
@@ -450,6 +645,7 @@
 			fallbackRoot.setAttribute( 'aria-hidden', 'true' );
 			fallbackRoot.innerHTML = '';
 		}
+		if ( root !== candidate ) { renderedDraftKey = ''; }
 		root = candidate;
 		root.hidden = false;
 		root.inert = false;
@@ -503,6 +699,7 @@
 		if ( ! candidate ) {
 			return;
 		}
+		bindSubmitAvailability();
 		if ( candidate.dataset.yobmHost === 'native' ) {
 			if ( ! nativeHosts.some( function ( record ) { return record.element === candidate; } ) ) {
 				nativeHosts.push( { element: candidate, sequence: ++hostSequence } );
@@ -519,8 +716,10 @@
 			fallbackRoot = null;
 		}
 		if ( candidate === root ) {
+			captureDraft();
 			fallbackRoot = fallbackRoot && fallbackRoot.isConnected !== false ? fallbackRoot : findFallbackRoot();
 			root = null;
+			syncSubmitAvailability();
 			var elected = electHost();
 			if ( elected && elected !== candidate ) {
 				activateRoot( elected );
@@ -542,6 +741,7 @@
 		if ( ! fallbackRoot && ! connectedNativeHosts().length ) {
 			return;
 		}
+		bindSubmitAvailability();
 		activateRoot( electHost() );
 		document.addEventListener( 'keydown', function ( event ) {
 			if ( event.key === 'Escape' && modal && ! modal.hidden ) {
@@ -550,21 +750,27 @@
 				trapFocus( event );
 			}
 		} );
+		document.addEventListener( 'input', function ( event ) {
+			if ( root && root.contains( event.target ) ) { captureDraft(); }
+		} );
+		document.addEventListener( 'focusin', function ( event ) {
+			if ( codeDraft && root && ! root.contains( event.target ) ) { codeDraft.focus = ''; }
+		} );
 		document.addEventListener( 'change', function ( event ) {
 			if ( event.target.matches( '[name^="billing_"], [name^="shipping_"], #email, #phone, [id^="billing-"], [id^="shipping-"]' ) ) {
-				scheduleRefresh();
+				if ( observeContext() ) { render(); }
 			}
 		} );
 		if ( $ ) {
 			$( document.body ).on( 'updated_checkout', function () {
+				observeContext();
+				if ( ! refreshNeeded && ! authorityBusy() ) { scheduleRefresh(); }
 				refreshHost();
-				scheduleRefresh();
 			} );
 			$( 'form.checkout' ).on( 'checkout_place_order', function () {
-				if ( ! state.ready ) {
-					if ( config.mode === 'popup_modal' ) {
-						openModal( document.querySelector( '#place_order' ) );
-					}
+				observeContext();
+				if ( submitBlocked() ) {
+					render();
 					return false;
 				}
 				// Woo's triggerHandler uses the last defined return value. Preserve another gate's false.

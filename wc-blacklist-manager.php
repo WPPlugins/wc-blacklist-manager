@@ -3,7 +3,7 @@
  * Plugin Name: Blacklist Manager
  * Plugin URI: https://wordpress.org/plugins/wc-blacklist-manager
  * Description: An anti-fraud and spam prevention plugin for WooCommerce and WordPress forms.
- * Version: 2.4.0
+ * Version: 2.4.1
  * Author: YoOhw.com
  * Author URI: https://yoohw.com
  * License: GPL v2 or later
@@ -52,6 +52,7 @@ class WC_Blacklist_Manager {
 		include_once plugin_dir_path(__FILE__) . 'inc/backend/checkout-validation-context.php';
 		include_once plugin_dir_path(__FILE__) . 'inc/backend/checkout-verification.php';
 		include_once plugin_dir_path(__FILE__) . 'inc/cores/schema-readiness.php';
+		include_once plugin_dir_path(__FILE__) . 'inc/cores/inbox.php';
 		include_once plugin_dir_path(__FILE__) . 'inc/cores/phone-verification-boundary.php';
 		include_once plugin_dir_path(__FILE__) . 'inc/cores/database.php';
 		include_once plugin_dir_path(__FILE__) . 'inc/cores/notices.php';

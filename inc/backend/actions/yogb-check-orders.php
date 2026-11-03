@@ -373,9 +373,8 @@ final class YOGB_BM_Check_Orders {
 			$order->delete_meta_data( self::META_CHECK_NEXT_RETRY_AT );
 			$order->delete_meta_data( self::META_CHECK_LAST_ERROR );
 
-			$tier_safe = $tier ?: 'free';
-
-			YOGB_BM_Check::mark_monthly_limit_reached( $tier_safe, 0, 'order_skip' );
+			// Check::check_order already recorded the actual local/server denial.
+			// Do not replace that policy evidence with a fabricated local ceiling.
 
 			$order->save();
 

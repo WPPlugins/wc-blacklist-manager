@@ -30,6 +30,7 @@ final class WC_Blacklist_Manager_Opportunity_Engine {
 	 * Collection and resolution perform no writes.
 	 */
 	public static function prime() {
+		if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) && WC_Blacklist_Manager_Inbox::screen() ) { return; }
 		if ( self::$primed ) {
 			return;
 		}
@@ -207,7 +208,21 @@ final class WC_Blacklist_Manager_Opportunity_Engine {
 
 		$context['tier']          = $tier;
 		$context['transient_key'] = $transient_key;
-		$context['source_active'] = ! empty( self::get_transient_read_only( $transient_key ) );
+		$marker = self::get_transient_read_only( $transient_key );
+		$obsolete = is_array( $marker ) && 'server' !== ( $marker['source'] ?? '' ) && class_exists( 'YOGB_BM_Check' )
+			&& isset( $marker['limit'], $marker['used'] ) && $marker['limit'] < YOGB_BM_Check::get_monthly_limit_for_tier( $tier )
+			&& $marker['used'] < YOGB_BM_Check::get_monthly_limit_for_tier( $tier );
+		// A later verified positive allowance supersedes an earlier server denial.
+		// A fresh old/custom-server denial still wins over an older snapshot.
+		if ( is_array( $marker ) && 'server' === ( $marker['source'] ?? '' ) && is_admin() && current_user_can( 'manage_options' )
+			&& class_exists( 'YOGB_BM_Usage' ) && class_exists( 'WC_Blacklist_Manager_Inbox_Read' ) ) {
+			try {
+				$s = YOGB_BM_Usage::read( new WC_Blacklist_Manager_Inbox_Read(), WC_Blacklist_Manager_Inbox_Read::table(), time() );
+				$obsolete = $s && ! $s['closed'] && ( $s['tier'] ?? '' ) === $tier && 'finite' === $s['usage']['mode']
+					&& $s['usage']['remaining'] > 0 && isset( $marker['ts'] ) && $s['usage']['observed_at'] > $marker['ts'];
+			} catch ( Throwable $e ) { /* Unavailable evidence cannot dismiss a denial. */ }
+		}
+		$context['source_active'] = ! empty( $marker ) && ! $obsolete;
 
 		return $context;
 	}

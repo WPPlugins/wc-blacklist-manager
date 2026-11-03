@@ -33,7 +33,9 @@ final class WC_Blacklist_Manager_Phone_Verification_Boundary {
 			return (string) $provider;
 		}
 
-		update_option( 'wc_blacklist_phone_verification_enabled', '0', false );
+		$was_enabled = '1' === (string) get_option( 'wc_blacklist_phone_verification_enabled', '0' );
+		$changed = update_option( 'wc_blacklist_phone_verification_enabled', '0', false );
+		if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) ) { WC_Blacklist_Manager_Inbox::capture( 'phone_migration', $was_enabled, $changed ); }
 		return '';
 	}
 
@@ -59,7 +61,11 @@ final class WC_Blacklist_Manager_Phone_Verification_Boundary {
 			}
 
 			update_option( 'yoohw_sms_service', '', false );
-			update_option( 'wc_blacklist_phone_verification_enabled', '0', false );
+			$changed = update_option( 'wc_blacklist_phone_verification_enabled', '0', false );
+			if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) ) {
+				WC_Blacklist_Manager_Inbox::capture( 'phone_migration', $enabled, $changed );
+				if ( $notice_needed ) { WC_Blacklist_Manager_Inbox::capture( 'phone_migration', false, false, true ); }
+			}
 		}
 
 		delete_option( 'yoohw_phone_verification_sms_key' );
@@ -133,11 +139,17 @@ final class WC_Blacklist_Manager_Phone_Verification_Boundary {
 	}
 
 	public static function maybe_render_migration_notice() {
+		if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) ) {
+			if ( WC_Blacklist_Manager_Inbox::screen() ) { return; }
+			try {
+				if ( empty( WC_Blacklist_Manager_Inbox::pending()['phone_migration'] ) || WC_Blacklist_Manager_Inbox::restored( 'phone_migration' ) ) { return; }
+			} catch ( Throwable $e ) { /* Preserve the legacy positive warning when optional storage is unavailable. */ }
+		}
 		if ( ! current_user_can( 'manage_options' ) || '1' !== (string) get_option( self::NOTICE_OPTION, '0' ) ) {
 			return;
 		}
 
-		delete_option( self::NOTICE_OPTION );
+		if ( ! class_exists( 'WC_Blacklist_Manager_Inbox', false ) ) { delete_option( self::NOTICE_OPTION ); }
 
 		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'Phone verification was disabled because Yo Credits or an unsupported SMS provider was configured. Activate Blacklist Manager Premium, then select and configure Twilio or TextMagic before enabling phone verification again.', 'wc-blacklist-manager' ) . '</p></div>';
 	}

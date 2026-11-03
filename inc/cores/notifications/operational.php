@@ -3,6 +3,18 @@
 defined( 'ABSPATH' ) || exit;
 
 final class WC_Blacklist_Notification_Operational {
+	/** Pure bounded Inbox facts; never enters the delivery workflow. */
+	public static function inbox_state( $row, $now = 0 ) {
+		if ( ! $row || ! is_string( $row[0] ) || ! in_array( $row[1], array( 'no', 'off', 'auto-off' ), true ) ) { return null; }
+		$s = json_decode( $row[0], true, 8 );
+		return self::valid( $s, $now ) ? $s : null;
+	}
+	/** Pending work must still match current bound registrar evidence. */
+	public static function inbox_overdue( $s, $db, $table, $now ) {
+		if ( ! self::valid( $s, $now ) || 'pending' !== $s['phase'] || $s['at'] >= $now - 900 || $s['expires'] <= $now ) { return false; }
+		$o = YOGB_BM_Registrar::notification_observation( $db, $table, $now );
+		return $s['source'] === $o['generation'] && ( 'restored' === $s['direction'] ? 'healthy' === $o['category'] : $s['reason'] === $o['category'] );
+	}
 	const OPTION = 'wc_blacklist_notification_operational_v1';
 	const TOGGLE = 'wc_blacklist_email_global_connection';
 	const ATTENTION = 'premium.global.connection_attention';

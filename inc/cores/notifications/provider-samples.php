@@ -3,6 +3,12 @@
 defined( 'ABSPATH' ) || exit;
 
 final class WC_Blacklist_Notification_Provider_Samples {
+	/** Pure bounded Inbox facts; never enters the delivery workflow. */
+	public static function inbox_state( $row, $now = 0 ) {
+		if ( ! $row || ! is_string( $row[0] ) || ! in_array( $row[1], array( 'no', 'off', 'auto-off' ), true ) ) { return null; }
+		$s = json_decode( $row[0], true, 8 );
+		return self::valid( $s ) ? $s : null;
+	}
 	const OPTION = 'wc_blacklist_notification_samples_v1';
 	const GATE = 'wc_blacklist_notification_sample_gates_v1';
 	const WINDOW = 900;

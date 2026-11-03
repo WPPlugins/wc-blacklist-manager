@@ -49,6 +49,7 @@ class WC_Blacklist_Manager_Alert {
 	}
 
 	public function display_notices() {
+		if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) && WC_Blacklist_Manager_Inbox::screen() ) { return; }
 		if ( $this->is_dashboard_surface() ) {
 			return;
 		}
@@ -100,6 +101,15 @@ class WC_Blacklist_Manager_Alert {
 			'priority' => 300,
 			'sort'     => 0,
 		);
+	}
+
+	/** Pure Inbox source: preserves detector and preference gates, no Premium getter. */
+	public static function inbox_projection() {
+		$i = self::$opportunity_instance;
+		if ( ! $i instanceof self || ! ( class_exists( 'WooCommerce' ) || function_exists( 'WC' ) )
+			|| ! current_user_can( 'manage_options' ) || ( function_exists( 'wp_get_environment_type' ) && 'production' !== wp_get_environment_type() )
+			|| $i->current_user_is_snoozed() ) { return array(); }
+		return $i->get_security_view_model( false );
 	}
 
 	private function get_security_view_model( bool $persist ) {
@@ -295,6 +305,7 @@ class WC_Blacklist_Manager_Alert {
 	}
 
 	public function conditionally_enqueue_inline_scripts( $hook ) {
+		if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) && WC_Blacklist_Manager_Inbox::screen() ) { return; }
 		unset( $hook );
 		if ( ! $this->base_notice_gates_pass() || $this->current_user_is_snoozed() || empty( $this->get_security_view_model( true ) ) ) {
 			return;

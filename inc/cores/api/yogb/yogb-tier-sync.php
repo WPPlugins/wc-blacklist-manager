@@ -196,7 +196,8 @@ final class YOGB_BM_Tier_Sync {
 				&& ! in_array( $result['status'] ?? '', [ 'stale_version_ignored', 'duplicate_ignored' ], true );
 			$current['failures'] = $ok ? 0 : min( 8, $r['failures'] + 1 );
 			$delay = $ok ? 300 : self::retry_delay( $current['failures'], (int) ( $result['retry_after'] ?? 0 ) );
-			$current['due'] = max( $r['due'], $now + $delay );
+			// Failed attempts retain their full bounded delay after HTTP and guard work.
+			$current['due'] = max( $r['due'], ( $ok ? $now : time() ) + $delay );
 			// Retire only this attempt. New arrivals and webhook acknowledgments own
 			// their own bits; failed/crashed work is retried only while still active.
 			if ( ! $ok ) $current['pending'] |= $current['active'];
@@ -224,6 +225,16 @@ final class YOGB_BM_Tier_Sync {
 		if ( ! preg_match( '/^[A-Za-z]{3}, [0-9]{2} [A-Za-z]{3} [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} GMT$/D', $value ) ) return 0;
 		$at = strtotime( $value );
 		return false === $at || $at <= time() ? 0 : (int) min( self::REPAIR_INTERVAL, $at - time() );
+	}
+
+	/** Informational only: fixed source classes and bounded public ASCII tokens. */
+	private static function user_agent( string $source ) : string {
+		$version = defined( 'WC_BLACKLIST_MANAGER_VERSION' ) ? (string) WC_BLACKLIST_MANAGER_VERSION : 'dev';
+		if ( ! preg_match( '/^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/D', $version ) ) $version = 'dev';
+		$host = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		if ( ! is_string( $host ) || strlen( $host ) > 253 || ! preg_match( '/^[A-Za-z0-9][A-Za-z0-9.-]*$/D', $host ) ) $host = 'unknown';
+		if ( ! in_array( $source, [ 'background', 'immediate', 'auth_recovery' ], true ) ) $source = 'immediate';
+		return 'YOGB-BM-Client/' . $version . '; site=' . strtolower( $host ) . '; source=' . $source;
 	}
 
 	private static function perform_pull( string $source, bool $surface = false ) : array {
@@ -275,6 +286,7 @@ final class YOGB_BM_Tier_Sync {
 		$allow_unsafe_local = (bool) apply_filters( 'yogb_bm_allow_unsafe_local_url', $local_default, $url, $rest_route . '/client/tier' );
 		$args = [
 			'timeout' => 15,
+			'user-agent' => self::user_agent( $source ),
 			'headers' => [
 				'X-API-Key'           => $api_key,
 				'X-Request-Timestamp' => $ts,
@@ -290,11 +302,13 @@ final class YOGB_BM_Tier_Sync {
 		}
 		if ( ! self::owner_current() ) return [ 'ok' => false, 'status' => 'refresh_owner_lost', 'availability' => true ];
 		$res = $allow_unsafe_local ? wp_remote_get( $url, $args ) : wp_safe_remote_get( $url, $args );
+		// Transport metadata may delay availability retries, never authorize application.
+		$retry_after = is_wp_error( $res ) ? 0 : self::retry_after( wp_remote_retrieve_header( $res, 'retry-after' ) );
 		if ( class_exists( 'YOGB_BM_Registrar' ) && ( ! YOGB_BM_Registrar::credential_snapshot_is_current( $credential_snapshot ) || ( $recovery_source && ! YOGB_BM_Registrar::auth_recovery_lock_is_current() ) ) ) {
 			return [ 'ok' => false, 'status' => $recovery_source ? 'recovery_lock_lost' : 'credential_epoch_changed' ];
 		}
   if ( ! self::owner_current() ) return [ 'ok' => false, 'status' => 'refresh_owner_lost', 'availability' => true ];
-  $guarded = YOGB_BM_Reconnect_Guard::run( $credential_snapshot, static function() use ( $res, $credential_snapshot, $credential_fingerprint, $secret, $source, $surface, $recovery_source ) {
+  $guarded = YOGB_BM_Reconnect_Guard::run( $credential_snapshot, static function() use ( $res, $credential_snapshot, $credential_fingerprint, $secret, $source, $surface, $recovery_source, $retry_after ) {
 
 		if ( ! self::owner_current() ) return [ 'ok' => false, 'status' => 'refresh_owner_lost', 'availability' => true ];
 		if ( is_wp_error( $res ) ) {
@@ -309,7 +323,7 @@ final class YOGB_BM_Tier_Sync {
 			if ( 0 === $http_code || in_array( $http_code, [ 408, 425, 429 ], true ) || $http_code >= 500 ) {
 				do_action( 'yogb_bm_control_sync_event', 'pull_failed', [ 'source' => $source, 'state' => 'availability' ] );
 				return [ 'ok' => false, 'status' => 'availability', 'availability' => true, 'code' => $http_code,
-					'retry_after' => self::retry_after( wp_remote_retrieve_header( $res, 'retry-after' ) ) ];
+					'retry_after' => $retry_after ];
 			}
 			$error_body = json_decode( $body_raw, true );
 			$error_code = is_array( $error_body ) ? sanitize_key( (string) ( $error_body['error'] ?? '' ) ) : '';
@@ -368,7 +382,7 @@ final class YOGB_BM_Tier_Sync {
 			$error = sanitize_key( (string) ( $result['error'] ?? '' ) );
 			if ( in_array( $error, [ 'control_apply_busy', 'control_apply_storage_failed' ], true ) ) {
 				do_action( 'yogb_bm_control_sync_event', 'pull_deferred', [ 'source' => $source, 'state' => $error ] );
-				return $result + [ 'availability' => true ];
+				return $result + [ 'availability' => true, 'retry_after' => $retry_after ];
 			}
 			if ( class_exists( 'YOGB_BM_Registrar' ) ) YOGB_BM_Registrar::mark_connection_error( sanitize_key( (string) ( $result['error'] ?? 'invalid_tier_payload' ) ), 'tier_pull' );
 			do_action( 'yogb_bm_control_sync_event', 'pull_failed', [ 'source' => $source, 'state' => 'payload' ] );
@@ -385,7 +399,7 @@ final class YOGB_BM_Tier_Sync {
   if ( in_array( $guarded['error'] ?? '', [ 'reconnect_busy', 'reconnect_storage_unavailable' ], true ) ) {
    $error = 'reconnect_busy' === $guarded['error'] ? 'control_apply_busy' : 'control_apply_storage_failed';
    do_action( 'yogb_bm_control_sync_event', 'pull_deferred', [ 'source' => $source, 'state' => $error ] );
-   return [ 'ok' => false, 'error' => $error, 'code' => 503, 'repair_required' => true, 'availability' => true ];
+   return [ 'ok' => false, 'error' => $error, 'code' => 503, 'repair_required' => true, 'availability' => true, 'retry_after' => $retry_after ];
   }
   return $guarded;
 }

@@ -53,11 +53,12 @@
 	min-inline-size: 0;
 }
 
+.yobm-verification-submit-notice,
 .yobm-verification-progress,
 .yobm-verification-destination,
 .yobm-verification-complete,
 .yobm-verification-locked,
-.yobm-verification-resend-status,
+.yobm-verification-hint,
 .yobm-verification-live {
 	margin-block: 0;
 	overflow-wrap: anywhere;
@@ -68,7 +69,7 @@
 }
 
 .yobm-verification-destination,
-.yobm-verification-resend-status {
+.yobm-verification-hint {
 	color: var(--yobm-verification-muted);
 }
 
@@ -163,6 +164,17 @@
 .yobm-verification-close:focus-visible {
 	outline: 2px solid var(--yobm-verification-focus);
 	outline-offset: 2px;
+}
+
+.yobm-verification-live.yobm-is-request-accepted {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .yobm-verification-live.yobm-is-error {
@@ -272,4 +284,13 @@ body.yobm-verification-modal-open {
 	.yobm-verification-open {
 		forced-color-adjust: auto;
 	}
+}
+
+.yobm-verification-submit-notice {
+	margin-block-end: var(--yobm-verification-gap);
+}
+
+.yobm-verification-submit-disabled[aria-disabled="true"] {
+	opacity: .6;
+	cursor: not-allowed;
 }

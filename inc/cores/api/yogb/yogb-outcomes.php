@@ -70,6 +70,26 @@ final class YOGB_BM_Outcomes {
 		return self::supports_capability( self::OUTCOME_V2_CAPABILITY );
 	}
 
+	/** The additive allow+safe contract requires the fresh signed capability lease. */
+	public static function supports_safe_after_allow() : bool {
+		if ( ! class_exists( 'YOGB_BM_Report_V2' ) ) {
+			return false;
+		}
+		$state = YOGB_BM_Report_V2::capability_state();
+		return ! empty( $state['fresh'] )
+			&& in_array( self::OUTCOME_V2_CAPABILITY, $state['capabilities'], true )
+			&& in_array( 'decision_outcomes_v2_safe_after_allow', $state['capabilities'], true );
+	}
+
+	/** Validate before truncation; strlen measures the normalized UTF-8 wire bytes. */
+	public static function safe_after_allow_reference( $reference ) : string {
+		if ( ! is_string( $reference ) || wp_check_invalid_utf8( $reference ) !== $reference ) {
+			return '';
+		}
+		$reference = trim( sanitize_text_field( $reference ) );
+		return strlen( $reference ) >= 1 && strlen( $reference ) <= 128 ? $reference : '';
+	}
+
 	public static function mark_system_status_change( int $order_id, string $status ) : void {
 		if ( $order_id > 0 ) {
 			self::$system_status_changes[ $order_id ] = sanitize_key( $status );
@@ -301,7 +321,7 @@ final class YOGB_BM_Outcomes {
 		string $review_status,
 		string $evidence_type,
 		string $reason_code,
-		string $evidence_reference,
+		$evidence_reference,
 		string $event_uuid,
 		string $occurred_at,
 		int $revision,
@@ -313,6 +333,16 @@ final class YOGB_BM_Outcomes {
 		$ref = (string) $order->get_meta( self::META_REF, true );
 		if ( ! preg_match( '/^gbl_dec_[a-f0-9]{32}$/', $ref ) || ! wp_is_uuid( $event_uuid, 4 ) ) {
 			return 0;
+		}
+
+		$context = YOGB_BM_Decision_Actions::current_decision_context( $order );
+		if ( 'allow' === sanitize_key( (string) $order->get_meta( YOGB_BM_Check_Orders::META_DECISION, true ) ) && 'safe' === sanitize_key( $conclusion ) ) {
+			$evidence_reference = self::safe_after_allow_reference( $evidence_reference );
+			if ( ! self::supports_safe_after_allow() || $ref !== ( $context['decision_ref'] ?? '' )
+				|| 'resolved' !== $review_status || '' === $evidence_reference
+				|| ! isset( YOGB_BM_Decision_Actions::evidence_labels( 'safe' )[ $evidence_type ] ) ) {
+				return 0;
+			}
 		}
 
 		$payload = [
@@ -329,7 +359,7 @@ final class YOGB_BM_Outcomes {
 				'revision'      => max( 1, $revision ),
 			],
 		];
-		$evidence_reference = substr( trim( sanitize_text_field( $evidence_reference ) ), 0, 128 );
+		$evidence_reference = substr( trim( sanitize_text_field( (string) $evidence_reference ) ), 0, 128 );
 		if ( '' !== $evidence_reference ) {
 			$payload['evidence_reference'] = $evidence_reference;
 		}

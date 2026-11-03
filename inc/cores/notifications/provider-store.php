@@ -10,6 +10,15 @@ final class WC_Blacklist_Notification_Provider_Store {
 	private $lock;
 	private $deadline;
 
+	/** Read-only prerequisite facts, not a lock/transaction/delivery preflight. */
+	public static function inbox_supported() {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || get_class( $wpdb ) !== 'wpdb' || ! $wpdb->dbh instanceof mysqli
+			|| ( defined( 'WP_CONTENT_DIR' ) && file_exists( WP_CONTENT_DIR . '/db.php' ) ) ) { return false; }
+		$row = $wpdb->get_row( $wpdb->prepare( 'SHOW TABLE STATUS WHERE Name=%s', $wpdb->options ), ARRAY_A );
+		return ! $wpdb->last_error && is_array( $row ) && 'InnoDB' === ( $row['Engine'] ?? '' );
+	}
+
 	public static function run( $callback ) {
 		global $wpdb;
 		if ( self::$busy ) { return array( 'status' => 'state_unavailable' ); }

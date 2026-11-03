@@ -727,6 +727,55 @@ final class YOGB_BM_Report {
 
 	// ---- HTTP (signed) -----------------------------------------------------
 
+	/** Bounded single-value Retry-After; HTTP dates are always interpreted in UTC. */
+	private static function parse_retry_after( $value, int $observed_at ) : int {
+		if ( ! is_string( $value ) || strlen( $value ) > 128 ) {
+			return 0;
+		}
+		$value = trim( $value, " \t" );
+		if ( preg_match( '/^[0-9]+$/D', $value ) ) {
+			$digits = ltrim( $value, '0' );
+			// Saturate before casting, including on 32-bit PHP.
+			return strlen( $digits ) > 5 || ( 5 === strlen( $digits ) && strcmp( $digits, '86400' ) > 0 )
+				? 86400 : (int) $digits;
+		}
+
+		$utc = new DateTimeZone( 'UTC' );
+		$input = $value;
+		if ( preg_match( '/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), [0-9]{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} GMT$/D', $value ) ) {
+			$format = 'D, d M Y H:i:s \\G\\M\\T';
+		} elseif ( preg_match( '/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), [0-9]{2}-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-([0-9]{2}) [0-9]{2}:[0-9]{2}:[0-9]{2} GMT$/D', $value, $matches ) ) {
+			$year = (int) gmdate( 'Y', $observed_at );
+			$year = $year - $year % 100 + (int) $matches[3];
+			$input = preg_replace( '/-([0-9]{2}) /', '-' . $year . ' ', $value, 1 );
+			$format = 'l, d-M-Y H:i:s \\G\\M\\T';
+			$date = DateTimeImmutable::createFromFormat( '!' . $format, $input, $utc );
+			$limit = ( new DateTimeImmutable( '@' . $observed_at ) )->modify( '+50 years' );
+			if ( $date && $date > $limit ) {
+				// RFC 9110: a date over 50 years ahead denotes the preceding century.
+				$input = preg_replace( '/-[0-9]{4} /', '-' . ( $year - 100 ) . ' ', $input, 1 );
+			}
+		} elseif ( preg_match( '/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ( [1-9]|0[1-9]|[12][0-9]|3[01]) [0-9]{2}:[0-9]{2}:[0-9]{2} [0-9]{4}$/D', $value ) ) {
+			$format = 'D M d H:i:s Y';
+			$input = preg_replace( '/  ([1-9]) /', ' 0$1 ', $value, 1 );
+		} else {
+			return 0;
+		}
+		$date = DateTimeImmutable::createFromFormat( '!' . $format, $input, $utc );
+		$errors = DateTimeImmutable::getLastErrors();
+		if ( ! $date || ( is_array( $errors ) && ( $errors['warning_count'] || $errors['error_count'] ) ) || $date->format( $format ) !== $input ) {
+			return 0;
+		}
+		$observed = new DateTimeImmutable( '@' . $observed_at );
+		if ( $date <= $observed ) {
+			return 0;
+		}
+		if ( $date >= $observed->modify( '+86400 seconds' ) ) {
+			return 86400;
+		}
+		return $date->getTimestamp() - $observed_at;
+	}
+
 	/** POST JSON with HMAC headers to the server. */
 	public static function post_json_signed( string $route, array $payload, array $extra_headers = [], ?array $credential_context = null ) : array {
 		if ( ! class_exists( 'YOGB_BM_Registrar' ) && ! self::is_ready() ) {
@@ -875,6 +924,7 @@ final class YOGB_BM_Report {
 		}
 
 		$res = $allow_unsafe_local ? wp_remote_post( $url, $args ) : wp_safe_remote_post( $url, $args );
+		$response_observed_at = time();
 		if ( class_exists( 'YOGB_BM_Registrar' ) && ! YOGB_BM_Registrar::credential_snapshot_is_current( $credential_snapshot ) ) {
 			return [
 				'ok'         => false,
@@ -884,7 +934,7 @@ final class YOGB_BM_Report {
 			];
 		}
 
-  return YOGB_BM_Reconnect_Guard::run( $credential_snapshot, static function() use ( $res, $route, $credential_fingerprint ) {
+  return YOGB_BM_Reconnect_Guard::run( $credential_snapshot, static function() use ( $res, $route, $credential_fingerprint, $response_observed_at ) {
 
 		if ( is_wp_error( $res ) ) {
 			// Timeout / DNS / SSL / connection issues.
@@ -905,7 +955,7 @@ final class YOGB_BM_Report {
 		$error_code = is_array( $decoded ) && isset( $decoded['error'] )
 			? sanitize_key( (string) $decoded['error'] )
 			: '';
-		$retry_after = max( 0, (int) wp_remote_retrieve_header( $res, 'retry-after' ) );
+		$retry_after = self::parse_retry_after( wp_remote_retrieve_header( $res, 'retry-after' ), $response_observed_at );
 		if ( 401 === $code && class_exists( 'YOGB_BM_Registrar' ) ) {
 			YOGB_BM_Registrar::handle_auth_failure( 'signed_post', $credential_fingerprint );
 		} elseif ( $code >= 200 && $code < 300 && class_exists( 'YOGB_BM_Registrar' ) ) {

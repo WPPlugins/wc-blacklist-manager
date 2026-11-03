@@ -3,6 +3,10 @@
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/digest-lifecycle.php';
 final class WC_Blacklist_Notification_Digest {
+	/** Pure bounded Inbox facts; never enters the delivery workflow. */
+	public static function inbox_state( $row, $now = 0 ) {
+		return self::decode( $row );
+	}
 	const ID = 'premium.digest.weekly_security';
 	const TOGGLE = 'wc_blacklist_email_weekly_security_digest';
 	const OPTION = 'wc_blacklist_notification_digest_v1';

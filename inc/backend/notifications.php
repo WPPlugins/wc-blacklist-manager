@@ -51,10 +51,15 @@ class WC_Blacklist_Manager_Notifications {
 
 	public function add_notification_submenu() {
 		if ($this->current_user_can_manage_notifications()) {
+			$menu_title = __( 'Notifications', 'wc-blacklist-manager' );
+			if ( current_user_can( 'manage_options' ) ) {
+				$count = WC_Blacklist_Manager_Inbox::count();
+				if ( $count ) { $menu_title .= ' <span class="update-plugins yobm-inbox-menu-count count-' . (int) $count . '"><span class="pending-count" aria-hidden="true">' . (int) $count . '</span><span class="screen-reader-text">' . esc_html( sprintf( __( '%d active notifications', 'wc-blacklist-manager' ), $count ) ) . '</span></span>'; }
+			}
 			add_submenu_page(
 				'wc-blacklist-manager',
 				__('Notifications', 'wc-blacklist-manager'),
-				__('Notifications', 'wc-blacklist-manager'),
+				$menu_title,
 				'read',
 				'wc-blacklist-manager-notifications',
 				[$this, 'notifications_page_content']
@@ -69,13 +74,17 @@ class WC_Blacklist_Manager_Notifications {
 	}
 		
 	public function notifications_page_content() {
+		if ( 'inbox' === ( $_GET['tab'] ?? '' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to access Inbox.', 'wc-blacklist-manager' ), 403 );
+		}
 		if ( ! $this->current_user_can_manage_notifications() ) {
 			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'wc-blacklist-manager' ) );
 		}
 
-		$settings_instance = new WC_Blacklist_Manager_Settings();
-		$premium_active = $settings_instance->is_premium_active();
-		$active_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'emails';
+		$active_tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : ( current_user_can( 'manage_options' ) ? 'inbox' : 'emails' );
+		if ( ! in_array( $active_tab, array( 'inbox', 'emails', 'notices' ), true ) ) { $active_tab = current_user_can( 'manage_options' ) ? 'inbox' : 'emails'; }
+		if ( 'inbox' === $active_tab && ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'You do not have permission to access Inbox.', 'wc-blacklist-manager' ), 403 ); }
+		$premium_active = 'inbox' === $active_tab ? true === apply_filters( 'wc_blacklist_manager_inbox_runtime_v1', false ) : ( new WC_Blacklist_Manager_Settings() )->is_premium_active();
 		?>
 		<div class="wrap yobm-admin-page">
 			<h1>
@@ -92,12 +101,17 @@ class WC_Blacklist_Manager_Notifications {
 			</h1>
 
 			<nav class="yobm-admin-tabs" aria-label="<?php echo esc_attr__( 'Notification sections', 'wc-blacklist-manager' ); ?>">
+				<?php if ( current_user_can( 'manage_options' ) ) : ?>
+				<a href="?page=wc-blacklist-manager-notifications&amp;tab=inbox" class="yobm-admin-tab<?php echo 'inbox' === $active_tab ? ' is-active' : ''; ?>"<?php echo 'inbox' === $active_tab ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Inbox', 'wc-blacklist-manager' ); ?> <span class="yobm-inbox-count"><?php echo (int) WC_Blacklist_Manager_Inbox::count(); ?></span></a>
+				<?php endif; ?>
 				<a href="?page=wc-blacklist-manager-notifications&tab=emails" class="yobm-admin-tab<?php echo $active_tab == 'emails' ? ' is-active' : ''; ?>"<?php echo $active_tab == 'emails' ? ' aria-current="page"' : ''; ?>><?php echo esc_html__('Emails', 'wc-blacklist-manager'); ?></a>
 				<a href="?page=wc-blacklist-manager-notifications&tab=notices" class="yobm-admin-tab<?php echo $active_tab == 'notices' ? ' is-active' : ''; ?>"<?php echo $active_tab == 'notices' ? ' aria-current="page"' : ''; ?>><?php echo esc_html__('Notices', 'wc-blacklist-manager'); ?></a>
 			</nav>
 
 				<?php
-				if ($active_tab == 'emails') {
+				if ( 'inbox' === $active_tab ) {
+					WC_Blacklist_Manager_Inbox::render();
+				} elseif ($active_tab == 'emails') {
 					$this->render_notification_emails();
 				} elseif ($active_tab == 'notices') {
 					$this->render_notifications_notices();

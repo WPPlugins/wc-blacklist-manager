@@ -167,6 +167,19 @@ final class WC_Blacklist_Manager_Schema_Readiness {
 		);
 	}
 
+	/** Same physical readiness authority, retaining unknown metadata and source time. */
+	public static function inbox_status() {
+		$s = self::get_status();
+		if ( ! $s['ready'] && 'newer_than_code' !== $s['status'] && in_array( 'metadata_error', self::inspect_physical_contracts()['details'], true ) ) {
+			$s['status'] = 'unknown';
+			$s['message'] = __( 'Current database metadata could not be verified. Review the existing readiness controls; protection and stored records are unaffected.', 'wc-blacklist-manager' );
+		}
+		$state = get_option( self::STATE_OPTION, array() );
+		$at = is_array( $state ) ? ( $state['last_checked_at'] ?? null ) : null;
+		$s['at'] = is_int( $at ) && $at > 0 && $at <= time() ? $at : null;
+		return $s;
+	}
+
 	/** Exact ordered-column validator shared by bounded P2/P3 readers. */
 	public static function index_matches( $contract_id ) {
 		$contracts = self::contracts();
@@ -418,6 +431,7 @@ final class WC_Blacklist_Manager_Schema_Readiness {
 
 	/** Compact global notification; detailed diagnostics stay on the owning page. */
 	public function render_admin_notice() {
+		if ( class_exists( 'WC_Blacklist_Manager_Inbox', false ) && WC_Blacklist_Manager_Inbox::screen() ) { return; }
 		if ( ! current_user_can( 'manage_options' ) || is_network_admin() || ( ! self::is_plugin_page() && self::notice_dismissed() ) ) {
 			return;
 		}

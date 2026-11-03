@@ -633,9 +633,10 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 	private static function register_outcome_form( WC_Order $order, string $form_id, string $retry_form_id, string $protocol, string $decision_ref, string $event_uuid ) : void {
 		$order_id = (int) $order->get_id();
 		$use_v2   = 'v2' === $protocol;
+		$decision = (string) ( YOGB_BM_Decision_Actions::current_decision_context( $order )['decision'] ?? '' );
 		add_action(
 			'admin_footer',
-			static function() use ( $order_id, $form_id, $retry_form_id, $use_v2, $protocol, $decision_ref, $event_uuid ) {
+			static function() use ( $order_id, $form_id, $retry_form_id, $use_v2, $protocol, $decision_ref, $event_uuid, $decision ) {
 				?>
 				<form id="<?php echo esc_attr( $form_id ); ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
 					<input type="hidden" name="action" value="yogb_gbl_record_outcome">
@@ -656,6 +657,7 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 					<script>
 					(function() {
 						var formId = <?php echo wp_json_encode( $form_id ); ?>;
+						var originalDecision = <?php echo wp_json_encode( $decision ); ?>;
 						var conclusions = document.querySelectorAll('input[form="' + formId + '"][name="conclusion"]');
 						var evidence = document.querySelector('select[form="' + formId + '"][name="evidence_type"]');
 						var reference = document.querySelector('input[form="' + formId + '"][name="evidence_reference"]');
@@ -667,10 +669,17 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 						var optionalLabel = <?php echo wp_json_encode( __( '(optional)', 'wc-blacklist-manager' ) ); ?>;
 						var requiredHelp = <?php echo wp_json_encode( __( 'Enter only the provider, verification, or internal case ID. Never enter customer, card, or identity data.', 'wc-blacklist-manager' ) ); ?>;
 						var optionalHelp = <?php echo wp_json_encode( __( 'Enter an internal case or ticket ID if one exists. Never enter customer, card, or identity data.', 'wc-blacklist-manager' ) ); ?>;
+						var byteLimitMessage = <?php echo wp_json_encode( __( 'Enter a case or evidence ID using 1–128 UTF-8 bytes.', 'wc-blacklist-manager' ) ); ?>;
 						var detectedPrefix = <?php echo wp_json_encode( __( 'Automatically detected from', 'wc-blacklist-manager' ) ); ?>;
 						if (!evidence || !reference || !referenceRow || !conclusions.length) {
 							return;
 						}
+						var validateReference = function() {
+							var selected = document.querySelector('input[form="' + formId + '"][name="conclusion"]:checked');
+							var safeAfterAllow = originalDecision === 'allow' && selected && selected.value === 'safe';
+							var bytes = safeAfterAllow ? new TextEncoder().encode(reference.value.trim()).length : 0;
+							reference.setCustomValidity(safeAfterAllow && (bytes < 1 || bytes > 128) ? byteLimitMessage : '');
+						};
 						var sync = function() {
 							var selected = document.querySelector('input[form="' + formId + '"][name="conclusion"]:checked');
 							var conclusion = selected ? selected.value : '';
@@ -689,7 +698,8 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 							}
 							var selectedEvidence = evidence.options[evidence.selectedIndex];
 							var hasEvidence = !!(resolved && selectedEvidence && selectedEvidence.value);
-							var referenceRequired = !!(hasEvidence && selectedEvidence.getAttribute('data-reference-required') === '1');
+							var safeAfterAllow = originalDecision === 'allow' && conclusion === 'safe';
+							var referenceRequired = !!(hasEvidence && (safeAfterAllow || selectedEvidence.getAttribute('data-reference-required') === '1'));
 							var detectedReference = hasEvidence ? (selectedEvidence.getAttribute('data-detected-reference') || '') : '';
 							var detectedSource = hasEvidence ? (selectedEvidence.getAttribute('data-detected-source') || '') : '';
 							var wasAutoFilled = reference.getAttribute('data-auto-filled') === '1';
@@ -700,6 +710,7 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 								reference.value = '';
 								reference.setAttribute('data-auto-filled', '0');
 							}
+							validateReference();
 							referenceRow.hidden = !hasEvidence;
 							reference.disabled = !hasEvidence;
 							reference.required = referenceRequired;
@@ -718,6 +729,7 @@ class WC_Blacklist_Manager_Order_Risk_Score {
 						};
 						reference.addEventListener('input', function() {
 							reference.setAttribute('data-auto-filled', '0');
+							validateReference();
 							if (referenceDetected) {
 								referenceDetected.hidden = true;
 								referenceDetected.textContent = '';

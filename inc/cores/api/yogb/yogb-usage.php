@@ -31,6 +31,13 @@ final class YOGB_BM_Usage {
 		}
 		return array_replace( array_fill_keys( $keys, null ), $u );
 	}
+	/** Only a later monotonic finite observation can relax a same-cycle policy. */
+	public static function allowance_increase( $old, $new ) {
+		return 'finite' === $old['mode'] && 'finite' === $new['mode'] && $old['cycle_id'] === $new['cycle_id']
+			&& $old['cycle_start'] === $new['cycle_start'] && $old['cycle_end'] === $new['cycle_end']
+			&& $new['observed_at'] > $old['observed_at'] && $new['used'] >= $old['used'] && $new['limit'] > $old['limit'];
+	}
+
 	public static function threshold( $u ) {
 		if ( ! is_array( $u ) || 'finite' !== $u['mode'] ) { return 0; }
 		if ( $u['limit_reached'] ) { return 100; }
@@ -104,7 +111,9 @@ final class YOGB_BM_Usage {
 			'id' => (int) $r[2], 'version' => (int) $r[3], 'auth' => self::digest( 'auth', (string) $r[4] ), 'secret' => $secret );
 	}
 	public static function valid_source( $s ) {
-		return is_array( $s ) && array_keys( $s ) === array( 'v', 'binding', 'epoch', 'auth', 'control', 'usage', 'plan_options', 'closed', 'notification_eligible', 'observation_eligibility_epoch', 'mac' ) && in_array( $s['v'], array( 1, 2 ), true )
+		$keys = array( 'v', 'binding', 'epoch', 'auth', 'control', 'usage', 'plan_options', 'closed', 'notification_eligible', 'observation_eligibility_epoch', 'mac' );
+		if ( is_array( $s ) && array_key_exists( 'tier', $s ) ) { array_splice( $keys, -1, 0, array( 'tier', 'increased_from' ) ); }
+		return is_array( $s ) && ( ! isset( $s['tier'] ) || ( isset( $s['increased_from'] ) && ( '' === $s['increased_from'] || self::hex_id( $s['increased_from'] ) ) ) ) && array_keys( $s ) === $keys && ( ! isset( $s['tier'] ) || in_array( $s['tier'], array( 'free', 'basic', 'pro', 'enterprise', 'unknown' ), true ) ) && in_array( $s['v'], array( 1, 2 ), true )
 			&& self::hex_id( $s['auth'] ) && self::integer( $s['control'] ) && $s['control'] > 0 && self::hex_id( $s['binding'] ) && self::hex_id( $s['epoch'] ) && is_bool( $s['plan_options'] ) && is_bool( $s['closed'] )
 			&& is_bool( $s['notification_eligible'] ) && self::hex_id( $s['observation_eligibility_epoch'] )
 			&& ( $s['notification_eligible'] || ! $s['plan_options'] )
@@ -143,7 +152,7 @@ final class YOGB_BM_Usage {
 			$a = self::authority( $db, $table, $now );
 			if ( ! $a || ( $p['reporter_status'] ?? null ) !== 'active' || abs( $now - $timestamp ) > 900 || ( $p['reporter_id'] ?? null ) !== $a['id'] || ( $p['tier_version'] ?? null ) !== $a['version']
 				|| ! hash_equals( base64_encode( hash_hmac( 'sha256', $body . "\n" . $timestamp, $a['secret'], true ) ), $signature ) ) { throw new RuntimeException(); }
-			$row = self::row( $db, $table, self::OPTION ); $old = self::decode( $row ); $closed = false;
+			$row = self::row( $db, $table, self::OPTION ); $old = self::decode( $row ); $closed = false; $increased_from = '';
 			if ( false === $u ) {
 				// A verified control response that withdraws/malforms usage cannot leave
 				// an older cached snapshot granting mail until its eight-hour expiry.
@@ -158,7 +167,9 @@ final class YOGB_BM_Usage {
 				if ( $timestamp < $v['observed_at'] ) { return array( 'status' => 'ignored' ); }
 				$conflict = $timestamp === $v['observed_at'] && $u !== $v;
 				$same = $u['cycle_id'] === $v['cycle_id'];
-				$closed = $same && ( $old['closed'] || $u['policy_id'] !== $v['policy_id'] || $u['cycle_start'] !== $v['cycle_start'] || $u['cycle_end'] !== $v['cycle_end']
+				$increase = ! $old['closed'] && $old['epoch'] === $a['epoch'] && $old['auth'] === $a['auth'] && self::allowance_increase( $v, $u );
+				$increased_from = $same && $increase ? $v['policy_id'] : ( $same && $v['policy_id'] === $u['policy_id'] ? ( $old['increased_from'] ?? '' ) : '' );
+				$closed = $same && ( $old['closed'] || ( $u['policy_id'] !== $v['policy_id'] && ! $increase ) || $u['cycle_start'] !== $v['cycle_start'] || $u['cycle_end'] !== $v['cycle_end']
 					|| ( null !== $u['used'] && null !== $v['used'] && $u['used'] < $v['used'] ) );
 				if ( $conflict || ( ! $same && $u['cycle_start'] <= $v['cycle_start'] ) ) { $u = $v; $closed = true; }
 			}
@@ -170,6 +181,8 @@ final class YOGB_BM_Usage {
 			$n = array( 'v' => 2, 'binding' => $a['binding'], 'epoch' => $a['epoch'], 'auth' => $a['auth'], 'control' => $a['version'], 'usage' => $u,
 				'plan_options' => $eligible && 'finite' === $u['mode'] && self::plan_options( $p ), 'closed' => $closed,
 				'notification_eligible' => $eligible, 'observation_eligibility_epoch' => $observation_epoch );
+			$n['tier'] = in_array( $p['tier'] ?? null, array( 'free', 'basic', 'pro', 'enterprise' ), true ) ? $p['tier'] : 'unknown';
+			$n['increased_from'] = $closed ? '' : $increased_from;
 			$n['mac'] = self::digest( 'source', json_encode( $n ) );
 			if ( self::authority( $db, $table, $now ) !== $a ) { throw new RuntimeException(); }
 			self::put( $db, $table, self::OPTION, $row, $n ); return array( 'status' => 'stored' );

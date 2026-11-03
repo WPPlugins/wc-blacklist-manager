@@ -261,6 +261,21 @@ final class YOGB_BM_Outbox {
  }
  private static function enqueue_guarded( string $type, string $route, array $payload, array $headers, int $order_id, string $event_key ) : int {
 		global $wpdb;
+		if ( 'outcome' === $type && 2 === (int) ( $payload['schema_version'] ?? 0 ) && 'safe' === sanitize_key( (string) ( $payload['conclusion'] ?? '' ) ) ) {
+			$order = wc_get_order( $order_id );
+			$context = $order instanceof WC_Order ? YOGB_BM_Decision_Actions::current_decision_context( $order ) : [];
+			if ( $order instanceof WC_Order && 'allow' === sanitize_key( (string) $order->get_meta( YOGB_BM_Check_Orders::META_DECISION, true ) ) ) {
+				if ( ! YOGB_BM_Outcomes::supports_safe_after_allow() || empty( $context['decision_ref'] )
+					|| ( $context['decision_ref'] ?? '' ) !== ( $payload['decision_ref'] ?? '' )
+					|| 'resolved' !== ( $payload['review_status'] ?? '' )
+					|| '' === YOGB_BM_Outcomes::safe_after_allow_reference( $payload['evidence_reference'] ?? null )
+					|| ! isset( YOGB_BM_Decision_Actions::evidence_labels( 'safe' )[ $payload['evidence_type'] ?? '' ] ) ) {
+					return 0;
+				}
+				$payload['evidence_reference'] = YOGB_BM_Outcomes::safe_after_allow_reference( $payload['evidence_reference'] );
+				$headers['__yogb_outcome_safe_after_allow'] = true;
+			}
+		}
 		if ( ! self::ensure_table() ) {
 			return 0;
 		}
@@ -436,19 +451,22 @@ final class YOGB_BM_Outbox {
 		}
 
 		$local_v2 = is_array( $headers ) && isset( $headers['__yogb_v2'] ) ? (array) $headers['__yogb_v2'] : [];
-		unset( $headers['__yogb_v2'] );
+		$safe_after_allow = ! empty( $headers['__yogb_outcome_safe_after_allow'] );
+		unset( $headers['__yogb_v2'], $headers['__yogb_outcome_safe_after_allow'] );
 		if ( $is_v2 && ( ! is_string( $raw_body ) || ! hash_equals( (string) ( $local_v2['payload_hash'] ?? '' ), hash( 'sha256', $raw_body ) ) ) ) {
 			self::mark_dead( $id, 0, 'payload_hash_mismatch', true );
 			return;
 		}
-   return [ $is_v2, $raw_body, $payload, $headers, $local_v2, $outcome_ref, $outcome_uuid ];
+   return [ $is_v2, $raw_body, $payload, $headers, $local_v2, $outcome_ref, $outcome_uuid, $safe_after_allow ];
   } );
-  if ( ! is_array( $prepared ) || 7 !== count( $prepared ) ) { return; }
-  [ $is_v2, $raw_body, $payload, $headers, $local_v2, $outcome_ref, $outcome_uuid ] = $prepared;
+  if ( ! is_array( $prepared ) || 8 !== count( $prepared ) ) { return; }
+  [ $is_v2, $raw_body, $payload, $headers, $local_v2, $outcome_ref, $outcome_uuid, $safe_after_allow ] = $prepared;
 
-		$res  = $is_v2
+		$res = $safe_after_allow && ! YOGB_BM_Outcomes::supports_safe_after_allow()
+			? [ 'ok' => false, 'code' => 0, 'error_code' => 'safe_after_allow_unavailable', 'authority_context' => YOGB_BM_Reconnect_Guard::context( $snapshot ) ]
+			: ( $is_v2
 			? YOGB_BM_Report::post_raw_json_signed( (string) $row['route'], (string) $raw_body, $headers, $payload, true, $snapshot )
-			: YOGB_BM_Report::post_json_signed( (string) $row['route'], $payload, $headers, $snapshot );
+			: YOGB_BM_Report::post_json_signed( (string) $row['route'], $payload, $headers, $snapshot ) );
   if ( empty( $res['authority_context'] ) ) {
    // Abandon only our still-owned claim. No response-driven projections or new claim mutation.
    YOGB_BM_Reconnect_Guard::run( null, static function() use ( $wpdb, $table, $id, $claim, $snapshot ) {
