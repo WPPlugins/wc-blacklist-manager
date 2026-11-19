@@ -2391,11 +2391,6 @@ th.column-name {
 	margin-top: 3px;
 }
 
-/* Keep retry and explicit recovery as separate actions within the same card. */
-.yogb-gbl-card--warning:has(> .yogb-gbl-reconnect[open]) > .yogb-gbl-card__body > .yogb-gbl-actions {
-	display: none;
-}
-
 .yogb-gbl-state {
 	display: flex;
 	align-items: flex-start;
@@ -2821,3 +2816,25 @@ code.yogb-gbl-diagnostic__value {
 		width: auto;
 	}
 }
+
+/* Shared Global card fields stay readable in Core and Premium settings. */
+.yogb-gbl-card .yogb-gbl-reconnect__confirm {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	line-height: 1.6;
+}
+.yogb-gbl-card .yogb-gbl-reconnect__confirm input[type="checkbox"] {
+	flex: 0 0 auto;
+	margin: 4px 0 0;
+}
+.yogb-gbl-card .yogb-gbl-reconnect__confirm span { flex: 1; min-width: 0; }
+.yogb-gbl-card input[type="password"],
+.yogb-gbl-card input[type="text"] { max-width: 100%; box-sizing: border-box; }
+.yogb-gbl-card .yogb-gbl-activation > p,
+.yogb-gbl-card .yogb-gbl-activation > select { margin-left: 20px; margin-right: 20px; }
+.yogb-gbl-card .yogb-gbl-activation > p label:not(.yogb-gbl-reconnect__confirm) { display: block; }
+.yogb-gbl-card input[name="yogb_owner_key"] { display: block; width: 100%; margin-top: 8px; }
+.yogb-gbl-card .yogb-gbl-activation__body,
+.yogb-gbl-card .yogb-gbl-inline-warning { overflow-wrap: anywhere; }
+.yogb-gbl-card .yogb-gbl-actions .button { white-space: normal; height: auto; }

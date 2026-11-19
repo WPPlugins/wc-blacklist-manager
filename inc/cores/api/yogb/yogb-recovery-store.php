@@ -35,7 +35,7 @@ final class YOGB_BM_Recovery_Store {
  public static function names(): array {
   return [ 'yogb_bm_api_key', 'yogb_bm_api_secret', 'yogb_bm_reporter_id', 'yogb_bm_auth_recovery_v1',
    'yogb_bm_tier', 'yogb_bm_tier_version', 'yogb_bm_tier_updated_at', 'yogb_bm_tier_last_event_id',
-   'yogb_bm_tier_last_source', 'yogb_bm_plan_summary', 'yogb_bm_reporter_status', 'yogb_bm_contribution_summary',
+   'yogb_bm_tier_last_source', 'yogb_bm_plan_summary', 'yogb_bm_owner_binding', 'yogb_bm_reporter_status', 'yogb_bm_contribution_summary',
    'yogb_bm_tier_event_cache', 'yogb_bm_server_capabilities', 'yogb_bm_verified_capability_snapshot_v1',
    'yogb_bm_subscription_activation_status', 'yogb_bm_usage_snapshot_v1' ];
  }

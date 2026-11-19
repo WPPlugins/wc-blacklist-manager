@@ -21,7 +21,7 @@ final class WC_Blacklist_Manager_Commercial_Router {
 	const GLOBAL_UNKNOWN   = 'unknown';
 
 	private const PREMIUM_PRODUCT_URL = 'https://yoohw.com/product/blacklist-manager-premium/';
-	private const GLOBAL_PLANS_URL    = 'https://yoohw.com/global-blacklist-plan/';
+	private const GLOBAL_PLANS_URL    = 'https://yoohw.com/product/global-blacklist-plan/#yoohw-pricing';
 	private const ACCOUNT_URL         = 'https://yoohw.com/my-account/';
 	private const DOWNLOADS_URL       = 'https://yoohw.com/my-account/downloads/';
 	private const DOCS_URL            = 'https://docs.yoohw.com/category/blacklist-manager/';

@@ -9,6 +9,7 @@ final class YOGB_BM_Tier_Webhook {
 	const OPTION_TIER_UPDATED_AT      = 'yogb_bm_tier_updated_at';
 	const OPTION_TIER_LAST_EVENT      = 'yogb_bm_tier_last_event_id';
 	const OPTION_TIER_LAST_SOURCE     = 'yogb_bm_tier_last_source';
+	const OPTION_OWNER_BINDING        = 'yogb_bm_owner_binding';
 	const OPTION_PLAN_SUMMARY         = 'yogb_bm_plan_summary';
 	const OPTION_REPORTER_STATUS      = 'yogb_bm_reporter_status';
 	const OPTION_CONTRIBUTION_SUMMARY = 'yogb_bm_contribution_summary';
@@ -371,6 +372,7 @@ final class YOGB_BM_Tier_Webhook {
 			self::OPTION_REPORTER_STATUS,
 			self::OPTION_CONTRIBUTION_SUMMARY,
 			self::OPTION_PLAN_SUMMARY,
+            self::OPTION_OWNER_BINDING,
 			'yogb_bm_server_capabilities',
 			'yogb_bm_verified_capability_snapshot_v1',
 		];
@@ -397,6 +399,7 @@ final class YOGB_BM_Tier_Webhook {
 			'reporter_status'     => sanitize_key( (string) ( $values[ self::OPTION_REPORTER_STATUS ] ?? '' ) ),
 			'contribution'        => isset( $values[ self::OPTION_CONTRIBUTION_SUMMARY ] ) && is_array( $values[ self::OPTION_CONTRIBUTION_SUMMARY ] ) ? $values[ self::OPTION_CONTRIBUTION_SUMMARY ] : [],
 			'plan'                => $plan,
+            'owner_binding'       => (array)($values[self::OPTION_OWNER_BINDING]??[]),
 			'capabilities'        => array_values( array_unique( array_filter( array_map( 'sanitize_key', (array) ( $values['yogb_bm_server_capabilities'] ?? [] ) ) ) ) ),
 			'capability_snapshot' => isset( $values['yogb_bm_verified_capability_snapshot_v1'] ) && is_array( $values['yogb_bm_verified_capability_snapshot_v1'] ) ? $values['yogb_bm_verified_capability_snapshot_v1'] : [],
 		];
@@ -457,6 +460,7 @@ final class YOGB_BM_Tier_Webhook {
 			self::OPTION_TIER_LAST_EVENT,
 			self::OPTION_TIER_LAST_SOURCE,
 			self::OPTION_PLAN_SUMMARY,
+            self::OPTION_OWNER_BINDING,
 			self::OPTION_REPORTER_STATUS,
 			self::OPTION_CONTRIBUTION_SUMMARY,
 			self::OPTION_EVENT_CACHE,
@@ -710,6 +714,11 @@ final class YOGB_BM_Tier_Webhook {
 			$components['capabilities'] = array_keys( $capabilities );
 		}
 
+        if (array_key_exists('owner_binding',$payload)) {
+         $owner=$payload['owner_binding'];
+         if (!is_array($owner) || !in_array($owner['status']??'', ['none','active','revoked'],true) || !is_int($owner['version']??null) || $owner['version']<0) return ['ok'=>false,'error'=>'invalid_owner_binding','code'=>422];
+         $components['owner_binding']=['status'=>$owner['status'],'version'=>$owner['version']];
+        }
 		if ( array_key_exists( 'plan', $payload ) ) {
 			$plan = self::normalize_plan( $payload['plan'] );
 			if ( empty( $plan['ok'] ) ) return $plan;
@@ -770,6 +779,7 @@ final class YOGB_BM_Tier_Webhook {
 		if ( isset( $components['reporter_status'] ) && $components['reporter_status'] !== (string) ( $state['reporter_status'] ?? '' ) ) return false;
 		if ( isset( $components['contribution'] ) && $components['contribution'] !== (array) ( $state['contribution'] ?? [] ) ) return false;
 		if ( isset( $components['plan'] ) && $components['plan'] !== (array) ( $state['plan'] ?? [] ) ) return false;
+        if (isset($components['owner_binding']) && $components['owner_binding']!==(array)($state['owner_binding']??[]))return false;
 		if ( isset( $components['capabilities'] ) ) {
 			$incoming = $components['capabilities'];
 			$current  = (array) ( $state['capabilities'] ?? [] );
@@ -791,6 +801,7 @@ final class YOGB_BM_Tier_Webhook {
 		}
 		if ( isset( $components['reporter_status'] ) && self::update_option_if_changed( self::OPTION_REPORTER_STATUS, $components['reporter_status'] ) ) $changes[] = 'reporter_status';
 		if ( isset( $components['contribution'] ) && self::update_option_if_changed( self::OPTION_CONTRIBUTION_SUMMARY, $components['contribution'] ) ) $changes[] = 'contribution';
+        if (isset($components['owner_binding']) && self::update_option_if_changed(self::OPTION_OWNER_BINDING,$components['owner_binding'])) $changes[]='owner_binding';
 		if ( isset( $components['plan'] ) && self::sync_plan_summary( $components['plan'] ) ) $changes[] = 'plan';
 		if ( isset( $components['capabilities'] ) ) {
 			$current = array_values( array_unique( array_filter( array_map( 'sanitize_key', (array) get_option( 'yogb_bm_server_capabilities', [] ) ) ) ) );

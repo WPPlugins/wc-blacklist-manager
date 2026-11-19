@@ -5,7 +5,7 @@ Requires at least: 6.3
 Tested up to: 7.1
 WC tested up to: 11.0
 Requires PHP: 7.4
-Stable tag: 2.4.1
+Stable tag: 2.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,7 +49,7 @@ Blacklist Manager supports WooCommerce Classic Checkout, [WooCommerce Checkout B
 
 Blacklist Manager can optionally connect your store to **Global Blacklist Decisions**, a separate broader-risk service that checks order identities such as email, phone, IP address, address, and email domain against network data. It is not required for local Core protection and is not a prerequisite for Premium.
 
-[Learn more about Global Blacklist Decisions](https://yoohw.com/global-blacklist-plan/)
+[Learn more about Global Blacklist Decisions](https://yoohw.com/product/global-blacklist-plan/#yoohw-pricing)
 
 == Premium Features ==
 
@@ -135,12 +135,7 @@ Global Blacklist Decisions is a connected fraud-prevention service. Data exchang
 
 == Changelog ==
 
-= 2.4.1 (Nov 3, 2026) =
-* New: Adds an administrator Notification Inbox and active reminder count for configuration, connection, service, and security items, with settings links and per-administrator deferral.
-* New: Offers eligible pre-2.4.1 installations an explicit option to enable Global checks while preserving the selected Decision mode, with permanent dismissal for each administrator. A fresh authenticated service allowance controls eligibility and the displayed quota; compatible service policies can offer 50 Free checks per month. Existing service limits and denials remain authoritative, and checks are never enabled automatically.
-* Fix: Recovers checkout verification after an expired or replaced challenge without reusing stale proof or delayed responses.
-* Fix: Preserves Global tier Retry-After deadlines across later probes and adds bounded refresh diagnostics without credentials or customer identities.
-* Fix: Honors HTTP-date Retry-After values for queued Global outcome delivery.
-* Improve: Requires a deliberate Send for checkout verification, reuses an unexpired challenge without another delivery, and preserves typed codes across rerenders of the same challenge. Email completion does not automatically send Phone verification.
-* Improve: Allows documented safe feedback after an allow decision only when the service supplies fresh signed support for this capability. Queued feedback retains its finite retry budget; capability loss never downgrades the payload or confirms acceptance.
-* Improve: Corrects Global enable dialog alignment and wrapping of Inbox actions.
+= 2.4.2 (Nov 19, 2026) =
+* New: Lets eligible sites reconnect an existing Global Blacklist connection with a new subscription key after confirming ownership in their YoOhw account. Legacy sites without a linked owner also need readable current connection credentials and HTTPS proof of domain control. Manual Support recovery remains available where applicable. Subscription activation is a separate step.
+* Improve: Updates Global Blacklist settings with guidance for temporary communication interruptions, automatic authentication recovery, and reconnect attempts. Keeps retained queue notices separate and shows unlimited plans without a usage progress bar.
+* Improve: Opens the pricing section directly from Global Blacklist plan and quota links.

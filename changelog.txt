@@ -2,6 +2,11 @@
 
 == Changelog ==
 
+= 2.4.2 (Nov 19, 2026) =
+* New: Lets eligible sites reconnect an existing Global Blacklist connection with a new subscription key after confirming ownership in their YoOhw account. Legacy sites without a linked owner also need readable current connection credentials and HTTPS proof of domain control. Manual Support recovery remains available where applicable. Subscription activation is a separate step.
+* Improve: Updates Global Blacklist settings with guidance for temporary communication interruptions, automatic authentication recovery, and reconnect attempts. Keeps retained queue notices separate and shows unlimited plans without a usage progress bar.
+* Improve: Opens the pricing section directly from Global Blacklist plan and quota links.
+
 = 2.4.1 (Nov 3, 2026) =
 * New: Adds an administrator Notification Inbox and active reminder count for configuration, connection, service, and security items, with settings links and per-administrator deferral.
 * New: Offers eligible pre-2.4.1 installations an explicit option to enable Global checks while preserving the selected Decision mode, with permanent dismissal for each administrator. A fresh authenticated service allowance controls eligibility and the displayed quota; compatible service policies can offer 50 Free checks per month. Existing service limits and denials remain authoritative, and checks are never enabled automatically.

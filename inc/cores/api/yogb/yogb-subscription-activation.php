@@ -75,11 +75,12 @@ final class YOGB_BM_Subscription_Activation {
 			return;
 		}
 
+		$view = YOGB_BM_Reconnect::presentation_state();
+		$connected = 'connected' === $view;
 		$tier = sanitize_key( (string) get_option( 'yogb_bm_tier', 'free' ) );
 
 		$last_success        = (int) get_option( 'yogb_bm_last_server_success_at', 0 );
 		$last_error_at       = (int) get_option( 'yogb_bm_last_server_error_at', 0 );
-		$last_error          = sanitize_key( (string) get_option( 'yogb_bm_last_server_error_code', '' ) );
 		$capabilities_option = get_option( 'yogb_bm_server_capabilities', false );
 		$capabilities_known  = false !== $capabilities_option;
 		$capabilities        = array_values( array_filter( array_map( 'sanitize_key', (array) $capabilities_option ) ) );
@@ -106,8 +107,10 @@ final class YOGB_BM_Subscription_Activation {
 		if ( ! $connected ) {
 			$retry = wp_nonce_url( admin_url( 'admin-post.php?action=yogb_bm_retry_registration' ), 'yogb_bm_retry_registration', 'yogb_bm_retry_nonce' );
 			echo '<section class="yogb-gbl-card yogb-gbl-card--warning">';
-			echo '<div class="yogb-gbl-card__body"><div class="yogb-gbl-state"><span class="yogb-gbl-state__icon" aria-hidden="true">!</span><div><h3>' . esc_html__( 'Connection needs attention', 'wc-blacklist-manager' ) . '</h3><p>' . esc_html__( 'Secure site registration must complete before order checking or plan activation can be used.', 'wc-blacklist-manager' ) . '</p></div></div>';
-			echo '<div class="yogb-gbl-actions"><a class="button button-secondary" href="' . esc_url( $retry ) . '">' . esc_html__( 'Retry connection', 'wc-blacklist-manager' ) . '</a></div></div>';
+			echo '<div class="yogb-gbl-card__body"><div class="yogb-gbl-state"><span class="yogb-gbl-state__icon" aria-hidden="true">!</span><div><h3>' . esc_html( 'waiting' === $view ? __( 'Connection recovery in progress', 'wc-blacklist-manager' ) : ( 'registration' === $view ? __( 'Connect this site', 'wc-blacklist-manager' ) : __( 'Connection needs attention', 'wc-blacklist-manager' ) ) ) . '</h3><p>' . esc_html( 'waiting' === $view ? __( 'Automatic authentication recovery is in progress. Wait for it to finish before starting another attempt.', 'wc-blacklist-manager' ) : ( 'registration' === $view ? __( 'Secure site registration must complete before order checking or plan activation can be used.', 'wc-blacklist-manager' ) : __( 'The existing connection must be verified before order checking or plan activation can resume. Retained credentials and queue data are kept.', 'wc-blacklist-manager' ) ) ) . '</p></div></div>';
+			self::render_notice( $notice );
+			if ( 'registration' === $view ) echo '<div class="yogb-gbl-actions"><a class="button button-secondary" href="' . esc_url( $retry ) . '">' . esc_html__( 'Retry connection', 'wc-blacklist-manager' ) . '</a></div>';
+			echo '</div>';
 			if ( class_exists( 'YOGB_BM_Reconnect' ) ) {
 				YOGB_BM_Reconnect::render();
 			}
@@ -132,24 +135,19 @@ final class YOGB_BM_Subscription_Activation {
 		$display_tier  = $known_tier ? $tier : 'unknown';
 		$limit         = $known_tier && class_exists( 'YOGB_BM_Check' ) ? YOGB_BM_Check::get_monthly_limit_for_tier( $tier ) : 0;
 		$used          = $known_tier && class_exists( 'YOGB_BM_Check' ) ? YOGB_BM_Check::get_monthly_usage( $tier ) : 0;
-		$usage_percent = $known_tier && $limit <= 0 ? 100 : ( $limit > 0 ? min( 100, round( ( $used / $limit ) * 100, 2 ) ) : 0 );
+		$usage_percent = $known_tier && $limit <= 0 ? 0 : ( $limit > 0 ? min( 100, round( ( $used / $limit ) * 100, 2 ) ) : 0 );
 		$usage_state   = ! $known_tier ? 'unavailable' : ( $limit <= 0 ? 'unlimited' : ( $used >= $limit ? 'error' : ( $usage_percent >= 80 ? 'warning' : 'normal' ) ) );
 		echo '<section class="yogb-gbl-card">';
 		echo '<header class="yogb-gbl-card__header"><div class="yogb-gbl-plan-heading"><span class="yogb-tier-badge yogb-tier-' . esc_attr( $display_tier ) . '"><span class="yogb-tier-dot"></span><span class="yogb-tier-text">' . esc_html( $labels[ $display_tier ] ) . '</span></span><span class="yogb-gbl-plan-status">' . esc_html( $status_label ) . '</span></div>';
-		echo '<div class="yogb-gbl-connection"><span class="yogb-gbl-connection__status"><span class="yogb-gbl-connection__dot yogb-gbl-connection__dot--' . esc_attr( $healthy ? 'connected' : 'warning' ) . '" aria-hidden="true"></span>' . esc_html( $healthy ? __( 'Connected', 'wc-blacklist-manager' ) : __( 'Needs attention', 'wc-blacklist-manager' ) ) . '</span>';
+		echo '<div class="yogb-gbl-connection"><span class="yogb-gbl-connection__status"><span class="yogb-gbl-connection__dot yogb-gbl-connection__dot--' . esc_attr( $healthy ? 'connected' : 'warning' ) . '" aria-hidden="true"></span>' . esc_html( $healthy ? __( 'Connected', 'wc-blacklist-manager' ) : __( 'Communication interrupted', 'wc-blacklist-manager' ) ) . '</span>';
 		if ( $last_success > 0 ) {
 			echo '<span class="yogb-gbl-connection__time">' . esc_html( sprintf( __( 'Synced %s ago', 'wc-blacklist-manager' ), human_time_diff( $last_success, time() ) ) ) . '</span>';
 		}
 		echo '</div></header><div class="yogb-gbl-card__body">';
 
-		if ( is_array( $notice ) && ! empty( $notice['error'] ) ) {
-			echo '<div class="notice inline notice-error"><p>' . esc_html( $notice['error'] ) . '</p></div>';
-		}
-		if ( is_array( $notice ) && ! empty( $notice['success'] ) ) {
-			echo '<div class="notice inline notice-success"><p>' . esc_html( $notice['success'] ) . '</p></div>';
-		}
-		if ( ! $healthy && $last_error ) {
-			echo '<div class="yogb-gbl-inline-warning"><strong>' . esc_html__( 'Automatic recovery is enabled.', 'wc-blacklist-manager' ) . '</strong> ' . esc_html( sprintf( __( 'Last error: %s', 'wc-blacklist-manager' ), $last_error ) ) . '</div>';
+		self::render_notice( $notice );
+		if ( ! $healthy ) {
+			echo '<div class="yogb-gbl-inline-warning" role="status">' . esc_html__( 'The last server contact failed. The authenticated connection is retained; a temporary communication error does not require reconnecting. Review Diagnostics if the problem continues.', 'wc-blacklist-manager' ) . '</div>';
 		}
 
 		echo '<div class="yogb-gbl-usage"><div class="yogb-gbl-usage__row"><span>' . esc_html__( 'Monthly checks', 'wc-blacklist-manager' ) . '</span><strong>';
@@ -158,7 +156,9 @@ final class YOGB_BM_Subscription_Activation {
 			echo '</strong></div></div>';
 		} else {
 			echo esc_html( $limit > 0 ? sprintf( __( '%1$d of %2$d', 'wc-blacklist-manager' ), $used, $limit ) : sprintf( __( '%d used · Unlimited', 'wc-blacklist-manager' ), $used ) );
-			echo '</strong></div><div class="yogb-gbl-progress yogb-gbl-progress--' . esc_attr( $usage_state ) . '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . esc_attr( (string) $usage_percent ) . '"><span style="width:' . esc_attr( (string) $usage_percent ) . '%"></span></div></div>';
+			echo '</strong></div>';
+			if ( $limit > 0 ) echo '<div class="yogb-gbl-progress yogb-gbl-progress--' . esc_attr( $usage_state ) . '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . esc_attr( (string) $usage_percent ) . '"><span style="width:' . esc_attr( (string) $usage_percent ) . '%"></span></div>';
+			echo '</div>';
 		}
 		if ( class_exists( 'YOGB_BM_Global_Value_Summary' ) ) {
 			YOGB_BM_Global_Value_Summary::render();
@@ -185,13 +185,13 @@ final class YOGB_BM_Subscription_Activation {
 		echo '</div></div>';
 
 		if ( $supports_key ) {
-			echo '<details id="yogb-subscription-activation" class="yogb-gbl-activation"><summary>' . esc_html( 'active' === $plan_status || $last4 ? __( 'Activate another subscription', 'wc-blacklist-manager' ) : __( 'Activate a subscription', 'wc-blacklist-manager' ) ) . '</summary><div class="yogb-gbl-activation__body">';
+			echo '<details id="yogb-subscription-activation" class="yogb-gbl-activation"><summary>' . esc_html__( 'Activate a subscription', 'wc-blacklist-manager' ) . '</summary><div class="yogb-gbl-activation__body">';
 			wp_nonce_field( self::ACTION );
-			echo '<div class="yogb-gbl-activation__fields"><input type="text" id="yogb_activation_key" name="yogb_activation_key" class="regular-text" placeholder="YOGB-SUB-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off"><button type="submit" name="action" value="' . esc_attr( self::ACTION ) . '" class="button button-primary" formaction="' . esc_url( admin_url( 'admin-post.php' ) ) . '" formmethod="post">' . esc_html__( 'Activate plan', 'wc-blacklist-manager' ) . '</button></div><p class="description">' . esc_html__( 'The key is sent through this site’s signed connection and is never stored here in full.', 'wc-blacklist-manager' ) . '</p></div></details>';
+			echo '<label class="yogb-gbl-reconnect__key" for="yogb_activation_key">' . esc_html__( 'Global subscription activation key', 'wc-blacklist-manager' ) . '</label><div class="yogb-gbl-activation__fields"><input type="text" id="yogb_activation_key" name="yogb_activation_key" class="regular-text" placeholder="YOGB-SUB-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off"><button type="submit" name="action" value="' . esc_attr( self::ACTION ) . '" class="button button-primary" formaction="' . esc_url( admin_url( 'admin-post.php' ) ) . '" formmethod="post">' . esc_html__( 'Activate plan', 'wc-blacklist-manager' ) . '</button></div><p class="description">' . esc_html__( 'The key is sent through this site’s signed connection and is never stored here in full.', 'wc-blacklist-manager' ) . '</p></div></details>';
 		} elseif ( $capabilities_known ) {
 			echo '<div class="yogb-gbl-legacy-note">' . esc_html__( 'This server does not support subscription-key activation yet. Existing Site ID plans continue to synchronize normally.', 'wc-blacklist-manager' ) . '</div>';
 		} else {
-			echo '<div class="yogb-gbl-legacy-note">' . esc_html__( 'Synchronizing server features… Activation options will be updated after this check finishes.', 'wc-blacklist-manager' ) . '</div>';
+			echo '<div class="yogb-gbl-legacy-note">' . esc_html__( 'Server activation support is not known yet. Wait for a successful signed synchronization before activating a subscription.', 'wc-blacklist-manager' ) . '</div>';
 		}
 		if ( class_exists( 'YOGB_BM_Reconnect' ) ) {
 			YOGB_BM_Reconnect::render();
@@ -199,9 +199,15 @@ final class YOGB_BM_Subscription_Activation {
 		echo '</section></td></tr>';
 	}
 
+	private static function render_notice( $notice ) : void {
+		foreach ( [ 'error', 'success' ] as $type ) {
+			if ( is_array( $notice ) && ! empty( $notice[ $type ] ) ) echo '<div class="notice inline notice-' . esc_attr( $type ) . '" role="status"><p>' . esc_html( $notice[ $type ] ) . '</p></div>';
+		}
+	}
+
 	/** Technical connection data rendered after the user-facing controls. */
 	public static function render_diagnostics_row( bool $connected ) : void {
-		if ( ! current_user_can( 'manage_options' ) || ! $connected ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
@@ -221,6 +227,7 @@ final class YOGB_BM_Subscription_Activation {
 		self::render_diagnostic( __( 'Tier snapshot', 'wc-blacklist-manager' ), $last_source ? sprintf( __( 'Version %1$d · %2$s', 'wc-blacklist-manager' ), $tier_version, $last_source ) : sprintf( __( 'Version %d', 'wc-blacklist-manager' ), $tier_version ) );
 		self::render_diagnostic( __( 'Entitlements', 'wc-blacklist-manager' ), sprintf( __( '%1$d subscription · %2$d legacy', 'wc-blacklist-manager' ), $active_keys, $active_old ) );
 		self::render_diagnostic( __( 'Last successful contact', 'wc-blacklist-manager' ), $last_success > 0 ? sprintf( __( '%s ago', 'wc-blacklist-manager' ), human_time_diff( $last_success, time() ) ) : __( 'Not recorded', 'wc-blacklist-manager' ) );
+		self::render_diagnostic( __( 'Last contact error', 'wc-blacklist-manager' ), sanitize_key( (string) get_option( 'yogb_bm_last_server_error_code', '' ) ) ?: __( 'None recorded', 'wc-blacklist-manager' ), '', true );
 		echo '</div></details></td></tr>';
 	}
 
