@@ -468,7 +468,6 @@ final class YOGB_BM_Tier_Webhook {
 			'yogb_bm_verified_capability_snapshot_v1',
 			'yogb_bm_subscription_activation_status',
 			'yogb_bm_subscription_key_last4',
-			'wc_blacklist_enable_global_blacklist',
 		];
 		foreach ( $options as $option ) {
 			wp_cache_delete( $option, 'options' );
@@ -795,7 +794,6 @@ final class YOGB_BM_Tier_Webhook {
 		if ( $tier !== $local_tier ) {
 			YOGB_BM_Recovery_Store::update_option( self::OPTION_TIER, $tier, false );
 			YOGB_BM_Recovery_Store::update_option( self::OPTION_TIER_UPDATED_AT, current_time( 'mysql' ), false );
-			if ( 'free' !== $tier ) YOGB_BM_Recovery_Store::update_option( 'wc_blacklist_enable_global_blacklist', '1', false );
 			YOGB_BM_Check::migrate_monthly_counter_on_tier_change( $local_tier, $tier, isset( $payload['ts'] ) ? (int) $payload['ts'] : null );
 			$changes[] = 'tier';
 		}

@@ -427,8 +427,14 @@ final class YOGB_BM_Reconnect {
    if ( $pending && 0 === ( $state['owner_recovery_version'] ?? 0 ) && 'pending' === ( $state['status'] ?? '' ) ) echo '<p>'.esc_html__('This attempt uses the submitted bound subscription key. Complete the existing domain verification, then verify this connection.','wc-blacklist-manager').'</p>';
    wp_nonce_field( 'yogb_reconnect', 'yogb_reconnect_nonce' );
    if ( ! $pending ) {
+   echo '<p id="yogb_reconnect_activation_help">' . sprintf(
+    /* translators: %s: link to the YoOhw subscriptions page. */
+    esc_html__( 'If you have a Global Blacklist subscription for this site, open it in %s. If it shows “Reconnect your site”, copy the activation key. You can use any active subscription key already linked to this site.', 'wc-blacklist-manager' ),
+    '<a href="' . esc_url( 'https://yoohw.com/my-account/subscriptions/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'YoOhw My Account → Subscriptions', 'wc-blacklist-manager' ) . '</a>'
+   ) . '</p>';
+   echo '<p>' . esc_html__( 'Paste that key, leave “Use verified account recovery” unchecked, and confirm recovery below. Select “Reconnect Global Blacklist”, then “Verify existing connection” when it appears. If you have no key for this site, leave the field blank for manual Support verification.', 'wc-blacklist-manager' ) . '</p>';
    echo '<label class="yogb-gbl-reconnect__key" for="yogb_reconnect_activation_key">' . esc_html__( 'Subscription activation key (optional for manual support recovery)', 'wc-blacklist-manager' ) . '</label>';
-   echo '<input type="password" id="yogb_reconnect_activation_key" name="yogb_reconnect_activation_key" autocomplete="off" placeholder="' . esc_attr__( 'Subscription activation key (optional for manual support recovery)', 'wc-blacklist-manager' ) . '">';
+   echo '<input type="password" id="yogb_reconnect_activation_key" name="yogb_reconnect_activation_key" aria-describedby="yogb_reconnect_activation_help" autocomplete="off" placeholder="' . esc_attr__( 'Subscription activation key (optional for manual support recovery)', 'wc-blacklist-manager' ) . '">';
    echo '<label class="yogb-gbl-reconnect__confirm"><input type="checkbox" name="yogb_owner_recovery" value="1"><span> '.esc_html__('Use verified account recovery with this exact subscription key. Initial owner binding also requires retained valid reporter credentials and HTTPS site control.','wc-blacklist-manager').'</span></label>';
    }
    echo '<label class="yogb-gbl-reconnect__confirm"><input type="checkbox" name="yogb_reconnect_confirm" value="1"> <span>' . esc_html__( 'Confirm recovery of the existing reporter without deleting retained credentials or queue data.', 'wc-blacklist-manager' ) . '</span></label>';

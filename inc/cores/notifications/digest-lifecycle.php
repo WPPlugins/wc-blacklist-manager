@@ -80,6 +80,29 @@ trait WC_Blacklist_Notification_Digest_Lifecycle {
 		$r = $db->row( "SELECT IF(OCTET_LENGTH(option_value)<={$cap},option_value,NULL) FROM {$table} WHERE option_name=" . $db::hex( $key ) );
 		return $r ? $r[0] : null;
 	}
+	/** Premium verifies the grant; Core only matches the projection to uncached site storage. */
+	private static function account_authority( $db, $table, $projection ) {
+		$key = $db::hex( 'wc_blacklist_manager_premium_account_activation_v1' );
+		$row = $db->row( "SELECT IF(OCTET_LENGTH(option_value)<=16384,SHA2(option_value,256),'') FROM {$table} WHERE option_name={$key}" );
+		if ( ! $row && ( ! is_array( $projection ) || 'account' !== ( $projection['status'] ?? null ) ) ) { return null; }
+		$storage = $row ? (string) $row[0] : '';
+		$key = $db::hex( 'wc_blacklist_manager_premium_installation_id_v1' );
+		$row = $db->row( "SELECT IF(OCTET_LENGTH(option_value)=36,SHA2(option_value,256),'') FROM {$table} WHERE option_name={$key}" );
+		$installation = $row ? (string) $row[0] : '';
+		$keys = is_array( $projection ) ? array_keys( $projection ) : array(); sort( $keys );
+		$current = '' !== $storage && '' !== $installation
+			&& $keys === array( 'generation', 'installation', 'runtime', 'status', 'storage', 'v' )
+			&& 1 === $projection['v'] && 'account' === $projection['status'] && true === $projection['runtime']
+			&& is_string( $projection['storage'] ) && hash_equals( $storage, $projection['storage'] )
+			&& is_string( $projection['installation'] ) && hash_equals( $installation, $projection['installation'] )
+			&& is_string( $projection['generation'] ) && preg_match( '/^[a-f0-9]{64}$/D', $projection['generation'] );
+		$identity = $current ? $projection['generation'] : '';
+		// Keep the calendar stable when the same credential renews. An already prepared
+		// attempt still owns only the exact storage observed before collection.
+		$fence = 'b0332a05' . substr( hash( 'sha256', 'bm-digest-account/v1|' . $identity ), 0, 28 )
+			. substr( hash( 'sha256', $storage . '|' . $installation ), 0, 28 );
+		return array( 'fence' => $fence, 'admitted' => $current, 'storage' => $storage );
+	}
 	private static function authority( $db, $table, $prior = null ) {
 		$zone = wp_timezone(); $name = $zone->getName();
 		if ( strlen( $name ) > 64 || ! preg_match( '/^[A-Za-z0-9_+:.\/-]{1,64}$/D', $name ) ) { throw new RuntimeException(); }
@@ -106,7 +129,11 @@ trait WC_Blacklist_Notification_Digest_Lifecycle {
 			&& ( 'v6' === $projection['status']
 				? ( preg_match( '/^[a-f0-9]{64}$/D', $projection['generation'] ) || ( ! $projection['runtime'] && '' === $projection['generation'] ) )
 				: false === $projection['runtime'] && '' === $projection['generation'] );
-		if ( $valid && 'v6' === $projection['status'] ) {
+		$account = self::account_authority( $db, $table, $projection );
+		if ( null !== $account ) {
+			$fence = $account['fence'];
+			$admitted = $account['admitted'];
+		} elseif ( $valid && 'v6' === $projection['status'] ) {
 			// Preserve the mode even when schema/history/authority cannot admit runtime.
 			$fence = $v6_tag . substr( hash( 'sha256', 'bm-digest-v6/v1|' . $projection['generation'] ), 0, 56 );
 			if ( '' === $projection['generation'] && $was_v6 ) { $fence = $prior['fence']; }
@@ -137,7 +164,8 @@ trait WC_Blacklist_Notification_Digest_Lifecycle {
 			}
 		}
 		$enabled = self::ready() && $admitted && WC_Blacklist_Notification_Policy::premium() && '' !== $fence;
-		return array( 'timezone' => $name, 'fence' => $fence, 'eligible' => $enabled, 'enabled' => 'yes' === self::option( $db, $table, self::TOGGLE, 3 ) );
+		return array( 'timezone' => $name, 'fence' => $fence, 'eligible' => $enabled, 'enabled' => 'yes' === self::option( $db, $table, self::TOGGLE, 3 ),
+			'account_storage' => $account['storage'] ?? '' );
 	}
 	private static function baseline( $a, $week, $old = null ) {
 		$s = array_replace( self::shape(), array_intersect_key( $a, self::shape() ) ); $s['not_before'] = $week['not_before']; $s['consumed'] = $old ? $old['consumed'] : 0; return $s;
@@ -147,7 +175,8 @@ trait WC_Blacklist_Notification_Digest_Lifecycle {
 	/** Only semantic observations can change calendar admission. */
 	private static function changed( $s, $a ) { return ! $s || $s['timezone'] !== $a['timezone'] || $s['eligible'] !== $a['eligible']
 		|| ( substr( $s['fence'], 0, 8 ) !== substr( $a['fence'], 0, 8 ) )
-		|| ( 0 === strpos( $a['fence'], 'b0232a06' ) && $s['fence'] !== $a['fence'] ); }
+		|| ( 0 === strpos( $a['fence'], 'b0232a06' ) && $s['fence'] !== $a['fence'] )
+		|| ( 0 === strpos( $a['fence'], 'b0332a05' ) && substr( $s['fence'], 0, 36 ) !== substr( $a['fence'], 0, 36 ) ); }
 	private static function invalidate( $db, $table, $row, $s, $a, $now ) {
 		$n = self::changed( $s, $a ) ? self::baseline( $a, self::calendar( $now, new DateTimeZone( $a['timezone'] ) ), $s ) : $s;
 		if ( $n === $s && in_array( $s['phase'], array( 'collecting', 'prepared' ), true ) ) { $n = self::consume( $s ); }

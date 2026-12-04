@@ -424,6 +424,29 @@ class WC_Blacklist_Manager_Dashboard {
 		}
 	}
 
+	private function get_admin_menu_icon() {
+		// Use filled outlines so older WordPress versions can recolor the SVG.
+		$svg = <<<'SVG'
+		<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#a7aaad">
+			<path d="M3.25 5.75h1.5v1.5h-1.5z m0 5.5h1.5v1.5h-1.5z m0 5.5h1.5v1.5h-1.5z M7.5 5.75h12v1.5h-12z m0 5.5h4v1.5h-4z m0 5.5h4v1.5h-4z"/>
+			<path fill-rule="evenodd" d="M12.25 14.75a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0z m1.5 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0z"/>
+			<path d="m14.63 11.57 5.3 5.3-1.06 1.06-5.3-5.3z"/>
+		</svg>
+		SVG;
+
+		$collection = 'wc-blacklist-manager';
+		$icon_name  = $collection . '/blocklist';
+		$label      = __( 'Blacklist Manager', 'wc-blacklist-manager' );
+
+		if ( function_exists( 'wp_is_valid_icon_name' )
+			&& wp_register_icon_collection( $collection, array( 'label' => $label, 'public' => false ) )
+			&& wp_register_icon( $icon_name, array( 'label' => $label, 'content' => $svg ) ) ) {
+			return $icon_name;
+		}
+
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg );
+	}
+
 	public function add_admin_menus() {
 		if ( $this->current_user_can_manage_dashboard( true ) ) {
 			add_menu_page(
@@ -432,7 +455,7 @@ class WC_Blacklist_Manager_Dashboard {
 				'read',
 				'wc-blacklist-manager',
 				array( $this, 'display_dashboard' ),
-				'dashicons-table-col-delete',
+				$this->get_admin_menu_icon(),
 				998
 			);
 

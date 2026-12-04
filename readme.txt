@@ -5,7 +5,7 @@ Requires at least: 6.3
 Tested up to: 7.1
 WC tested up to: 11.0
 Requires PHP: 7.4
-Stable tag: 2.4.2
+Stable tag: 2.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -135,7 +135,8 @@ Global Blacklist Decisions is a connected fraud-prevention service. Data exchang
 
 == Changelog ==
 
-= 2.4.2 (Nov 19, 2026) =
-* New: Lets eligible sites reconnect an existing Global Blacklist connection with a new subscription key after confirming ownership in their YoOhw account. Legacy sites without a linked owner also need readable current connection credentials and HTTPS proof of domain control. Manual Support recovery remains available where applicable. Subscription activation is a separate step.
-* Improve: Updates Global Blacklist settings with guidance for temporary communication interruptions, automatic authentication recovery, and reconnect attempts. Keeps retained queue notices separate and shows unlimited plans without a usage progress bar.
-* Improve: Opens the pricing section directly from Global Blacklist plan and quota links.
+= 2.4.3 (Dec 4, 2026) =
+* Improve: Shows where to find an activation key for an active subscription already linked to the site being recovered.
+* Improve: Lets stores on paid Global Blacklist plans turn order checking off and preserves that choice when the plan refreshes. Local Blacklist Manager protection continues independently.
+* Improve: Updates the Blacklist Manager icon in the WordPress admin menu.
+* Compatibility: Supports verified YoOhw.com account licenses for Premium weekly digest eligibility on configured pilot sites.
