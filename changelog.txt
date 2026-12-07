@@ -2,6 +2,9 @@
 
 == Changelog ==
 
+= 2.4.4 (Dec 7, 2026) =
+* New: Lets eligible Free sites connect or reconnect with HTTPS verification from Global Blacklist settings. Existing paid subscriptions can reconnect with their active subscription key.
+
 = 2.4.3 (Dec 4, 2026) =
 * Improve: Shows where to find an activation key for an active subscription already linked to the site being recovered.
 * Improve: Lets stores on paid Global Blacklist plans turn order checking off and preserves that choice when the plan refreshes. Local Blacklist Manager protection continues independently.

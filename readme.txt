@@ -5,7 +5,7 @@ Requires at least: 6.3
 Tested up to: 7.1
 WC tested up to: 11.0
 Requires PHP: 7.4
-Stable tag: 2.4.3
+Stable tag: 2.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,9 @@ Blacklist Manager Premium extends protection and administration inside your stor
 Global Blacklist Decisions is a connected fraud-prevention service. Data exchange depends on the Global Blacklist connection and checks you enable. Review the Global Blacklist settings, plan details, and privacy terms before using it in production.
 
 == Changelog ==
+
+= 2.4.4 (Dec 7, 2026) =
+* New: Lets eligible Free sites connect or reconnect with HTTPS verification from Global Blacklist settings. Existing paid subscriptions can reconnect with their active subscription key.
 
 = 2.4.3 (Dec 4, 2026) =
 * Improve: Shows where to find an activation key for an active subscription already linked to the site being recovered.

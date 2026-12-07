@@ -424,18 +424,23 @@ class YOGB_BM_Registrar {
 		return $storage;
 	}
 
-	private static function cas_auth_recovery_state( string $expected_token, array $state ) : bool {
-  $result = YOGB_BM_Reconnect_Guard::run( null, static function() use ( $expected_token, $state ) {
-   return self::cas_auth_recovery_state_guarded( $expected_token, $state );
+	private static function cas_auth_recovery_state( string $expected_token, array $state, bool $explicit_reconnect = false ) : bool {
+  $result = YOGB_BM_Reconnect_Guard::run( null, static function() use ( $expected_token, $state, $explicit_reconnect ) {
+   return self::cas_auth_recovery_state_guarded( $expected_token, $state, $explicit_reconnect );
   } );
   return true === $result;
  }
 
- private static function cas_auth_recovery_state_guarded( string $expected_token, array $state ) : bool {
+ private static function cas_auth_recovery_state_guarded( string $expected_token, array $state, bool $explicit_reconnect ) : bool {
 
 		global $wpdb;
 		$current = self::raw_auth_recovery_record();
 		if ( '' === $expected_token || ! hash_equals( $expected_token, (string) $current['token'] ) ) {
+			return false;
+		}
+		// A registration worker can be admitted before the Free attempt is
+		// persisted. It must still fail here, even with the latest raw CAS token.
+		if ( ! $explicit_reconnect && 'free_reconnect_pending' === $current['state']['source'] && self::free_reconnect_pending() ) {
 			return false;
 		}
 		$storage = self::auth_state_storage_value( $state );
@@ -742,8 +747,12 @@ class YOGB_BM_Registrar {
 
  /** Internal reconnect transition, bound to the caller's captured raw CAS token. */
  public static function reconnect_write_state( array $state ) : bool {
-  return self::cas_auth_recovery_state( (string) ( $state['authority_token'] ?? '' ), $state );
+  return self::cas_auth_recovery_state( (string) ( $state['authority_token'] ?? '' ), $state, true );
  }
+
+	private static function free_reconnect_pending(): bool {
+		return class_exists( 'YOGB_BM_Reconnect' ) && YOGB_BM_Reconnect::free_registration_pending();
+	}
 
 	public static function mark_manual_intervention( string $source ) : void {
 		$state                    = self::auth_recovery_state();
@@ -1206,6 +1215,7 @@ class YOGB_BM_Registrar {
 
 	/** Main register flow */
 	public static function run_registration( $quiet = false, bool $manual_initial = false ) {
+  if ( self::free_reconnect_pending() ) { return; }
   if ( YOGB_BM_Recovery_Store::active() ) {
    if ( self::is_auth_paused() ) { self::mark_manual_intervention( 'successor_reconnect_required' ); }
    return;

@@ -76,6 +76,26 @@ final class YOGB_BM_Recovery_Store {
   }
   return true;
  }
+ /** Preflight the same retention bound before submitting remote verification. */
+ public static function can_snapshot(): bool {
+  global $wpdb;
+  $repeat = self::active();
+  if ( ! $repeat ) {
+   foreach ( [ self::queue(), self::archive() ] as $table ) {
+    $found = $wpdb->get_var( "SELECT id FROM {$table} LIMIT 1" );
+    if ( '' !== $wpdb->last_error || null !== $found ) { return false; }
+   }
+  }
+  $source = $repeat ? self::queue() : self::legacy_table();
+  $rows = $wpdb->get_results( 'SELECT * FROM ' . $source . ' ORDER BY id LIMIT ' . ( self::MAX_ROWS + 1 ), ARRAY_A );
+  if ( '' !== $wpdb->last_error || ! is_array( $rows ) || count( $rows ) > self::MAX_ROWS ) { return false; }
+  $bytes = 0;
+  foreach ( $rows as $row ) {
+   $bytes += strlen( serialize( $row ) );
+   if ( $bytes > self::MAX_BYTES ) { return false; }
+  }
+  return true;
+ }
  /** Inside a connection-pinned SERIALIZABLE transaction before publication. */
  public static function snapshot(): array {
   global $wpdb;

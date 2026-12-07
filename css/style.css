@@ -2292,6 +2292,21 @@ th.column-name {
 	border-top: 1px solid #e7e8e9;
 }
 
+.yogb-gbl-card__body > .yogb-gbl-activation {
+	margin-top: 16px;
+	padding: 12px 0 0;
+	background: transparent;
+}
+
+.yogb-gbl-reconnect-feedback {
+	margin: 12px 0 0;
+	color: #50575e;
+}
+
+.yogb-gbl-card > .yogb-gbl-reconnect-feedback {
+	margin: 12px 20px;
+}
+
 .yogb-gbl-activation summary,
 .yogb-gbl-diagnostics summary {
 	display: inline-flex;
